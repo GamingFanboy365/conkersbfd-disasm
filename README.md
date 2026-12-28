@@ -62,6 +62,17 @@ python3 -m cbfd.disasm roms/your-rom.z64
 python3 -m cbfd.verify roms/your-rom.z64
 ```
 
+## E3 2000 reconstruction
+
+This script turns your own ECTS prototype ROM into something close to the demo shown at E3 in May 2000:
+
+```bash
+python3 reconstruct.py path/to/your-ects-rom.z64
+```
+
+It writes `build/e3-2000.z64`. This is a reconstruction based on footage, not the lost build. [E3 2000](docs/e3-2000.md) lists
+every change, its evidence and what could not be done. No Twelve Tales material is used.
+
 ## Wiki
 
 The wiki has a page for each character, chapter, item and multiplayer mode, plus the prototypes and the game's
@@ -80,6 +91,7 @@ development. Every page exists in both formats:
 - [Models](docs/models.md)
 - [Audio](docs/audio.md)
 - [Text and dialogue](docs/text.md)
+- [E3 2000 reconstruction](docs/e3-2000.md)
 - [Unused and cut content](docs/unused-content.md)
 - [Twelve Tales research](docs/twelve-tales.md)
 

@@ -120,9 +120,10 @@ whole number of records, and every model number is either valid or 255.
 | Byte | Meaning |
 |---|---|
 | 4 | Character model number; 255 for none |
+| 6 to 11 | Position, three 16-bit values. Only the height, at byte 8, was tested by changing it |
 | 40 | Actor number that cutscenes use for this character |
 
-Actor 1 is always the player. The meaning of byte 40 is our reading: it fits the dialogue in every scene checked. The
+Actor 1 is always the player. Byte 40 is our reading: it fits the dialogue in every scene checked. The
 other bytes have not been worked out. The US and EU lists place the same models.
 
 [Character Models](../wiki/github/Character-Models.md) uses these lists to say what each number is and where it appears.

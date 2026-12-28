@@ -3,6 +3,9 @@
 The **E3 2000 build** is the version of Conker's Bad Fur Day that Nintendo and Rare showed at the Electronic Entertainment Expo in Los Angeles in May 2000. No
 ROM of it is known to this project. This page covers only what can be seen in footage from the time.
 
+This project has a script that turns the [ECTS prototype](ECTS-Prototype.md) into something close to this version. See
+[E3 2000 reconstruction](../../docs/e3-2000.md).
+
 ## Footage
 
 | Recording | What it shows |
@@ -19,13 +22,18 @@ Descriptions here are from our viewing of these recordings. The show floor tapes
 The game starts with the Rareware logo with Conker next to it, a Dolby Surround notice and "Copyright Rare Ltd 2000". The title is the words "Bad Fur Day" with "Press
 Start". Conker then walks into the Cock and Plucker, as in the finished game.
 
-Inside, each choice has a glowing sign and the word "E3" at the bottom. The signs offer parts of the game by name:
+Inside, each page has a heading, two scenes to choose from and an "E3" sign at the bottom:
 
-| Sign | Second line |
-| --- | --- |
-| Mr Big Cog | Bullfish, partly legible |
-| Raptor | Biga Bona |
-| Beach Assault | Tediz |
+| Page | Scene | Where it leads on tape |
+| --- | --- | --- |
+| BATS | Mr Big Cog | Not chosen |
+| | Bull Fish | The scene with the [bullfish](Bullfish.md) |
+| UG | Raptor | A ride over lava into the arena |
+| | Biga Bona | Not chosen |
+| WAR | Beach Assault | The landing craft |
+| | Tediz | Not chosen |
+
+The pub itself is emptier than in the ECTS prototype, which has ten gray soldiers in it. The scarecrow who stands outside the door there is also missing.
 
 A multiplayer barrel marked "Tank" also appears on the tapes.
 
