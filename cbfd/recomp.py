@@ -1102,13 +1102,114 @@ class Recompiler:
     def in_island(self, a):
         return any(x <= a < y for s in self.segs for x, y in s.islands)
 
+    def widths(self):
+        """Which general registers can hold more than a sign-extended 32-bit value between functions.
+        Sets f.wide_in, f.wide_out, and f.wide for functions that only get or pass on such values."""
+        fns = self.fns
+        callers = defaultdict(set)
+        for f in fns.values():
+            f.wide_in = f.wide_out = 0
+            for b in f.blocks.values():
+                b.succ = self._succ(f, b)
+                for i in b.ins:
+                    if i.op == "call":
+                        callers[i.imm].add(f.addr)
+        work = [f.addr for f in fns.values() if f.wide]
+        while work:
+            f = fns[work.pop()]
+            f.wide = True
+            state, todo, out = {f.addr: f.wide_in}, [f.addr], 0
+            while todo:
+                k = todo.pop()
+                b = f.blocks[k]
+                m = state[k]
+                for i in b.ins:
+                    if i.op in ("call", "icall"):
+                        g = fns.get(i.imm) if i.op == "call" else None
+                        if g:
+                            new = m & g.live_in & ~g.wide_in & (1 << 32) - 1
+                            if new:
+                                if g.taken:
+                                    self.odd[f"NARROW: {f.name} passes 64-bit {', '.join(map(reg_name, bits(new)))} to {g.name}"] += 1
+                                else:
+                                    g.wide_in |= new
+                                    work.append(g.addr)
+                            m = m & ~g.clob | g.wide_out
+                        else:
+                            if m & i.uses & ~bit(SP):
+                                self.odd[f"NARROW: {f.name} passes 64-bit values to a call at {i.pc:08X}"] += 1
+                            m &= ~CALLER
+                        continue
+                    op = i.op
+                    if op == "dsra" and i.imm >= 32 or op == "dsrl" and i.imm > 32:
+                        m &= ~i.defs            # fits in 32 bits, sign-extended
+                    elif op in ("ld", "uld", "ldl", "ldr", "lwu", "dmfc1", "dsll", "dsrl", "dsra", "dsllv", "dsrlv", "dsrav",
+                              "dmult", "dmultu", "ddiv", "ddivu", "daddu", "dsubu", "daddiu"):
+                        m |= i.defs
+                    elif op in ("move", "and", "or", "xor", "nor", "ori", "xori") and m & i.uses:
+                        m |= i.defs
+                    else:
+                        m &= ~i.defs
+                if b.term[0] == "ret":
+                    out |= m
+                for t in b.succ:
+                    if state.get(t, -1) | m != state.get(t):
+                        state[t] = state.get(t, 0) | m
+                        todo.append(t)
+            out &= f.live_out & (1 << 32) - 1
+            if out & ~f.wide_out:
+                if f.taken:
+                    self.odd[f"NARROW: {f.name} returns 64-bit {', '.join(map(reg_name, bits(out)))}"] += 1
+                else:
+                    f.wide_out |= out
+                    work += callers[f.addr]
+
+    def doubles(self):
+        """Floating-point registers that carry 64 bits between functions: join the live ranges on both sides of
+        each call, then see how they are used."""
+        fns = self.fns
+        up, ids = [], {}
+
+        def node(f, x):
+            k = f.addr, find(f.webs.up, x)
+            if k not in ids:
+                ids[k] = len(up)
+                up.append(len(up))
+            return find(up, ids[k])
+
+        for f in fns.values():
+            for b in f.blocks.values():
+                for i in b.ins:
+                    g = fns.get(i.imm) if i.op == "call" and i.web else None
+                    if not g or g.taken:
+                        continue
+                    for key, x in i.web.items():
+                        if type(key) is tuple:
+                            ends = [w.get(key[0]) for _, w in g.webs.rets]
+                        else:
+                            ends = [g.webs.entry.get(key)]
+                        for y in ends:
+                            if y is not None:
+                                up[node(f, x)] = node(g, y)
+        total = defaultdict(Counter)
+        for (a, x), n in ids.items():
+            total[find(up, n)] += fns[a].webs.total.get(x, Counter())
+        kinds = defaultdict(dict)
+        for (a, x), n in ids.items():
+            v = total[find(up, n)]
+            if (v["D"] or v["L"]) and not v["F"] and not v["W"]:
+                kinds[a][x] = "D" if v["D"] else "L"
+        for f in fns.values():
+            f.webs.types(kinds[f.addr])
+
     def signatures(self):
         """C types of all functions."""
         fns = self.fns
+        self.widths()
         for f in fns.values():
-            for b in f.blocks.values():
-                b.succ = self._succ(f, b)
             f.webs = Webs(self, f)
+        self.doubles()
+        for f in fns.values():
             f.fparams = self.float_params(f) if not f.taken else {}
         for f in fns.values():
             sig = []
@@ -1118,7 +1219,7 @@ class Recompiler:
                 regs = list(range(A0, g[-1] + 1)) if g else []
                 regs += [F12, F14] if f.live_in >> F14 & 1 else [F12] if f.live_in >> F12 & 1 else []
             for r in regs:
-                k = "W"
+                k = "L" if r < 32 and f.wide_in >> r & 1 else "W"
                 if r >= 32:
                     k = f.webs.var(r, f.webs.entry[r])[1] if r in f.webs.entry else "F"
                     if f.taken or r in (F12, F14) and k == "W":
@@ -1127,14 +1228,14 @@ class Recompiler:
             f.sig = sig
             ret = {}
             for r in bits(f.live_out):
-                k = "W"
+                k = "L" if r < 32 and f.wide_out >> r & 1 else "W"
                 if r >= 32:
                     ks = Counter(f.webs.var(r, w[r])[1] for _, w in f.webs.rets)
                     k = "D" if ks["D"] else "L" if ks["L"] else "F"
                 ret[r] = k
             f.ret = ret
             first = next(iter(ret), None)
-            f.rtype = "void" if first is None else "u64" if V0 in ret and V1 in ret else CTYPE[ret[first]]
+            f.rtype = "void" if first is None else "u64" if is_pair(ret) else CTYPE[ret[first]]
 
     def float_params(self, f):
         """Integer argument registers that only carry a float: {register: addresses of the moves that read it}."""
@@ -1412,32 +1513,33 @@ class Webs:
                         up[a] = c
             if b.term[0] == "ret":
                 self.rets.append((b, {r: cur.get(r) for r in bits(f.live_out & FPR)}))
-        # types
+        # votes for the types
         for b in f.blocks.values():
             for i in b.ins:
                 if i.web:
                     self.vote(i, votes)
-        self.kind = {}
-        for x in range(len(up)):
-            r = find(up, x)
-            if r not in self.kind:
-                v = Counter()
-                self.kind[r] = None
-        total = defaultdict(Counter)
+        self.total = defaultdict(Counter)
         for x, v in votes.items():
-            total[find(up, x)] += v
-        for r in self.kind:
-            v = total.get(r, Counter())
-            if v["D"] and not v["F"] and not v["W"]:
+            self.total[find(up, x)] += v
+        self.kind = {}
+        self.names = {}
+
+    def types(self, doubles):
+        """Choose the types. doubles: {live range: type} for those that hold 64 bits because of other functions."""
+        up = self.up
+        for r in {find(up, x) for x in range(len(up))}:
+            v = self.total.get(r, Counter())
+            if r in doubles:
+                k = doubles[r]
+            elif v["D"] and not v["F"] and not v["W"]:
                 k = "D"
             elif v["L"] and not v["F"] and not v["W"]:
                 k = "L"
-            elif v["W"] > v["F"]:
+            elif v["W"] > v["F"] + v["C"]:
                 k = "W"
             else:
                 k = "F"
             self.kind[r] = k
-        self.names = {}
 
     @staticmethod
     def vote(i, votes):
@@ -1459,8 +1561,8 @@ class Webs:
             else:
                 return
         elif op in ("call", "icall"):
-            for key, x in w.items():
-                votes[x]["F"] += 1
+            for x in w.values():
+                votes[x]["F" if op == "icall" else "C"] += 1
             return
         elif op[:4] in ("cvt.", "trun", "floo", "ceil", "roun"):
             to = {"s": "F", "d": "D", "w": "W", "l": "L"}[op.split(".")[1]]
@@ -1502,6 +1604,11 @@ def float_const(v):
     if x == int(x) and abs(x) < 1e6 and (x or not v):
         return f"{int(x)}.0f"
     return x.hex() + "f"
+
+
+# v0 and v1, 32 bits each, go into one u64
+is_pair = lambda ret: ret.get(V0) == "W" and ret.get(V1) == "W"
+X_FIELD = {"F": "f", "W": "w", "D": "d", "L": "ud"}         # member of RcReg
 
 
 class Emit:
@@ -1815,7 +1922,8 @@ class Emit:
             return f"{call};"
         first = regs[0]
         want = lambda r: i.out >> r & 1
-        if first == V0 and V1 in kinds:
+        whole = lambda r, e: f"{self.g(r)} = (s64){e};"      # a 64-bit integer result
+        if is_pair(kinds):
             if want(V1):
                 out.append(f"{{ u64 r_ = {call}; {self.set(V0, '(u32)(r_ >> 32)')} {self.set(V1, '(u32)r_')} }}")
             elif want(V0):
@@ -1827,17 +1935,15 @@ class Emit:
             if not want(first):
                 out.append(f"{call};")
             elif first < 32:
-                out.append(self.set(first, call))
+                out.append(whole(first, call) if kinds[first] == "L" else self.set(first, call))
             else:
                 out.append(self.setf(i, first, call, kinds[first]))
             regs = regs[1:]
         for r in regs:
             if want(r):
-                if r < 32:
-                    out.append(self.set(r, f"rc_x[{r}].w"))
-                else:
-                    k = kinds[r]
-                    out.append(self.setf(i, r, f"rc_x[{r}].{CTYPE[k][0]}{'d' if k == 'L' else ''}", k))
+                k = kinds[r]
+                e = f"rc_x[{r}].{X_FIELD[k]}"
+                out.append(self.setf(i, r, e, k) if r >= 32 else whole(r, e) if k == "L" else self.set(r, e))
         return " ".join(out)
 
     def call(self, i):
@@ -1854,9 +1960,14 @@ class Emit:
             if r in h.fparams:
                 args.append(f"RC_FLOAT({self.u(r)})")
             elif r < 32:                # a position that the callee does not read gets any value
-                args.append(self.u(r) if h.live_in >> r & 1 else "0")
+                args.append("0" if not h.live_in >> r & 1 else self.g(r) if k == "L" else self.u(r))
             else:
                 args.append(self.fp(i, r, k) if i.web and r in i.web else "0.0f")
+        for key, x in (i.web or {}).items():
+            r, k = (key[0], h.ret.get(key[0])) if type(key) is tuple else (key, dict(h.sig).get(key))
+            n = self.w.var(r, x)[1]
+            if k and (n in "DL") != (k in "DL"):
+                self.notes.append(f"NARROW: {GPR[r] if r < 32 else f'f{r - 32}'} at the call of {h.name} is {CTYPE[n]} here and {CTYPE[k]} there")
         return self.result(i, f"N_{h.name}({', '.join(args)})", h.ret)
 
     def hle(self, i, a):
@@ -1916,7 +2027,7 @@ class Emit:
             if r in f.fparams:
                 ps.append(f"f32 p_{GPR[r]}")
             elif r < 32:
-                ps.append(f"u32 {'p_' if self.wide else ''}{GPR[r]}")
+                ps.append(f"{'s64' if k == 'L' else 'u32'} {'p_' if self.wide else ''}{GPR[r]}")
             else:
                 ps.append(f"{CTYPE[k]} p_f{r - 32}")
         return f"{f.rtype} N_{f.name}({', '.join(ps) or 'void'})"
@@ -1929,23 +2040,19 @@ class Emit:
 
         def value(r):
             if r < 32:
-                return self.u(r)
+                return f"(u64){self.g(r)}" if f.ret[r] == "L" else self.u(r)
             n, k = self.w.var(r, webs[r])
             self.vars[n] = k
             return conv(n, k, f.ret[r])
 
         if not regs:
             return "return;"
-        if regs[0] == V0 and V1 in f.ret:
+        if is_pair(f.ret):
             e, rest = f"RC_PAIR({value(V0)}, {value(V1)})", regs[2:]
         else:
             e, rest = value(regs[0]), regs[1:]
         for r in rest:
-            if r < 32:
-                out.append(f"rc_x[{r}].w = {value(r)};")
-            else:
-                k = f.ret[r]
-                out.append(f"rc_x[{r}].{CTYPE[k][0]}{'d' if k == 'L' else ''} = {value(r)};")
+            out.append(f"rc_x[{r}].{X_FIELD[f.ret[r]]} = {value(r)};")
         return " ".join(out + [f"return {e};"])
 
     def balance(self):
@@ -2055,7 +2162,7 @@ class Emit:
         if self.wide:
             regs = sorted(r for r in self.used if type(r) is int and r != SP)
             for r in regs:
-                init = f" = RC_W(p_{GPR[r]})" if r in params else f" = {ENTRY_FCSR:#x}" if r == FCSR else ""
+                init = f" = p_{GPR[r]}" if r in params and f.wide_in >> r & 1 else f" = RC_W(p_{GPR[r]})" if r in params else f" = {ENTRY_FCSR:#x}" if r == FCSR else ""
                 lines.append(f"    s64 {self.g(r)}{init};")
         elif regs:
             lines.append("    u32 " + ", ".join(self.g(r) + (f" = {ENTRY_FCSR:#x}u" if r == FCSR else "") for r in regs) + ";")
