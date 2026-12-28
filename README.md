@@ -32,6 +32,9 @@ Findings are in [Twelve Tales research](docs/twelve-tales.md).
 | ECTS prototype | **354** (6.3%) | 5577 | 2,081,052 | 2,081,052 (100%) |
 <!-- progress:end -->
 
+Every build is fully disassembled, and the output reassembles to the same bytes as the ROM. The work left is
+naming: most named functions so far are library, startup and debugger code. See [Functions](docs/functions.md).
+
 ## Setup
 
 You need your own ROM. No ROMs, extracted assets or generated assembly are in this repository.
@@ -45,12 +48,25 @@ python3 extract.py path/to/your-rom.z64
 ```
 
 Assets go to `assets/<build>/`, which git ignores. Use `--only` to pick from `textures`, `sprites`
-(logos, menus, fonts and other images built from several textures), `models`, `previews` (a PNG of every model), `audio` and `text`.
+(logos, menus, fonts and other images built from several textures), `models`, `previews` (a PNG of
+every model), `audio` and `text`.
+
+To disassemble a ROM and check the result, put it in `roms/` and install GNU binutils for MIPS
+(`binutils-mips-linux-gnu` on Debian and Ubuntu):
+
+```bash
+python3 -m cbfd.disasm roms/your-rom.z64
+```
+
+```bash
+python3 -m cbfd.verify roms/your-rom.z64
+```
 
 ## Documentation
 
 - [Supported builds](docs/builds.md)
 - [ROM layout and memory map](docs/memory-map.md)
+- [Functions](docs/functions.md)
 - [Textures and skies](docs/textures.md)
 - [Sprites and assembled images](docs/sprites.md)
 - [Models](docs/models.md)

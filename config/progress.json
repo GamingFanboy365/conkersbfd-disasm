@@ -1,0 +1,352 @@
+{
+ "debug": {
+  "functions": {
+   "boot": {
+    "bytes": 37668,
+    "functions": 145,
+    "named": 129,
+    "named_bytes": 36160
+   },
+   "debugger": {
+    "bytes": 43084,
+    "functions": 76,
+    "named": 50,
+    "named_bytes": 37064
+   },
+   "game": {
+    "bytes": 2139440,
+    "functions": 5690,
+    "named": 194,
+    "named_bytes": 81636
+   }
+  },
+  "match_ects": {
+   "changed": 934,
+   "functions": [
+    5911,
+    5577
+   ],
+   "how": {
+    "caller": 459,
+    "neighbour": 1409,
+    "unique": 3202
+   },
+   "identical": 2808,
+   "matched": 5070,
+   "same_operations": 1328
+  },
+  "named_by_hand": 34,
+  "verify": {
+   "boot": {
+    "built": 49840,
+    "data": 12172,
+    "first_difference": null,
+    "identical": true,
+    "matched": 49840,
+    "size": 49840,
+    "text": 37668,
+    "word": 0
+   },
+   "debugger": {
+    "built": 66400,
+    "data": 23316,
+    "first_difference": null,
+    "identical": true,
+    "matched": 66400,
+    "size": 66400,
+    "text": 43084,
+    "word": 0
+   },
+   "game": {
+    "built": 2145856,
+    "data": 6416,
+    "first_difference": null,
+    "identical": true,
+    "matched": 2145856,
+    "size": 2145856,
+    "text": 2139440,
+    "word": 0
+   },
+   "game_data": {
+    "built": 193568,
+    "data": 193568,
+    "first_difference": null,
+    "identical": true,
+    "matched": 193568,
+    "size": 193568,
+    "text": 0,
+    "word": 0
+   }
+  }
+ },
+ "ects": {
+  "functions": {
+   "boot": {
+    "bytes": 35828,
+    "functions": 141,
+    "named": 126,
+    "named_bytes": 34448
+   },
+   "debugger": {
+    "bytes": 28000,
+    "functions": 65,
+    "named": 38,
+    "named_bytes": 22384
+   },
+   "game": {
+    "bytes": 2017224,
+    "functions": 5371,
+    "named": 190,
+    "named_bytes": 78428
+   }
+  },
+  "named_by_hand": 15,
+  "verify": {
+   "boot": {
+    "built": 47856,
+    "data": 12028,
+    "first_difference": null,
+    "identical": true,
+    "matched": 47856,
+    "size": 47856,
+    "text": 35828,
+    "word": 0
+   },
+   "debugger": {
+    "built": 37824,
+    "data": 9824,
+    "first_difference": null,
+    "identical": true,
+    "matched": 37824,
+    "size": 37824,
+    "text": 28000,
+    "word": 0
+   },
+   "game": {
+    "built": 2023664,
+    "data": 6440,
+    "first_difference": null,
+    "identical": true,
+    "matched": 2023664,
+    "size": 2023664,
+    "text": 2017224,
+    "word": 0
+   },
+   "game_data": {
+    "built": 188208,
+    "data": 188208,
+    "first_difference": null,
+    "identical": true,
+    "matched": 188208,
+    "size": 188208,
+    "text": 0,
+    "word": 0
+   }
+  }
+ },
+ "eu": {
+  "functions": {
+   "boot": {
+    "bytes": 163928,
+    "functions": 556,
+    "named": 261,
+    "named_bytes": 89484
+   },
+   "debugger": {
+    "bytes": 14040,
+    "functions": 42,
+    "named": 27,
+    "named_bytes": 12408
+   },
+   "game": {
+    "bytes": 2068548,
+    "functions": 5356,
+    "named": 100,
+    "named_bytes": 38572
+   }
+  },
+  "match_debug": {
+   "changed": 1012,
+   "functions": [
+    5954,
+    5911
+   ],
+   "how": {
+    "caller": 600,
+    "neighbour": 1528,
+    "unique": 3515
+   },
+   "identical": 3445,
+   "matched": 5643,
+   "same_operations": 1186
+  },
+  "match_ects": {
+   "changed": 1182,
+   "functions": [
+    5954,
+    5577
+   ],
+   "how": {
+    "caller": 513,
+    "neighbour": 1615,
+    "unique": 2667
+   },
+   "identical": 2419,
+   "matched": 4795,
+   "same_operations": 1194
+  },
+  "named_by_hand": 0,
+  "verify": {
+   "boot": {
+    "built": 182288,
+    "data": 18360,
+    "first_difference": null,
+    "identical": true,
+    "matched": 182288,
+    "size": 182288,
+    "text": 163928,
+    "word": 0
+   },
+   "debugger": {
+    "built": 18784,
+    "data": 4744,
+    "first_difference": null,
+    "identical": true,
+    "matched": 18784,
+    "size": 18784,
+    "text": 14040,
+    "word": 0
+   },
+   "game": {
+    "built": 2074912,
+    "data": 6364,
+    "first_difference": null,
+    "identical": true,
+    "matched": 2074912,
+    "size": 2074912,
+    "text": 2068548,
+    "word": 0
+   },
+   "game_data": {
+    "built": 189216,
+    "data": 189216,
+    "first_difference": null,
+    "identical": true,
+    "matched": 189216,
+    "size": 189216,
+    "text": 0,
+    "word": 0
+   }
+  }
+ },
+ "us": {
+  "functions": {
+   "boot": {
+    "bytes": 163116,
+    "functions": 554,
+    "named": 261,
+    "named_bytes": 89172
+   },
+   "debugger": {
+    "bytes": 14040,
+    "functions": 42,
+    "named": 27,
+    "named_bytes": 12408
+   },
+   "game": {
+    "bytes": 2066584,
+    "functions": 5356,
+    "named": 100,
+    "named_bytes": 38572
+   }
+  },
+  "match_debug": {
+   "changed": 996,
+   "functions": [
+    5952,
+    5911
+   ],
+   "how": {
+    "caller": 594,
+    "neighbour": 1518,
+    "unique": 3538
+   },
+   "identical": 3473,
+   "matched": 5650,
+   "same_operations": 1181
+  },
+  "match_ects": {
+   "changed": 1176,
+   "functions": [
+    5952,
+    5577
+   ],
+   "how": {
+    "caller": 515,
+    "neighbour": 1608,
+    "unique": 2680
+   },
+   "identical": 2429,
+   "matched": 4803,
+   "same_operations": 1198
+  },
+  "match_eu": {
+   "changed": 60,
+   "functions": [
+    5952,
+    5954
+   ],
+   "how": {
+    "caller": 208,
+    "neighbour": 706,
+    "unique": 5035
+   },
+   "identical": 5784,
+   "matched": 5949,
+   "same_operations": 105
+  },
+  "named_by_hand": 388,
+  "verify": {
+   "boot": {
+    "built": 181424,
+    "data": 18308,
+    "first_difference": null,
+    "identical": true,
+    "matched": 181424,
+    "size": 181424,
+    "text": 163116,
+    "word": 0
+   },
+   "debugger": {
+    "built": 18784,
+    "data": 4744,
+    "first_difference": null,
+    "identical": true,
+    "matched": 18784,
+    "size": 18784,
+    "text": 14040,
+    "word": 0
+   },
+   "game": {
+    "built": 2072880,
+    "data": 6296,
+    "first_difference": null,
+    "identical": true,
+    "matched": 2072880,
+    "size": 2072880,
+    "text": 2066584,
+    "word": 0
+   },
+   "game_data": {
+    "built": 189088,
+    "data": 189088,
+    "first_difference": null,
+    "identical": true,
+    "matched": 189088,
+    "size": 189088,
+    "text": 0,
+    "word": 0
+   }
+  }
+ }
+}
