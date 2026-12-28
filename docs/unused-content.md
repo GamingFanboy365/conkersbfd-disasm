@@ -47,6 +47,12 @@ stop using a cube sky by the debug build.
 | Placeholder cheat phrases such as `*HEAT TWENTY EIGHT` | Front-end cheat list | Candidate |
 | Textures that no display list in the archive or game data refers to | Texture table | Candidate; many are animated or drawn by code |
 
+## Title-card lettering
+
+Textures 2530 to 2598 in the US build hold large red, gold and blue lettering cut into tiles. The pieces match
+the "NINTENDO PRESENTS" and "A RAREWARE GAME" cards in intro footage that IGN dated May 9, 2000. No display list
+in the archive or game data refers to them. **Candidate**: code that draws them has not been ruled out.
+
 ## Differences in the prototypes
 
 - The task lists name entries that retail lacks, such as "Close The Blast Doors", "Beach Escape",

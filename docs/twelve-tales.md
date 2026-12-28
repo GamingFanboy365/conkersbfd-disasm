@@ -13,7 +13,22 @@ In a [2021 interview](https://www.scousegamer88.com/2021/01/24/the-full-twelve-t
 Seavor describes the early project as an attempt at a Mario 64-style platformer. He was working on art at
 the time, without a say in the design, and is blunt about how its E3 showing went.
 
+Rare's own site took a question about it in April 2001, just after release. The reader asked which parts of
+Bad Fur Day dated from the Twelve Tales stage. The reply came from the "team leader" of Bad Fur Day, who is
+not named on the page:
+
+> "Conker's name... The windmill remained exclusively to provide me with the satisfaction of destroying it!
+> Forget Twelve Tales, just forget it. It was never even nearly finished let alone released."
+>
+> [Rarewhere Scribes, April 11, 2001](https://web.archive.org/web/20010611055856/http://rareware.com/recent/scribes/apr1101.html) (archived)
+
 ## What is in the ROMs
+
+### The windmill: confirmed as an idea
+
+By the team leader's account, the windmill is one thing that carried over. In the ROMs it is level 6
+(`THE_WINDMILL`) and level 59 (`W1_WINDMILL_EXPLODED`). The quote covers the windmill as a feature. It does
+not say that the model or textures in these builds are the old ones.
 
 ### Text: nothing found
 

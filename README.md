@@ -7,7 +7,17 @@ releases and two prototypes.
 
 Unlike my *Star Fox Adventures* and *Dinosaur Planet* repos, **this project will not reconstruct
 *Twelve Tales: Conker 64***. Leftovers are researched and documented only, and unused data will not be used
-to rebuild it. This is my own choice, out of respect for Chris Seavor and the game he chose to make instead.
+to rebuild it.
+
+This is out of respect for Chris Seavor, who directed Bad Fur Day. In 2001 a fan asked Rare's official site
+what had survived from the earlier game. Bad Fur Day's team leader answered:
+
+> "Forget Twelve Tales, just forget it. It was never even nearly finished let alone released."
+>
+> [Rarewhere Scribes, April 11, 2001](https://web.archive.org/web/20010611055856/http://rareware.com/recent/scribes/apr1101.html) (archived)
+
+*Bad Fur Day* itself is a different matter. A script that rebuilds the E3 2000 version from your own ROM, as
+far as the evidence allows, is planned. It will not use anything suspected to come from Twelve Tales.
 
 Findings are in [Twelve Tales research](docs/twelve-tales.md).
 
