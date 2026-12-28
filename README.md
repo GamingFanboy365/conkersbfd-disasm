@@ -26,14 +26,14 @@ Findings are in [Twelve Tales research](docs/twelve-tales.md).
 <!-- progress:start -->
 | Build | Functions named | Functions found | Code bytes disassembled | Verified against ROM |
 | --- | --- | --- | --- | --- |
-| Retail, USA | **388** (6.5%) | 5952 | 2,243,740 | 2,243,740 (100%) |
-| Retail, Europe | **388** (6.5%) | 5954 | 2,246,516 | 2,246,516 (100%) |
-| Debug prototype | **373** (6.3%) | 5911 | 2,220,192 | 2,220,192 (100%) |
-| ECTS prototype | **354** (6.3%) | 5577 | 2,081,052 | 2,081,052 (100%) |
+| Retail, USA | **2040** (34.3%) | 5952 | 2,243,740 | 2,243,740 (100%) |
+| Retail, Europe | **2039** (34.2%) | 5954 | 2,246,516 | 2,246,516 (100%) |
+| Debug prototype | **1958** (33.1%) | 5911 | 2,220,192 | 2,220,192 (100%) |
+| ECTS prototype | **1796** (32.2%) | 5577 | 2,081,052 | 2,081,052 (100%) |
 <!-- progress:end -->
 
 Every build is fully disassembled, and the output reassembles to the same bytes as the ROM. The work left is
-naming: most named functions so far are library, startup and debugger code. See [Functions](docs/functions.md).
+naming: about a third of the functions have names so far, each with its evidence. See [Functions](docs/functions.md).
 
 ## Setup
 

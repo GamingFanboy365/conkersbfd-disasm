@@ -4,8 +4,8 @@
    "boot": {
     "bytes": 37668,
     "functions": 145,
-    "named": 129,
-    "named_bytes": 36160
+    "named": 130,
+    "named_bytes": 36192
    },
    "debugger": {
     "bytes": 43084,
@@ -16,8 +16,8 @@
    "game": {
     "bytes": 2139440,
     "functions": 5690,
-    "named": 194,
-    "named_bytes": 81636
+    "named": 1778,
+    "named_bytes": 697388
    }
   },
   "match_ects": {
@@ -35,7 +35,7 @@
    "matched": 5070,
    "same_operations": 1328
   },
-  "named_by_hand": 34,
+  "named_by_hand": 44,
   "verify": {
    "boot": {
     "built": 49840,
@@ -96,11 +96,11 @@
    "game": {
     "bytes": 2017224,
     "functions": 5371,
-    "named": 190,
-    "named_bytes": 78428
+    "named": 1632,
+    "named_bytes": 613448
    }
   },
-  "named_by_hand": 15,
+  "named_by_hand": 36,
   "verify": {
    "boot": {
     "built": 47856,
@@ -149,8 +149,8 @@
    "boot": {
     "bytes": 163928,
     "functions": 556,
-    "named": 261,
-    "named_bytes": 89484
+    "named": 290,
+    "named_bytes": 96884
    },
    "debugger": {
     "bytes": 14040,
@@ -161,8 +161,8 @@
    "game": {
     "bytes": 2068548,
     "functions": 5356,
-    "named": 100,
-    "named_bytes": 38572
+    "named": 1722,
+    "named_bytes": 680228
    }
   },
   "match_debug": {
@@ -244,8 +244,8 @@
    "boot": {
     "bytes": 163116,
     "functions": 554,
-    "named": 261,
-    "named_bytes": 89172
+    "named": 290,
+    "named_bytes": 96572
    },
    "debugger": {
     "bytes": 14040,
@@ -256,8 +256,8 @@
    "game": {
     "bytes": 2066584,
     "functions": 5356,
-    "named": 100,
-    "named_bytes": 38572
+    "named": 1723,
+    "named_bytes": 680436
    }
   },
   "match_debug": {
@@ -305,7 +305,7 @@
    "matched": 5949,
    "same_operations": 105
   },
-  "named_by_hand": 388,
+  "named_by_hand": 2040,
   "verify": {
    "boot": {
     "built": 181424,

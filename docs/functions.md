@@ -39,10 +39,19 @@ A byte match shows that the text is a faithful listing. It does not show that ev
 - Names of library functions are the libultra and audio library names, given where registers, constants, structure and callers agree.
 - Names taken from the game's own strings are used as they stand, for example `effects_impact_lava`.
 - Other names are ours, in lower case, and describe what the code does.
-- `_game`, `_debugger` and `_static` mark a second copy of a named function. The USA build has 50 of these among its 388 names, which leaves 338 different functions.
+- `_game`, `_debugger` and `_static` mark a second copy of a named function. The USA build has 51 of these among its 2040 names, which leaves 1989 different functions. In `save_*_game`, `task_*_game` and the `front_end_*` names, "game" has its normal meaning.
 - A name carried over from another build says so in its comment, with the address it came from. Edit the original line, then run `propagate` again.
 
-Most of the named functions are library, startup and debugger code. Little of the game's own code is named yet.
+| Build | Boot | Game | Debugger | By hand | Carried over |
+| --- | --- | --- | --- | --- | --- |
+| USA | 290 | 1723 | 27 | 2040 | 0 |
+| Europe | 290 | 1722 | 27 | 0 | 2039 |
+| debug | 130 | 1778 | 50 | 44 | 1914 |
+| ECTS | 126 | 1632 | 38 | 36 | 1760 |
+
+About a third of the game code is named. The largest gaps are the effect code at `0x150B0000`-`0x15100000` and `0x15190000`-`0x151D0000`.
+
+Names that say what an effect looks like (`liquid_*`, `puff_*`, `streak_*`, `context_icon_*`, `lightning_*`, `splash_watch_*`) come from its textures, colours and movement in the code. They were not compared with the running game and are the least certain.
 
 ## Matching between builds
 
@@ -64,6 +73,98 @@ Functions are compared with jump targets and address halves removed. A match nee
 "Identical" ignores jump targets and address halves.
 
 Going from one build to another directly or through a third gives the same answer, except for up to 7 functions on the routes that use the debug-ECTS match. Functions that differ only in a constant can be confused this way, so the constants of all carried names were compared. One was wrong (`alSynSetFXMix` in the debug build) and is now set by hand.
+
+Structure fields cause the same mistake: later fields of a character are 4 or 8 bytes lower in the prototypes, so a one-line setter can look identical to the setter of a different field. Function tables give a separate check, since the same entry should hold the same function in every build. USA and Europe agree in all 438 entries compared. In the prototypes this check and a check of the address order found names on the wrong function. 31 names were corrected or added by hand (10 in debug, 21 in ECTS); their comments say "same place in its function table". Small functions that are in no table are less well checked.
+
+## Game systems
+
+Worked out from the code. Field names in quotes are printed by the debug build's own debugger. Addresses and offsets are for the USA build.
+
+### Main structures
+
+| What | Where | Size | Some fields |
+| --- | --- | --- | --- |
+| characters | `0x800CC2D0`, 25 | `0x32C` | +0 "type", +4 "character_type", +0x14 position, +0x20 "yspd", +0x3B "unique_id", +0x3C "speed", +0x124 "owner", +0x125 "imune", +0x1CA "energy", +0x1D4 bone matrices, +0x218 script, +0x2D0 animation state, +0x318 "CameraPtr", +0x31C "mv", the player data |
+| objects | pointer `0x800DBEF4`, count `0x800DBEF0` | `0xA0` | +0 angles, +0x10 position, +0x2C scale, +0x38 frame function, +0x72 "unique_id", +0x78 touch function |
+| cameras | pointer `0x800DBFF0` | `0x9A0` | +0x2C "Mode", +0x2F8 eye, +0x35C floor height, +0x380 angle, +0x3D0 character |
+| viewports | pointer `0x800BE628` | `0x180` | +0xC to +0x10 scale, +0x24 to +0x30 edges |
+| zones | `0x800D20FC` | `0x30` | spawn state `0x800D210C`, timers `0x800D2110` |
+| markers | `0x800D3098`, count `0x800D3094` | `0x34` | +6 radius, +8 height, +0x14 off, +0x15 type (high six bits) and shape (low two: cylinder, sphere, box, plane) |
+| racers | `0x800872A0` | `0x84` | waypoints at `0x800D2350` |
+| lights | list `0x800DCD78` | `0x34` | base light `0x800DCD20` |
+| positioned sounds | `0x80041FE0`, 32 | `0x30` | sound, position, reach, owner; listeners at `0x80041F68` |
+
+In the prototypes a character is `0x328` (debug) or `0x324` (ECTS) bytes.
+
+### Function tables
+
+| Table | Entries | Index |
+| --- | --- | --- |
+| `0x80086014` | | character movement by type |
+| `0x80086730` | `0xD5` | character script commands, 5 bytes each |
+| `0x800863FC` | `0xA5` | animation events; event `0x5A` uses the table at `0x80086150` |
+| `0x8008630C` | 60 | routines run during or at the end of an animation |
+| `0x80086694` | 37 | reaction to a hit, by hit type |
+| `0x800841C0` | | props attached to a character |
+| `0x80088420`, `0x8008845C`, `0x80088498`, `0x800884D4` | 15 each | tasks: create, remove, query, command, by kind - 1 |
+| `0x8008B090` | | hazard of a marker, by its value |
+| `0x8008B4A8` | `0x69` | effect types, `0x34` bytes each: two updates, draw, message, two delete functions |
+| `0x8008FDEC`, `0x8008FFC0`, `0x8008FFF4` | 12 each | front end state: update, draw, overlay |
+
+### Tasks
+
+`task_run` (`0x150ADAF0`) interprets a stack language of 16-bit words with `0x26` operators. Its built-in functions are at `0x800886A4`. A handle holds a kind in its top four bits and a number in the other twelve:
+
+| Kind | Meaning | Kind | Meaning |
+| --- | --- | --- | --- |
+| 1 | cutscene | 8 | swarm |
+| 2 | character | 9 | camera |
+| 3 | object | `0xA` | music |
+| 4 | marker | `0xB` | timer |
+| 5 | tasks and general | `0xE` | effect |
+| 6 | speech | `0xF` | race, bots, HUD, score |
+| 7 | sound | | |
+
+The task table is at `0x80087430` (`0xCC` entries of `0x14` bytes, +0xC tasks required, +0x10 tasks linked). Finished tasks are bits at `0x800D2E4C`.
+
+### Cutscenes
+
+There are two slots. Each has a state (`0x800C35EA`), a time (`0x800C35B0`), tracks (`0x800C35F0`) and `0x44` bytes of current values per track (`0x800C3958`). Track type 1 is the camera, 2 a character, 3 an object. A key can also carry a command, run by `cutscene_command_play`, `cutscene_command_track` or `cutscene_command_common`.
+
+### Effects
+
+`effect_alloc` (`0x15167A68`) puts an effect of type 1 to `0x68` in one of the lists at `0x800DCE50`. Effects also receive messages: 0 says that the owner is gone, `0x2D` that two character slots were swapped.
+
+### Front end
+
+The state is the byte `0x800E0B94`: 0 game, 1 title, 3 main menu, 5 scene before a multiplayer match, 6 results, 8 credits, 11 logos. State 4 is a timed screen whose use is not known. Cheats are bits at `0x800E9D00`, found by comparing the typed words with 32 phrases.
+
+### Checks against copying
+
+The USA and Europe builds have three. The prototypes have none of them.
+
+| Function | Test | When it fails |
+| --- | --- | --- |
+| `level_collision_tree_alloc` | cartridge word `0xD24` is `0x98CCE31A` | asks for twice the memory |
+| `code_checksum_check` | sum of the code from `0x151DDC20` to `0x151DE7D4` | clears the first instruction of `osSpTaskLoad` |
+| `0x15193CA0`, run by two of the hit reactions | exclusive or of the code from `0x150A11C4` to `0x150A1DA0` | writes a changing number to one of 256 addresses from `0x80043B40` |
+
+The constants are those of the USA build.
+
+## Unused in the USA build
+
+Nothing calls these and no pointer to them was found:
+
+| Function | Address | What it is |
+| --- | --- | --- |
+| `debug_menu` | `0x1503FB40` | menu with "RESETTING ALL TASKS" and "RESET TO PLAY !", with its own stick reader |
+| `display_list_check`, `display_list_check_range` | `0x15040350`, `0x15040A78` | walk a display list and call one handler per command (table `0x800844B0`); most handlers are empty |
+| `debug_draw_block`, `debug_draw_block_right` | `0x15040D9C`, `0x15040FCC` | draw straight into the frame buffer |
+| `debug_wait` | `0x1504129C` | a counting loop |
+| no name | `0x15129C30` | `0x730` bytes that move a camera with the pad |
+| `osContInit_game`, `osPfsChecker_game` and others | `0x151EF090`-`0x151F2A00` | second copy of most of the controller and pak library; the game calls the copy in boot, and the prototypes call this one |
+
+Several script commands and animation events are empty functions, for example `0x1507735C`, `0x15076600` and `0x1506D950`.
 
 ## Only in the prototypes
 
@@ -94,6 +195,6 @@ ECTS has the character, tune, sound and zone pages and the heap map, but no matc
 
 ## Not known
 
-- Most game functions have no name.
+- About two thirds of the functions have no name.
 - For 161 USA functions no call and no pointer was found. They may be unused.
 - Jumps through a register that are neither returns nor recognised jump tables are left as they are: 29 in the USA, Europe and debug builds, 41 in ECTS. Nearly all are in hand-written assembly.

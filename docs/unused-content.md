@@ -73,6 +73,19 @@ stop using a cube sky by the debug build.
 | Placeholder cheat phrases such as `*HEAT THIRTY ONE` | Front-end cheat list | Candidate |
 | Textures that no display list in the archive or game data refers to | Texture table | Candidate; many are animated or drawn by code |
 
+## Unused code in retail
+
+Nothing calls these functions in the US build, and no pointer to them was found. **Candidate**: a computed address is
+still possible.
+
+- A debug menu at `0x1503FB40`, with "RESETTING ALL TASKS" and "RESET TO PLAY !"
+- A display list checker at `0x15040350`
+- Two functions that draw straight into the frame buffer, `0x15040D9C` and `0x15040FCC`
+- A routine at `0x15129C30` that moves a camera with the controller
+- A second copy of most of the controller and Controller Pak library, which the prototypes do use
+
+See [Functions](functions.md#unused-in-the-usa-build).
+
 ## Conker 64 logo and face
 
 Every build, retail included, holds a full "CONKER 64" logo and a rendered Conker face made for the menu screens'
