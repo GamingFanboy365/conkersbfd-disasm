@@ -62,6 +62,33 @@ build. See [Twelve Tales research](twelve-tales.md) for why it matters.
 Sky 7, a plain field of clouds, is selected by `WMP_MAIN_WAR` and `WMP_BEACH_WAR`. Those levels
 stop using a cube sky by the debug build.
 
+## Expansion Pak support
+
+The game was once meant to do more with 8 MB of memory. A byte says whether the Expansion Pak is there, and code in every build tests it.
+Only the ECTS build lets it stay on. **Confirmed** from the code; nothing here has been tried on a console.
+
+| Build | Flag | How it is set |
+|---|---|---|
+| ECTS | `0x80013ED0` | On when the memory size at `0x80000318` is 8 MB |
+| Debug | `0x80017EE0` | Set the same way, then cleared by the next few instructions |
+| USA, Europe | `0x80038080`, `0x800383E0` | Always cleared, by `expansion_flag_clear` in the USA build |
+
+What the flag still controls in the USA build:
+
+| Function | With the flag on |
+|---|---|
+| `memory_limits_init` | the four limits at `0x80038090` move from the end of 4 MB (`0x803F5000`) to the end of 8 MB (`0x807F5000`) |
+| `plants_init_level` | plants are also set up in `THE_WINDMILL` (level 6) |
+| `motion_blur_set` | motion blur also works in `THE_WINDMILL` |
+| `level_sky_init`, `sky_set` | all 360 tiles of a cube sky are loaded at the start of the level and let go when the sky changes |
+| `character_spawn` and `0x1502FD70` | skip special cases that depend on `FRONTEND` (level 29) |
+
+The Windmill's own level header asks for 400 plants in all four builds, as many as any level has. With the flag off they are never made,
+so the [Windy](../wiki/github/Windy.md) hub has no plants of this kind in the finished game.
+
+The ECTS build also has a larger picture that needs the flag. `0x151CCD7C` scales the screen by about 1.56 across and 1.58 down for the logo
+level (33), and elsewhere when a setting and two other conditions allow it. The function is not in retail in this form.
+
 ## Leftovers in retail
 
 | Item | Where | Status |
@@ -71,6 +98,11 @@ stop using a cube sky by the debug build.
 | Help text in five language slots; the four that are not English are unfinished placeholders | Help text | Placeholder text confirmed |
 | Five cheat phrases that cannot be entered: VM INFO, SKIP CUTSCENES, SPEEDY MOVE, ALL GOOD CHEATS, INFO | Front-end cheat list; masked out by `0xFFC3FFFE` at `0x151EE464` | Confirmed. They work in the debug build |
 | Placeholder cheat phrases such as `*HEAT THIRTY ONE` | Front-end cheat list | Candidate |
+| An effect that was taken out: `removed_effect_create` (`0x151A11CC`) is empty, and three functions that nothing calls still pass it long lists of values | Game code | Confirmed empty; what it looked like is not known |
+| `strap_shape_test_line` (`0x151B4B78`), a strap shape that is only a straight line of fixed points from -1000 to 1000 | Table `0x8008FAF8` | Candidate; looks like a test |
+| `debug_check_collision_lists` (`0x15114F44`), stops the game on bad collision entries in levels 18, 19 and 54 | Game code | No caller found |
+| `debug_printf` (`0x80002088`), still called on sound errors but prints nowhere | Boot code | Confirmed |
+| Two tables of level draw functions (`0x8008CD74`, `0x8008CD7C`) | Level header bytes `0xC` and `0xD` | Entry 0 in every level |
 | Textures that no display list in the archive or game data refers to | Texture table | Candidate; many are animated or drawn by code |
 
 ## Unused code in retail

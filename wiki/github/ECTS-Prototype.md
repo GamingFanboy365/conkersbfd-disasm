@@ -29,6 +29,10 @@ archive has 32 sections, where debug has 31 and retail 30.
 
 There are no credits yet, and the font has 94 characters.
 
+It is the only one of the four builds that uses the Expansion Pak. With 8 MB of memory it can draw a larger picture, about 1.56 times as wide and 1.58 times as
+high, and the [Windy](Windy.md) hub gets plants. Later builds still hold parts of this code but keep it switched off. This was read from the code and not tried on a
+console. See [Unused and cut content](../../docs/unused-content.md#expansion-pak-support).
+
 ## Content that was cut later
 
 - **Nine levels** have geometry here and none later: a mole hole, a missile silo, a "warzone", a dogfish nursery, a present cutscene and three

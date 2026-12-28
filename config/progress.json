@@ -4,20 +4,20 @@
    "boot": {
     "bytes": 37668,
     "functions": 145,
-    "named": 130,
-    "named_bytes": 36192
+    "named": 143,
+    "named_bytes": 37392
    },
    "debugger": {
     "bytes": 43084,
     "functions": 76,
-    "named": 50,
-    "named_bytes": 37064
+    "named": 58,
+    "named_bytes": 38076
    },
    "game": {
     "bytes": 2139440,
     "functions": 5690,
-    "named": 1778,
-    "named_bytes": 697388
+    "named": 5488,
+    "named_bytes": 2085516
    }
   },
   "match_ects": {
@@ -36,6 +36,7 @@
    "same_operations": 1328
   },
   "named_by_hand": 44,
+  "tentative": 63,
   "verify": {
    "boot": {
     "built": 49840,
@@ -84,23 +85,24 @@
    "boot": {
     "bytes": 35828,
     "functions": 141,
-    "named": 126,
-    "named_bytes": 34448
+    "named": 138,
+    "named_bytes": 35604
    },
    "debugger": {
     "bytes": 28000,
     "functions": 65,
-    "named": 38,
-    "named_bytes": 22384
+    "named": 48,
+    "named_bytes": 23640
    },
    "game": {
     "bytes": 2017224,
     "functions": 5371,
-    "named": 1632,
-    "named_bytes": 613448
+    "named": 4659,
+    "named_bytes": 1669076
    }
   },
   "named_by_hand": 36,
+  "tentative": 49,
   "verify": {
    "boot": {
     "built": 47856,
@@ -149,20 +151,20 @@
    "boot": {
     "bytes": 163928,
     "functions": 556,
-    "named": 290,
-    "named_bytes": 96884
+    "named": 554,
+    "named_bytes": 163400
    },
    "debugger": {
     "bytes": 14040,
     "functions": 42,
-    "named": 27,
-    "named_bytes": 12408
+    "named": 42,
+    "named_bytes": 14040
    },
    "game": {
     "bytes": 2068548,
     "functions": 5356,
-    "named": 1722,
-    "named_bytes": 680228
+    "named": 5353,
+    "named_bytes": 2065496
    }
   },
   "match_debug": {
@@ -196,6 +198,7 @@
    "same_operations": 1194
   },
   "named_by_hand": 0,
+  "tentative": 66,
   "verify": {
    "boot": {
     "built": 182288,
@@ -244,20 +247,20 @@
    "boot": {
     "bytes": 163116,
     "functions": 554,
-    "named": 290,
-    "named_bytes": 96572
+    "named": 554,
+    "named_bytes": 163116
    },
    "debugger": {
     "bytes": 14040,
     "functions": 42,
-    "named": 27,
-    "named_bytes": 12408
+    "named": 42,
+    "named_bytes": 14040
    },
    "game": {
     "bytes": 2066584,
     "functions": 5356,
-    "named": 1723,
-    "named_bytes": 680436
+    "named": 5356,
+    "named_bytes": 2066584
    }
   },
   "match_debug": {
@@ -305,7 +308,8 @@
    "matched": 5949,
    "same_operations": 105
   },
-  "named_by_hand": 2040,
+  "named_by_hand": 5952,
+  "tentative": 66,
   "verify": {
    "boot": {
     "built": 181424,

@@ -16,24 +16,25 @@ what had survived from the earlier game. Bad Fur Day's team leader answered:
 >
 > [Rarewhere Scribes, April 11, 2001](https://web.archive.org/web/20010611055856/http://rareware.com/recent/scribes/apr1101.html) (archived)
 
-*Bad Fur Day* itself is a different matter. A script that rebuilds the E3 2000 version from your own ROM, as
-far as the evidence allows, is planned. It will not use anything suspected to come from Twelve Tales.
+*Bad Fur Day* itself is a different matter. `reconstruct.py` rebuilds the E3 2000 version from your own ECTS
+ROM, as far as the evidence allows. See [E3 2000](docs/e3-2000.md). It uses nothing suspected to come from Twelve Tales.
 
 Findings are in [Twelve Tales research](docs/twelve-tales.md).
 
 ## Progress
 
 <!-- progress:start -->
-| Build | Functions named | Functions found | Code bytes disassembled | Verified against ROM |
-| --- | --- | --- | --- | --- |
-| Retail, USA | **2040** (34.3%) | 5952 | 2,243,740 | 2,243,740 (100%) |
-| Retail, Europe | **2039** (34.2%) | 5954 | 2,246,516 | 2,246,516 (100%) |
-| Debug prototype | **1958** (33.1%) | 5911 | 2,220,192 | 2,220,192 (100%) |
-| ECTS prototype | **1796** (32.2%) | 5577 | 2,081,052 | 2,081,052 (100%) |
+| Build | Functions named | Of these, tentative | Functions found | Code bytes disassembled | Verified against ROM |
+| --- | --- | --- | --- | --- | --- |
+| Retail, USA | **5952** (100.0%) | 66 | 5952 | 2,243,740 | 2,243,740 (100%) |
+| Retail, Europe | **5949** (99.9%) | 66 | 5954 | 2,246,516 | 2,246,516 (100%) |
+| Debug prototype | **5689** (96.2%) | 63 | 5911 | 2,220,192 | 2,220,192 (100%) |
+| ECTS prototype | **4845** (86.9%) | 49 | 5577 | 2,081,052 | 2,081,052 (100%) |
 <!-- progress:end -->
 
-Every build is fully disassembled, and the output reassembles to the same bytes as the ROM. The work left is
-naming: about a third of the functions have names so far, each with its evidence. See [Functions](docs/functions.md).
+Every build is fully disassembled, and the output reassembles to the same bytes as the ROM. Every function of the USA build now has a name, with its evidence next to it. A name
+says what the code does; it is not Rare's own name unless a string in the ROM gives it. "Tentative" names are a best reading and may be wrong.
+What is left is naming the functions that only the prototypes have. See [Functions](docs/functions.md).
 
 ## Setup
 

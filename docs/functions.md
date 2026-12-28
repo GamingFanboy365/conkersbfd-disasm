@@ -39,17 +39,11 @@ A byte match shows that the text is a faithful listing. It does not show that ev
 - Names of library functions are the libultra and audio library names, given where registers, constants, structure and callers agree.
 - Names taken from the game's own strings are used as they stand, for example `effects_impact_lava`.
 - Other names are ours, in lower case, and describe what the code does.
-- `_game`, `_debugger` and `_static` mark a second copy of a named function. The USA build has 51 of these among its 2040 names, which leaves 1989 different functions. In `save_*_game`, `task_*_game` and the `front_end_*` names, "game" has its normal meaning.
+- An evidence comment that starts with `tentative:` marks a name that is only the best reading of the code. These are counted apart. Names were given by reading the code, tables, strings and textures; hardly any were checked in the running game.
+- `_game`, `_debugger` and `_static` mark a second copy of a named function. In `save_*_game`, `task_*_game` and the `front_end_*` names, "game" has its normal meaning.
 - A name carried over from another build says so in its comment, with the address it came from. Edit the original line, then run `propagate` again.
 
-| Build | Boot | Game | Debugger | By hand | Carried over |
-| --- | --- | --- | --- | --- | --- |
-| USA | 290 | 1723 | 27 | 2040 | 0 |
-| Europe | 290 | 1722 | 27 | 0 | 2039 |
-| debug | 130 | 1778 | 50 | 44 | 1914 |
-| ECTS | 126 | 1632 | 38 | 36 | 1760 |
-
-About a third of the game code is named. The largest gaps are the effect code at `0x150B0000`-`0x15100000` and `0x15190000`-`0x151D0000`.
+The counts per build are in the [README](../README.md). All functions of the USA build are named, 66 of them tentatively. The functions still without a name are ones that differ too much between the prototypes and the finished game to be matched by the tool.
 
 Names that say what an effect looks like (`liquid_*`, `puff_*`, `streak_*`, `context_icon_*`, `lightning_*`, `splash_watch_*`) come from its textures, colours and movement in the code. They were not compared with the running game and are the least certain.
 
@@ -137,19 +131,30 @@ There are two slots. Each has a state (`0x800C35EA`), a time (`0x800C35B0`), tra
 
 ### Front end
 
-The state is the byte `0x800E0B94`: 0 game, 1 title, 3 main menu, 5 scene before a multiplayer match, 6 results, 8 credits, 11 logos. State 4 is a timed screen whose use is not known. Cheats are bits at `0x800E9D00`, found by comparing the typed words with 32 phrases.
+The state is the byte `0x800E0B94`: 0 game, 1 title, 3 main menu, 5 scene before a multiplayer match, 6 results, 8 credits, 11 logos. State 4 is the GAME OVER screen, which returns to the main menu on a button or after 1,200 frames. Cheats are bits at `0x800E9D00`, found by comparing the typed words with 32 phrases.
 
 ### Checks against copying
 
-The USA and Europe builds have three. The prototypes have none of them.
+The USA build has eleven. Five compare words of the cartridge's boot code (`0x40` to `0xFFF` in the ROM) with fixed values. Six run a checksum over
+other code of the game, and those cover four of the five functions with a cartridge test and two of the checksum functions themselves. A changed
+game does not stop. Something small breaks instead, often far from the test.
 
-| Function | Test | When it fails |
-| --- | --- | --- |
-| `level_collision_tree_alloc` | cartridge word `0xD24` is `0x98CCE31A` | asks for twice the memory |
-| `code_checksum_check` | sum of the code from `0x151DDC20` to `0x151DE7D4` | clears the first instruction of `osSpTaskLoad` |
-| `0x15193CA0`, run by two of the hit reactions | exclusive or of the code from `0x150A11C4` to `0x150A1DA0` | writes a changing number to one of 256 addresses from `0x80043B40` |
+| Function | What it tests | Expected | When it fails |
+| --- | --- | --- | --- |
+| `level_collision_tree_alloc` | cartridge word `0xD24` | `0x98CCE31A` | asks for twice the memory |
+| `level_load_header` | cartridge word `0xA5C`, exclusive or `0xF0F0F0F0` | `0xE7B00F09` | halves the number of tasks the level starts (header byte `0x12`), so half of its scripts are missing |
+| `player_update_markers` | cartridge word `0x454`, plus `0x400` | `0x01090C2B` | markers that lead to another level do nothing |
+| `front_end_state_game` | cartridge words `0xF80` and `0xF84`, each minus `0x3E0EF0F0` | `0x3050A14A`, `0xBCFCF506` | copies 256 bytes from a random place in the ROM to a random place in memory |
+| `projectile_explosion_effect` | cartridge word `0x340` | `0x0330C820` | replaces the start of `heap_free` with a return, so memory is never given back |
+| `code_checksum_check` | `front_end_state_game`: sum | `0xBFC924E3` | clears the first instruction of `osSpTaskLoad` |
+| `character_hit_spray` | `player_update_markers`: exclusive or | `0xA3C35D52` | writes a changing number to one of 256 addresses from `0x80043B40` |
+| `beating_piece_create` | `level_load_header`: sum, doubled after every word | `0x80D2D760` | sets the save file number `0x8008FDA8` to -1. `save_request_store` ignores negative numbers, so the game stops saving |
+| `character_bone_bursts_start` | `level_collision_tree_alloc`: exclusive or, doubled after every word | `0xB4E42D60` | empties two of the lists of effects |
+| `franky_wall_splat` | `code_checksum_check`: sum of the inverted words | `0x3843095E` | sets the first entry of the controller table `0x80084060` to `0xFF`, the value for no controller |
+| `ground_slam_effect` | `character_hit_spray`: exclusive or of the inverted words | `0x79844C6B` | clears `0x800C3E7C`, the size of the pool that holds the bone matrices of the characters |
 
-The constants are those of the USA build.
+All eleven were recomputed from the USA ROM and give exactly the expected values, and no other code reads single cartridge words. What follows a failure is read from the code and was not tried.
+The Europe build has the same eleven, with its own checksum values. The prototypes have none of the constants.
 
 ## Unused in the USA build
 
@@ -161,7 +166,7 @@ Nothing calls these and no pointer to them was found:
 | `display_list_check`, `display_list_check_range` | `0x15040350`, `0x15040A78` | walk a display list and call one handler per command (table `0x800844B0`); most handlers are empty |
 | `debug_draw_block`, `debug_draw_block_right` | `0x15040D9C`, `0x15040FCC` | draw straight into the frame buffer |
 | `debug_wait` | `0x1504129C` | a counting loop |
-| no name | `0x15129C30` | `0x730` bytes that move a camera with the pad |
+| `camera_fly_by_pad` | `0x15129C30` | `0x730` bytes that move a camera with the pad |
 | `osContInit_game`, `osPfsChecker_game` and others | `0x151EF090`-`0x151F2A00` | second copy of most of the controller and pak library; the game calls the copy in boot, and the prototypes call this one |
 
 Several script commands and animation events are empty functions, for example `0x1507735C`, `0x15076600` and `0x1506D950`.

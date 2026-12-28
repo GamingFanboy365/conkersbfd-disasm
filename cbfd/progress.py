@@ -17,6 +17,7 @@ from .verify import CACHE, store
 
 README = ROOT / "README.md"
 COPIED = re.compile(r"same function as (\w+) 0x([0-9A-F]{8})")
+TENTATIVE = re.compile(r"tentative\b|same function as .*\btentative$")
 SEGMENTS = ("boot", "game", "debugger")
 
 
@@ -178,7 +179,7 @@ def propagate(programs):
     result = {b: dict(v) for b, v in manual.items()}
     skipped = []
     for source in programs:
-        for address, (name, _) in sorted(manual[source].items()):
+        for address, (name, reason) in sorted(manual[source].items()):
             for target, (g, how) in link[source, address].items():
                 have = result[target].get(g)
                 if have:
@@ -189,7 +190,8 @@ def propagate(programs):
                 else:
                     f0 = shapes[source].forms[0][address] == shapes[target].forms[0][g]
                     result[target][g] = (name, f"same function as {source} 0x{address:08X} "
-                                               f"({'identical' if f0 else 'similar'} code, {how})")
+                                               f"({'identical' if f0 else 'similar'} code, {how})"
+                                               + ("; tentative" if TENTATIVE.match(reason) else ""))
     for b, table in result.items():
         lines = [f"{n} = 0x{a:08X}; // {why}" for a, (n, why) in sorted(table.items())]
         (ROOT / "config" / "symbols" / f"{b}.txt").write_text("\n".join(lines) + "\n")
@@ -216,12 +218,13 @@ def measure(programs):
         store(build, "functions", per)
         by_hand = sum(not COPIED.match(names[a][1]) for a in names if a in starts)
         store(build, "named_by_hand", by_hand)
+        store(build, "tentative", sum(bool(TENTATIVE.match(names[a][1])) for a in names if a in starts))
 
 
 def table(cache):
     """Markdown for the README. A segment counts as verified only if all of it matched."""
-    out = ["| Build | Functions named | Functions found | Code bytes disassembled | Verified against ROM |",
-           "| --- | --- | --- | --- | --- |"]
+    out = ["| Build | Functions named | Of these, tentative | Functions found | Code bytes disassembled | Verified against ROM |",
+           "| --- | --- | --- | --- | --- | --- |"]
     for build in BUILDS:
         c = cache.get(build, {})
         if "functions" not in c:
@@ -232,7 +235,7 @@ def table(cache):
         code = sum(s["text"] for s in v)
         done = sum(s["text"] for s in v if s["identical"])
         word = sum(s["word"] for s in v)
-        out.append(f"| {BUILDS[build]['title']} | **{named}** ({100 * named / total:.1f}%) | {total} | "
+        out.append(f"| {BUILDS[build]['title']} | **{named}** ({100 * named / total:.1f}%) | {c.get('tentative', 0)} | {total} | "
                    + (f"{code:,}" + (f" (+{word:,} undecoded)" if word else "")
                       + f" | {done:,} ({100 * done / code:.0f}%) |" if code else "not measured | - |"))
     return "\n".join(out)

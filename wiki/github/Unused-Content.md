@@ -12,6 +12,7 @@ summary. The full lists, with how sure each item is, are in [Unused and cut cont
 | Help pages in four more languages | Placeholders, still in English apart from a few swapped words |
 | Test [cheats](Cheats.md) | Phrases such as SKIP CUTSCENES are present but blocked |
 | Cheats 27 to 31 | Placeholders with no known effect |
+| Expansion Pak support | The game still has code for 8 MB of memory, but it is always switched off. With it, the [Windy](Windy.md) hub would have 400 plants and motion blur |
 | Crash debugger | Works only after a crash, and only with a cheat |
 | Spare pieces of the daytime sky | Textures 5315 and 5459 onward in US |
 

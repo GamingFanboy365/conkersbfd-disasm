@@ -23,6 +23,9 @@
 | Cheats 27 to 31
 | Placeholders with no known effect
 |-
+| Expansion Pak support
+| The game still has code for 8 MB of memory, but it is always switched off. With it, the [[Windy]] hub would have 400 plants and motion blur
+|-
 | Crash debugger
 | Works only after a crash, and only with a cheat
 |-
