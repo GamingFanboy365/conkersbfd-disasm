@@ -1,0 +1,45 @@
+# Instructions of the US build that are replaced before translation. Read by cbfd/recomp.py.
+#   <address> <new instruction word>
+# The recompiler has compared the ROM with its SHA-1, so the addresses are right by construction.
+#
+# Hardware registers do not exist in the port. (N64 0x80000300-0x8000031F is redirected to rt_boot_vars by the recompiler,
+# and 0xA0000000 is a mirror of memory, so neither needs an entry here.)
+
+# audio_handle_frame: AI_LEN is read from 0x80003F00, which the runtime keeps up to date
+0x800095CC 0x3C0E8000
+0x800095D0 0x8DC33F00
+# level_collision_tree_alloc: PI_STATUS is never busy, osRomBase is 0, and the cartridge word 0xD24 is read from the copy
+# of the first 4 KB of the ROM that the runtime keeps at 0x80004000
+0x15001A38 0x24020000
+0x15001A48 0x10000005
+0x15001A60 0x24080000
+0x15001A64 0x3C018000
+0x15001A68 0x34214D24
+0x15001A70 0x3C018000
+#
+# Six functions add up the N64 code of another function. That code is not in memory in the port, and the ROM's SHA-1 has
+# been compared already, so the loop is skipped and the comparison taken as equal.
+# character_bone_bursts_start
+0x150AEBD4 0x10000008
+0x150AEC00 0x10000005
+# franky_wall_splat
+0x150B9F04 0x10000007
+0x150B9F2C 0x10000003
+# ground_slam_effect
+0x150CA238 0x10000007
+0x150CA260 0x10000003
+# beating_piece_create
+0x151B5D20 0x10000008
+0x151B5D4C 0x10000003
+# character_hit_spray
+0x15193CFC 0x10000006
+0x15193D20 0x10000010
+# code_checksum_check
+0x151E7F1C 0x10000006
+0x151E7F40 0x10000003
+#
+# sprite_effect_draw calls gfx_load_texture_record without its ninth argument, the number of frames a texture is kept. On the N64
+# a saved register lies there: the address of the effect, which is negative and therefore changes nothing. In the port the
+# slot holds anything, a texture could be marked wrongly and be unpacked again from nowhere. Now the argument is 0.
+0x150A694C 0xAFA00020
+0x150A6950 0xAFA00014

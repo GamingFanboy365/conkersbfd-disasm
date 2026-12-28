@@ -1,0 +1,274 @@
+# Functions of the US build that the port replaces. Read by cbfd/recomp.py.
+#
+#   <symbol> <ret>:<args>    call the C function hle_<symbol> instead of translating it
+#                            v none, i 32 bits, f float, d double, l 64 bits (aligned register pair, O32)
+#   <symbol> drop            empty function that returns 0
+#   <symbol> hook            translate it, but call the C function hook_<symbol>(a0, a1, a2, a3) at its entry first
+#   <symbol> call            translate it; the runtime calls it by its address (rc_call), so it has to be in the function table
+#
+# Everything that is not listed is translated. Changes to single instructions are in patch.def.
+
+# --- start ---------------------------------------------------------------------------------------------------------
+entrypoint                      drop
+tlb_map_boot_alias              drop
+boot_main                       drop
+idle_thread_main                v:i
+loader_thread_main              v:i
+loader_thread_stop              drop
+osInitialize                    drop
+reset_thread_init               drop
+reset_thread_main               drop
+
+# --- pager and TLB: the whole program is in memory -------------------------------------------------------------------
+pager_clear_page_table          drop
+pager_flush                     drop
+pager_restart                   drop
+pager_init                      drop
+pager_free_all_frames           drop
+tlb_miss_handler                drop
+tlb_clear_range                 drop
+osMapTLB                        drop
+osMapTLBRdb                     drop
+osUnmapTLB                      drop
+__osProbeTLB                    i:i
+
+# --- decompression ---------------------------------------------------------------------------------------------------
+inflate_wrapper                 i:iii
+inflate_block_data              i:iii
+inflate                         drop
+inflate_block                   drop
+inflate_dynamic                 drop
+inflate_stored                  drop
+inflate_fixed                   drop
+huft_build                      drop
+inflate_codes                   drop
+inflate_init_fixed              drop
+
+# --- exceptions, crash screen, debug output --------------------------------------------------------------------------
+__osExceptionPreamble           drop
+send_mesg                       drop
+__osEnqueueAndYield             drop
+__osEnqueueThread               drop
+__osPopThread                   drop
+__osDispatchThread              drop
+__osCleanupThread               drop
+crash_draw_hex                  drop
+crash_draw_string               drop
+crash_draw_glyph                drop
+debugger_load                   drop
+syscall_trap                    v:v
+trap                            v:v
+debug_printf                    drop
+debug_printf_empty              drop
+halfword_4040_write             drop
+
+# --- registers and interrupts ----------------------------------------------------------------------------------------
+__osSetSR                       drop
+__osGetSR                       drop
+__osSetFpcCsr                   drop
+__osDisableInt                  drop
+__osRestoreInt                  drop
+osSetIntMask                    drop
+__osSetHWIntrRoutine            drop
+__osSetCompare                  drop
+osInvalICache                   drop
+osInvalDCache                   drop
+osWritebackDCache               drop
+osWritebackDCacheAll            drop
+osVirtualToPhysical             i:i
+
+# --- threads and messages --------------------------------------------------------------------------------------------
+osCreateThread                  v:iiiiii
+osStartThread                   v:i
+osStopThread                    v:i
+osDestroyThread                 v:i
+osSetThreadPri                  v:ii
+osGetThreadPri                  i:i
+__osDequeueThread               drop
+osCreateMesgQueue               v:iii
+osSendMesg                      i:iii
+osJamMesg                       i:iii
+osRecvMesg                      i:iii
+osSetEventMesg                  v:iii
+
+# --- time ------------------------------------------------------------------------------------------------------------
+osGetCount                      i:v
+osGetTime                       l:v
+osSetTimer                      i:illii
+__osTimerServicesInit           drop
+__osTimerInterrupt              drop
+__osSetTimerIntr                drop
+__osInsertTimer                 drop
+
+# --- cartridge -------------------------------------------------------------------------------------------------------
+osCreatePiManager               drop
+__osDevMgrMain                  drop
+osPiStartDma                    i:iiiiiii
+osPiRawStartDma                 i:iiii
+osEPiRawStartDma                i:iiiii
+osPiRawReadIo                   i:ii
+osPiReadIo                      i:ii
+osPiGetStatus                   drop
+osPiGetCmdQueue                 drop
+__osPiCreateAccessQueue         drop
+__osPiGetAccess                 drop
+__osPiRelAccess                 drop
+cart_read_small                 v:iii
+
+# --- RSP and RDP -----------------------------------------------------------------------------------------------------
+_VirtualToPhysicalTask          drop
+osSpTaskLoad                    v:i
+osSpTaskStartGo                 v:i
+osSpTaskYield                   drop
+osSpTaskYielded                 drop
+__osSpSetStatus                 drop
+__osSpGetStatus                 drop
+__osSpSetPc                     drop
+__osSpRawStartDma               drop
+__osSpDeviceBusy                drop
+
+# --- video -----------------------------------------------------------------------------------------------------------
+osCreateViManager               v:i
+viMgrMain                       drop
+__osViInit                      drop
+__osViGetCurrentContext         drop
+__osViSwapContext               drop
+osViSetMode                     drop
+osViSetSpecialFeatures          drop
+osViBlack                       drop
+osViSwapBuffer                  v:i
+osViGetCurrentFramebuffer       i:v
+osViGetNextFramebuffer          i:v
+osViSetEvent                    v:iii
+
+# --- sound output ----------------------------------------------------------------------------------------------------
+osAiSetFrequency                i:i
+osAiSetNextBuffer               i:ii
+osAiGetStatus                   i:v
+__osAiDeviceBusy                drop
+audio_thread_stop               drop
+# csp_player_load calls this in a loop until the audio thread has stopped the player
+alCSPGetState                   i:i
+
+# --- controllers, rumble, EEPROM -------------------------------------------------------------------------------------
+osContInit                      i:iii
+osContStartReadData             i:i
+osContGetReadData               v:i
+osMotorInit                     i:iii
+osMotorStart                    i:i
+osMotorStop                     i:i
+_MakeMotorData                  drop
+osPfsInitPak                    i:iii
+osEepromProbe                   i:i
+osEepromRead                    i:iii
+osEepromWrite                   i:iii
+__osEepStatus                   drop
+__osPackEepReadData             drop
+__osPackEepWriteData            drop
+__osPackReadData                drop
+__osContGetInitData             drop
+__osPackRequestData             drop
+__osSiCreateAccessQueue         drop
+__osSiGetAccess                 drop
+__osSiRelAccess                 drop
+__osSiRawStartDma               drop
+__osSiRawReadIo                 drop
+__osSiRawWriteIo                drop
+__osSiDeviceBusy                drop
+__osContRamWrite                drop
+__osPackRamWriteData            drop
+__osContRamRead                 drop
+__osPackRamReadData             drop
+__osContAddressCrc              drop
+__osContDataCrc                 drop
+osPfsIsPlug                     drop
+__osPfsRequestData              drop
+__osPfsGetInitData              drop
+__osPfsGetStatus                drop
+__osSumcalc                     drop
+__osIdCheckSum                  drop
+__osRepairPackId                drop
+__osCheckPackId                 drop
+__osGetId                       drop
+__osCheckId                     drop
+__osPfsRWInode                  drop
+__osPfsSelectBank               drop
+osPfsChecker                    drop
+corrupted_init                  drop
+corrupted                       drop
+
+# --- 64DD ------------------------------------------------------------------------------------------------------------
+osLeoDiskInit                   drop
+__osLeoInterrupt                drop
+__osLeoAbnormalResume           drop
+__osLeoResume                   drop
+
+# --- second copies in the game segment that nothing calls --------------------------------------------------------------
+osContInit_game                 drop
+__osContGetInitData_game        drop
+__osPackRequestData_game        drop
+osPfsInitPak_game               drop
+__osPfsGetStatus_game           drop
+osSetTimer_game                 drop
+osContStartReadData_game        drop
+osContGetReadData_game          drop
+__osPackReadData_game           drop
+__osSiCreateAccessQueue_game    drop
+__osSiGetAccess_game            drop
+__osSiRelAccess_game            drop
+__osSiRawStartDma_game          drop
+osGetTime_game                  drop
+__osSumcalc_game                drop
+__osIdCheckSum_game             drop
+__osRepairPackId_game           drop
+__osCheckPackId_game            drop
+__osGetId_game                  drop
+__osCheckId_game                drop
+__osPfsRWInode_game             drop
+__osPfsSelectBank_game          drop
+osPfsChecker_game               drop
+osPfsIsPlug_game                drop
+__osPfsRequestData_game         drop
+__osPfsGetInitData_game         drop
+__osContRamRead_game            drop
+__osPackRamReadData_game        drop
+__osContRamWrite_game           drop
+__osPackRamWriteData_game       drop
+__osContAddressCrc_game         drop
+__osContDataCrc_game            drop
+
+# --- memory and 64-bit arithmetic, for speed -------------------------------------------------------------------------
+bzero                           v:ii
+bcopy                           v:iii
+memcpy                          i:iii
+strlen                          i:i
+__ull_rshift                    l:ll
+__ull_rem                       l:ll
+__ull_div                       l:ll
+__ll_lshift                     l:ll
+__ll_rem                        l:ll
+__ll_div                        l:ll
+__ll_mul                        l:ll
+__ll_mod                        l:ll
+__ll_rshift                     l:ll
+
+# --- translated functions that the runtime calls by address -----------------------------------------------------------------
+cart_dma_init                   call
+expansion_flag_clear            call
+memory_limits_init              call
+heap_init                       call
+heap_alloc                      call
+heap_alloc_tagged               call
+heap_free                       call
+game_main                       call
+
+# --- textures ----------------------------------------------------------------------------------------------------------
+texture_rom_address             i:i
+display_list_load_textures      hook
+
+# --- code in which the processor reads or changes pictures of the renderer -------------------------------------------------
+lens_flares_read_depth          v:v
+glare_effects_read_depth        v:v
+pixelate_area_draw              hook
+aim_lens_copy                   hook
+framebuffer_grey_effect         hook
