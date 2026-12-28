@@ -1,0 +1,12 @@
+# ROMs and anything derived from them never go in this repo.
+*.z64
+*.v64
+*.n64
+*.rom
+*.zip
+/roms/
+/build/
+/asm/
+/assets/
+__pycache__/
+*.pyc
