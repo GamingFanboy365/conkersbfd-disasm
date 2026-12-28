@@ -159,6 +159,10 @@ class Program:
                         self.called.add(t)
                 elif w & 0xFC1FFFFF == 8 and w != JR_RA:
                     self._table(s, i)
+        # a table without a bounds check ends where the next one starts
+        order = sorted(self.tables)
+        for t, following in zip(order, order[1:]):
+            del self.tables[t][following - t >> 2:]
 
     def _table(self, s, i):
         """Recognise `lui; addu; lw r, lo(...); jr r` and read its table."""
@@ -178,7 +182,7 @@ class Program:
             return
         table = self.canon((w & 0xFFFF) * 0x10000 + lo & 0xFFFFFFFF)
         for k in range(i - 1, max(i - 24, -1), -1):
-            if s.words[k] >> 26 == 11:
+            if s.words[k] >> 26 == 11 and s.words[k] >> 16 & 31 == 1:    # sltiu $at, index, count
                 limit = s.words[k] & 0xFFFF
                 break
         out = []

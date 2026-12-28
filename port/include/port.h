@@ -31,6 +31,8 @@ void plat_fatal(const char *fmt, ...) __attribute__((noreturn));
 u64  plat_ticks_us(void);
 /* Read from the N64 ROM image (big-endian .z64 order). Blocks the calling thread only. */
 void rom_read(u32 rom_offset, void *dst, u32 length);
+/* These bytes will be read soon: the cache may start loading them in the background. Never waits and may do nothing. */
+void rom_hint(u32 rom_offset, u32 length);
 extern u32 rom_size;
 /* Make memory readable and writable at N64 virtual addresses outside RAM (4 KB steps, data only), e.g. the data inside game code. */
 void plat_map(u32 n64_virtual, void *memory, u32 length);
