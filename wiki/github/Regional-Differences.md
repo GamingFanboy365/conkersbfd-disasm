@@ -33,10 +33,14 @@ buttons just before them are in both versions. Every later texture number is two
 | 12 | Five: levels 6, 11, 49, 63, 65 | Level data |
 | 20 | Six: 23, 62, 144, 159, 186, 203 | Related to tasks |
 
-**Code.** Around fifty functions have a different length. The largest change found is a function that grew from 238 to 410 instructions, at US `0x151DF1BC`.
+**A picture page in the options.** The European options menu has a third entry, beside the two that the US version has. It opens a page for moving and
+resizing the picture. The control pad moves it and the C buttons change its width and height. The game stores the four values with the other options and changes the video
+mode to match. The page draws five marks in a cross, and the two added button icons fit it, although the code that draws them was not traced. This page was read
+from the code and not tried on a console. The code is `menu_page_options` (EU `0x151DF6A4`) and `video_mode_set_position_and_scale` (EU `0x80003C10`), which the US version
+does not have.
 
-What these code and data changes do on screen has not been worked out. The European version was built six weeks later, so some of them may be
-fixes, and some should be for 50 Hz television. That is a guess, not a finding.
+**Other code.** Around fifty functions have a different length. What most of those changes do has not been worked out. The European version was built six weeks later, so
+some may be fixes, and some should be for 50 Hz television. That is a guess, not a finding.
 
 ## Notes
 

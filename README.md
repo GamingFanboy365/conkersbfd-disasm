@@ -27,9 +27,9 @@ Findings are in [Twelve Tales research](docs/twelve-tales.md).
 | Build | Functions named | Of these, tentative | Functions found | Code bytes disassembled | Verified against ROM |
 | --- | --- | --- | --- | --- | --- |
 | Retail, USA | **5952** (100.0%) | 66 | 5952 | 2,243,740 | 2,243,740 (100%) |
-| Retail, Europe | **5949** (99.9%) | 66 | 5954 | 2,246,516 | 2,246,516 (100%) |
-| Debug prototype | **5689** (96.2%) | 63 | 5911 | 2,220,192 | 2,220,192 (100%) |
-| ECTS prototype | **4845** (86.9%) | 49 | 5577 | 2,081,052 | 2,081,052 (100%) |
+| Retail, Europe | **5954** (100.0%) | 66 | 5954 | 2,246,516 | 2,246,516 (100%) |
+| Debug prototype | **5734** (97.0%) | 62 | 5911 | 2,220,192 | 2,220,192 (100%) |
+| ECTS prototype | **4922** (88.3%) | 49 | 5577 | 2,081,052 | 2,081,052 (100%) |
 <!-- progress:end -->
 
 Every build is fully disassembled, and the output reassembles to the same bytes as the ROM. Every function of the USA build now has a name, with its evidence next to it. A name
@@ -87,6 +87,7 @@ development. Every page exists in both formats:
 - [Supported builds](docs/builds.md)
 - [ROM layout and memory map](docs/memory-map.md)
 - [Functions](docs/functions.md)
+- [Game systems](docs/game-systems.md)
 - [Textures and skies](docs/textures.md)
 - [Sprites and assembled images](docs/sprites.md)
 - [Models](docs/models.md)
