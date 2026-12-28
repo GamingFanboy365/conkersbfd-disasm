@@ -24,6 +24,25 @@ not named on the page:
 
 ## What is in the ROMs
 
+### The "CONKER 64" logo and face: confirmed
+
+All four builds, both retail releases included, still contain:
+
+- a "CONKER 64" logo with a trademark sign, in gold-edged blue and green letters
+- a large rendered Conker face, stored right before it
+
+| Image | Tiles | US | EU | Debug | ECTS |
+|---|---|---|---|---|---|
+| Conker face | 4x4 | 2442 | 2444 | 2468 | 2369 |
+| CONKER 64 logo | 8x3 | 2458 | 2460 | 2484 | 2385 |
+
+The numbers are each image's first texture. Tiles are 32x32 RGBA32, like the Bad Fur Day logo that sits just before
+them (US 2412). The logo carries the older game's name, so its origin is not in doubt. The face is linked to it only by
+its place in the ROM, so its age is inferred.
+
+They look unused. No instruction in any build loads either image's first texture number, and no pointer-sized value in game
+data holds it. An index computed at run time is still possible.
+
 ### The windmill: confirmed as an idea
 
 By the team leader's account, the windmill is one thing that carried over. In the ROMs it is level 6
@@ -44,7 +63,7 @@ the list, and sky 0 is also the default value in level headers.
 That fits a leftover from before the game changed direction, but it is not proof. Nothing in the data
 dates it or names it, and we have not matched it to Twelve Tales footage.
 
-### Models and textures
+### Other models and textures
 
-No model or texture has been tied to Twelve Tales so far. Anything added here needs a build, an index and
+Apart from the logo and face above, no model or texture has been tied to Twelve Tales so far. Anything added here needs a build, an index and
 a reason, and stays a candidate until it can be matched to dated material.

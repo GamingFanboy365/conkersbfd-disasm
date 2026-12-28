@@ -72,11 +72,15 @@ stop using a cube sky by the debug build.
 | Placeholder cheat phrases such as `*HEAT TWENTY EIGHT` | Front-end cheat list | Candidate |
 | Textures that no display list in the archive or game data refers to | Texture table | Candidate; many are animated or drawn by code |
 
-## Title-card lettering
+## Conker 64 logo and face
 
-Textures 2530 to 2598 in the US build hold large red, gold and blue lettering cut into tiles. The pieces match
-the "NINTENDO PRESENTS" and "A RAREWARE GAME" cards in intro footage that IGN dated May 9, 2000. No display list
-in the archive or game data refers to them. **Candidate**: code that draws them has not been ruled out.
+Every build, retail included, holds a full "CONKER 64" logo and a rendered Conker face made for the menu screens'
+image format. Nothing that draws them was found. See [Twelve Tales research](twelve-tales.md).
+
+## Spare sky pieces
+
+Two runs of 72 textures (US 5315 and 5459) hold half-width copies of two sides of the daytime sky. No entry in the
+sky table uses them, in any build. **Candidate**: other code has not been ruled out.
 
 ## Differences in the prototypes
 

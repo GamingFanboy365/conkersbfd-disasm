@@ -28,8 +28,8 @@ Findings are in [Twelve Tales research](docs/twelve-tales.md).
 | --- | --- | --- | --- | --- |
 | Retail, USA | **388** (6.5%) | 5952 | 2,243,740 | 2,243,740 (100%) |
 | Retail, Europe | **388** (6.5%) | 5954 | 2,246,516 | 2,246,516 (100%) |
-| Debug prototype | **372** (6.3%) | 5911 | 2,220,192 | 2,220,192 (100%) |
-| ECTS prototype | **350** (6.3%) | 5577 | 2,081,052 | 2,081,052 (100%) |
+| Debug prototype | **373** (6.3%) | 5911 | 2,220,192 | 2,220,192 (100%) |
+| ECTS prototype | **354** (6.3%) | 5577 | 2,081,052 | 2,081,052 (100%) |
 <!-- progress:end -->
 
 ## Setup
@@ -44,19 +44,15 @@ pip install -r requirements.txt
 python3 extract.py path/to/your-rom.z64
 ```
 
-The `textures` and `sprites` parts are still being written. Until they land, run:
-
-```bash
-python3 extract.py path/to/your-rom.z64 --only models previews audio text
-```
-
-Assets go to `assets/<build>/`, which git ignores. Use `--only` to pick from `textures`, `sprites`,
-`models`, `previews` (a PNG of every model), `audio` and `text`.
+Assets go to `assets/<build>/`, which git ignores. Use `--only` to pick from `textures`, `sprites`
+(logos, menus, fonts and other images built from several textures), `models`, `previews` (a PNG of every model), `audio` and `text`.
 
 ## Documentation
 
 - [Supported builds](docs/builds.md)
 - [ROM layout and memory map](docs/memory-map.md)
+- [Textures and skies](docs/textures.md)
+- [Sprites and assembled images](docs/sprites.md)
 - [Models](docs/models.md)
 - [Audio](docs/audio.md)
 - [Text and dialogue](docs/text.md)
