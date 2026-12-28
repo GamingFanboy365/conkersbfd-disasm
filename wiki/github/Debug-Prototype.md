@@ -35,12 +35,14 @@ out or closed off before release, which makes it the most useful build for under
 | Chapter titles | "Experimenting", "Buga the Cnut" | "Casualty Dept.", "Buga the Knut" |
 | Cheats 24 to 26 | Placeholders | Chapter cheats |
 
-Except for WELDERSBENCH, the chapter cheats of the retail game have no unlocking code here. BEELZEBUBSBUM reads as a different, unknown function.[^code]
+Except for WELDERSBENCH, the chapter cheats of the retail game have no unlocking code here. BEELZEBUBSBUM does something else here: it turns off a [censor beep](Unused-Content.md#systems).
+No speech file has the marks that would start the beep, so nothing should be heard either way.[^un]
 
 The credits have small corrections in retail, mostly to the spelling of names, and give credit for "La Marseillaise".[^cred]
 
 ## Leftovers
 
+- Holding all four C buttons opens the crash debugger.[^un]
 - Eight jungle plants (props 28 to 35) and a caveman body without a head (character 104) are gone from retail.[^un]
 - Level 42, `WMP_ARENA`, still has some geometry.[^un]
 - Nine level names have an extra underscore in front. Those nine levels had geometry in the [ECTS prototype](ECTS-Prototype.md) and have none here.[^un]

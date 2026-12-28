@@ -37,6 +37,17 @@ unused. The retail game has code that draws them.[^code]
 Removed models include a blue mouse, a biplane, a purple [hoverboard](Hoverboard.md) and eight jungle plants. A sky with a green meadow and snowy mountains is in
 the [ECTS prototype](ECTS-Prototype.md) but no level selects it.[^un]
 
+### Systems
+
+- **Little people.** In the ECTS build, two crowds of 15 tiny figures in orange robes and white headscarves walk around cavemen in the arena of [Tank](Tank.md). Driving over them
+  gives points. In retail the crowd's code is empty and its pictures are gone.
+- **Air bubbles** to collect under water, in three levels of the ECTS build. A conker of the same kind was programmed but never placed.
+- **A censor beep.** The debug build can cover words in the speech with a tone, and has a cheat to turn it off. No speech file has the marks it needs.
+- **Recorded demos** on the title screen of the ECTS build.
+- **Unused objects**, such as a conveyor belt and something that explodes when touched. No level in any build has them.
+
+These were read from the code and level data and not tried in a running game.[^un]
+
 ## Planned and never finished
 
 These are from the developers' own accounts, as collected by Wikipedia.[^wp] None has been matched to ROM data here.

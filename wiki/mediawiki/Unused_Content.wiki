@@ -80,6 +80,16 @@ The title cards &quot;Nintendo Presents&quot;, &quot;A Rareware Game&quot; and &
 
 Removed models include a blue mouse, a biplane, a purple [[Hoverboard|hoverboard]] and eight jungle plants. A sky with a green meadow and snowy mountains is in the [[ECTS Prototype|ECTS prototype]] but no level selects it.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
 
+=== Systems ===
+
+* '''Little people.''' In the ECTS build, two crowds of 15 tiny figures in orange robes and white headscarves walk around cavemen in the arena of [[Tank]]. Driving over them gives points. In retail the crowd's code is empty and its pictures are gone.
+* '''Air bubbles''' to collect under water, in three levels of the ECTS build. A conker of the same kind was programmed but never placed.
+* '''A censor beep.''' The debug build can cover words in the speech with a tone, and has a cheat to turn it off. No speech file has the marks it needs.
+* '''Recorded demos''' on the title screen of the ECTS build.
+* '''Unused objects''', such as a conveyor belt and something that explodes when touched. No level in any build has them.
+
+These were read from the code and level data and not tried in a running game.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+
 == Planned and never finished ==
 
 These are from the developers' own accounts, as collected by Wikipedia.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref> None has been matched to ROM data here.

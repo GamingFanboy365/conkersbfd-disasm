@@ -128,6 +128,31 @@ image format. Nothing that draws them was found. See [Twelve Tales research](twe
 Two runs of 72 textures (US 5315 and 5459) hold half-width copies of two sides of the daytime sky. No entry in the
 sky table uses them, in any build. **Candidate**: other code has not been ruled out.
 
+## Systems removed before retail
+
+Found while naming the functions that only the prototypes have. All of this was read from the code and the level data; none of it was tried in a running game.
+Addresses are for the build named in the second column.
+
+| What | Build and code | What it does | Used there? |
+| --- | --- | --- | --- |
+| Little people | ECTS `0x150ED900` | 15 tiny figures walk around a character. They have grey faces, white headscarves and orange robes with a green hem (textures 2150 to 2160). A tank that drives over them scores, and shots throw them away | Yes: two groups in level 36, the arena of Tank, around a caveman (character 22). Retail keeps the call, but the function is empty and the textures are gone |
+| Air bubbles and conkers to collect | ECTS `0x15088ED0` | Flat pictures placed in a level. A bubble (texture 1155) gives air back under water. A conker (texture 1521) only makes stars and a sound | Bubbles: 21, in levels 11, 19 and 23. Conkers: never, and the loader turns every pickup into a bubble. Debug still loads them, but no level has any |
+| Censor beep | Debug `0x151F4CE4`, `0x1520BDD0` | Marks in the speech and sound data replace the sound with a tone. The cheat in place 2 (BEELZEBUBSBUM) turns this off | The code is complete, but no speech file in any build has such a mark. Whether sound effects have them was not found out |
+| Recorded demos | ECTS `0x151CA64C` | The title screen plays five recorded games in random order | Yes. In retail the state that starts them is empty |
+| Four-chapter menus | ECTS `0x151C5910` | Three menu pages with four fixed starting points each | Yes. Retail has the save files there |
+| Conveyor belt | ECTS `0x15108554` | Object type `0x47`: moves its texture and whatever stands on it | No object in any build has the type |
+| Projected picture | ECTS `0x1510E810` | Object type `0xF`: a picture shifted as if another object threw it, like a lamp | No |
+| Mine-like object | ECTS `0x1510F104` | Object type `0x12`: attacks when touched, then hides | No |
+| Flying movement | ECTS `0x15050B84` | A character that banks up to 70 degrees and pitches | Yes: once, for the biplane in level 3, itself a removed level |
+| Swinging control stick | ECTS `0x1503EA88` | Draws a small 3D control stick inside a line of text | Retail uses animated pictures |
+| Script commands | ECTS `0x15075B10` and others | Four commands for characters, such as staying behind a group, or keeping a distance from a type of character | Not checked |
+| Screen sizes | Debug `0x150081B0` | Seven, from 160 x 120 to 640 x 480 | The game picks 292 x 216. ECTS also uses 456 x 342 with 8 MB of memory |
+| Graphics lock-up tracer | ECTS `0x1508A870` | If drawing hangs, repeats the frame step by step to find the bad command | Yes |
+| Letters on the cartridge | Debug `0x8000381C`, ECTS `0x8000361C` | Compares four letters in the cartridge's boot area with `OJFS`, `PMFS`, `LSFS`, `MPFS` (debug also `PCFS`, `CS01`) and would stop the game | No: switched off in both. What the letters stand for is unknown |
+| Crash on purpose | Debug `0x1501C790` | Holding all four C buttons opens the crash debugger | Yes |
+
+The ECTS build cannot save: the functions that store a game are empty. It also treats every cutscene as already seen.
+
 ## Differences in the prototypes
 
 - The task lists name entries that retail lacks, such as "Close The Blast Doors", "Beach Escape",

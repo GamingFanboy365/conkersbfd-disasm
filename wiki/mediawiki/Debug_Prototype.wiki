@@ -70,12 +70,13 @@ The game is nearly finished. All nine [[Chapters|chapters]] are in, and 7,722 of
 | Chapter cheats
 |}
 
-Except for WELDERSBENCH, the chapter cheats of the retail game have no unlocking code here. BEELZEBUBSBUM reads as a different, unknown function.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref>
+Except for WELDERSBENCH, the chapter cheats of the retail game have no unlocking code here. BEELZEBUBSBUM does something else here: it turns off a [[Unused Content#Systems|censor beep]]. No speech file has the marks that would start the beep, so nothing should be heard either way.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
 
 The credits have small corrections in retail, mostly to the spelling of names, and give credit for &quot;La Marseillaise&quot;.<ref>Credits text in the US build, <code>credits</code> in the extracted menu text.</ref>
 
 == Leftovers ==
 
+* Holding all four C buttons opens the crash debugger.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
 * Eight jungle plants (props 28 to 35) and a caveman body without a head (character 104) are gone from retail.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
 * Level 42, <code>WMP_ARENA</code>, still has some geometry.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
 * Nine level names have an extra underscore in front. Those nine levels had geometry in the [[ECTS Prototype|ECTS prototype]] and have none here.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>

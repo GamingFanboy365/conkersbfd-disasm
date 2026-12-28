@@ -28,13 +28,13 @@ Findings are in [Twelve Tales research](docs/twelve-tales.md).
 | --- | --- | --- | --- | --- | --- |
 | Retail, USA | **5952** (100.0%) | 66 | 5952 | 2,243,740 | 2,243,740 (100%) |
 | Retail, Europe | **5954** (100.0%) | 66 | 5954 | 2,246,516 | 2,246,516 (100%) |
-| Debug prototype | **5734** (97.0%) | 62 | 5911 | 2,220,192 | 2,220,192 (100%) |
-| ECTS prototype | **4922** (88.3%) | 49 | 5577 | 2,081,052 | 2,081,052 (100%) |
+| Debug prototype | **5911** (100.0%) | 62 | 5911 | 2,220,192 | 2,220,192 (100%) |
+| ECTS prototype | **5577** (100.0%) | 52 | 5577 | 2,081,052 | 2,081,052 (100%) |
 <!-- progress:end -->
 
-Every build is fully disassembled, and the output reassembles to the same bytes as the ROM. Every function of the USA build now has a name, with its evidence next to it. A name
+Every build is fully disassembled, and the output reassembles to the same bytes as the ROM. Every function of every build also has a name, with its evidence next to it. A name
 says what the code does; it is not Rare's own name unless a string in the ROM gives it. "Tentative" names are a best reading and may be wrong.
-What is left is naming the functions that only the prototypes have. See [Functions](docs/functions.md).
+See [Functions](docs/functions.md). What this does not give is source code: the output is assembly, not C.
 
 ## Setup
 

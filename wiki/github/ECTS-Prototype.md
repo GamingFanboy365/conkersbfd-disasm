@@ -43,6 +43,11 @@ console. See [Unused and cut content](../../docs/unused-content.md#expansion-pak
 - **Models**: a blue mouse, a biplane with a pilot, a dogfish-like head in a pink bonnet, a winch with a grab and a purple [hoverboard](Hoverboard.md).[^un]
 - **Skies**: a meadow that no level uses, and a field of clouds used by two war arenas.[^un]
 
+- **Little people**: crowds of tiny figures in the [Tank](Tank.md) arena that can be run over for points.[^un]
+- **Air bubbles** to collect in three levels.[^un]
+
+The build cannot save. The functions that store a game are empty, and every cutscene counts as already seen.[^un] Left alone, the title screen plays recorded demos.
+
 See [Unused Content](Unused-Content.md) for the details.
 
 ## Differences in text and speech

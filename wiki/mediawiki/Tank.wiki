@@ -42,6 +42,8 @@ The commander asks for the enemy to be &quot;immediately evaporated&quot; and fo
 * Likely models are props 70 (sight), 71 or 100 (booster) and 88 (shield).<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
 * &quot;Gas Attack&quot; in the menu text may be an older name for this game or for [[War|Total War]].
 
+In the [[ECTS Prototype|ECTS prototype]], two crowds of tiny figures in orange robes walk around cavemen in this arena, and driving over them gives points. See [[Unused Content#Systems|Unused Content]].
+
 The E3 show in May 2000 already had a multiplayer barrel labeled &quot;Tank&quot;. See [[E3 2000 Build|E3 2000 build]].
 
 == References ==

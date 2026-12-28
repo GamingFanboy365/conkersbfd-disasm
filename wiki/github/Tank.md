@@ -36,6 +36,9 @@ The commander asks for the enemy to be "immediately evaporated" and for the weap
 - Likely models are props 70 (sight), 71 or 100 (booster) and 88 (shield).[^mod]
 - "Gas Attack" in the menu text may be an older name for this game or for [Total War](War.md).
 
+In the [ECTS prototype](ECTS-Prototype.md), two crowds of tiny figures in orange robes walk around cavemen in this arena, and driving over them gives points. See
+[Unused Content](Unused-Content.md#systems).
+
 The E3 show in May 2000 already had a multiplayer barrel labeled "Tank". See [E3 2000 build](E3-2000-Build.md).
 
 ## References

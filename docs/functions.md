@@ -43,7 +43,9 @@ A byte match shows that the text is a faithful listing. It does not show that ev
 - `_game`, `_debugger` and `_static` mark a second copy of a named function. In `save_*_game`, `task_*_game` and the `front_end_*` names, "game" has its normal meaning.
 - A name carried over from another build says so in its comment, with the address it came from. Edit the original line, then run `propagate` again.
 
-The counts per build are in the [README](../README.md). All functions of the USA build are named, 66 of them tentatively. The functions still without a name are ones that differ too much between the prototypes and the finished game to be matched by the tool.
+The counts per build are in the [README](../README.md). All functions of all four builds are named. The USA build was named by hand, and the tool carried most names over to the others. What it could not match was named by hand: 5 functions in Europe, about 230 in debug and about 600 in ECTS. A comment that says "earlier version of us" marks a prototype function that does the same job with different code.
+
+The Europe build has 2 functions that the USA build lacks, debug has 96 and ECTS has 169 (60 of them shared by both prototypes). Those are features that were removed or rewritten; the interesting ones are in [Unused and cut content](unused-content.md#systems-removed-before-retail).
 
 Names that say what an effect looks like (`liquid_*`, `puff_*`, `streak_*`, `context_icon_*`, `lightning_*`, `splash_watch_*`) come from its textures, colours and movement in the code. They were not compared with the running game and are the least certain.
 
@@ -68,7 +70,7 @@ Functions are compared with jump targets and address halves removed. A match nee
 
 Going from one build to another directly or through a third gives the same answer, except for up to 7 functions on the routes that use the debug-ECTS match. Functions that differ only in a constant can be confused this way, so the constants of all carried names were compared. One was wrong (`alSynSetFXMix` in the debug build) and is now set by hand.
 
-Structure fields cause the same mistake: later fields of a character are 4 or 8 bytes lower in the prototypes, so a one-line setter can look identical to the setter of a different field. Function tables give a separate check, since the same entry should hold the same function in every build. USA and Europe agree in all 438 entries compared. In the prototypes this check and a check of the address order found names on the wrong function. 31 names were corrected or added by hand (10 in debug, 21 in ECTS); their comments say "same place in its function table". Small functions that are in no table are less well checked.
+Structure fields cause the same mistake: later fields of a character are 4 or 8 bytes lower in the prototypes, so a one-line setter can look identical to the setter of a different field. Function tables give a separate check, since the same entry should hold the same function in every build. USA and Europe agree in all 438 entries compared. In the prototypes this check and a check of the address order found names on the wrong function. Those were corrected by hand. The small carried functions were also compared by a script that allows for the shifted fields. Functions that do nothing look the same everywhere, so only their caller or table entry tells them apart.
 
 ## Game systems
 
@@ -200,6 +202,6 @@ ECTS has the character, tune, sound and zone pages and the heap map, but no matc
 
 ## Not known
 
-- About two thirds of the functions have no name.
+- Names marked `tentative:` may be wrong, and any other name can be. They describe what we read in the code, and Rare's own names are mostly unknown.
 - For 161 USA functions no call and no pointer was found. They may be unused.
 - Jumps through a register that are neither returns nor recognised jump tables are left as they are: 29 in the USA, Europe and debug builds, 41 in ECTS. Nearly all are in hand-written assembly.

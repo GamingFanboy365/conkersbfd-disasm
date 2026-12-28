@@ -22,7 +22,9 @@ placed between frames:
 | 1 | 0 |
 
 The length runs to the next record: over all 220 retail files that have records it agrees with the distance to the next
-one to within 3 frames. The last record of a file has length 0. The code that reads the records has not been found.
+one to within 3 frames. The last record of a file has length 0. `lip_sync_update` reads them while the speech plays.
+In the prototypes it also accepts records that start with `B`, which switch a censor beep on and off, but no file has one. See
+[Unused and cut content](unused-content.md#systems-removed-before-retail).
 
 A standard player chokes on the records, so the extractor removes them from the `.mp3` and lists them in
 `audio/speech/index.json` as `[start sample, second byte, shape code, length]`.

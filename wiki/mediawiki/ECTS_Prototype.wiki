@@ -70,6 +70,10 @@ It is the only one of the four builds that uses the Expansion Pak. With 8 MB of 
 * '''Tasks''': &quot;Close The Blast Doors&quot;, &quot;Baby Dogfish Money Chase&quot;, &quot;Beach Escape&quot; and &quot;Lift Tunnel Escape&quot;.
 * '''Models''': a blue mouse, a biplane with a pilot, a dogfish-like head in a pink bonnet, a winch with a grab and a purple [[Hoverboard|hoverboard]].<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
 * '''Skies''': a meadow that no level uses, and a field of clouds used by two war arenas.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+* '''Little people''': crowds of tiny figures in the [[Tank]] arena that can be run over for points.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+* '''Air bubbles''' to collect in three levels.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+
+The build cannot save. The functions that store a game are empty, and every cutscene counts as already seen.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref> Left alone, the title screen plays recorded demos.
 
 See [[Unused Content]] for the details.
 
