@@ -1,0 +1,46 @@
+<!-- Generated from wiki/github/Fire-Imps.md. Page title: Fire Imps -->
+'''Fire imps''' are small devils made of flame in the boiler room of [[Bats Tower]]. One of them also runs the cheat menu.
+
+== In the game ==
+
+A group of imps is passing round a &quot;tab&quot; when [[Conker]] walks in. One notes that he &quot;looks kinda flammable&quot; (10/2),<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> and they hide and then attack. [[Conker]] drinks beer at a keg and puts them out by urinating on them.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The area is called &quot;Pisstastic&quot;.
+
+The survivors turn to &quot;the big big guy&quot;, a [[Minor Characters#Boiler|boiler]], and quarrel over who gets to press his start button (10/4, 10/6).
+
+== The cheat menu ==
+
+In the pub, a fire imp judges codes typed into the [[Cheats]] screen. The booklet warns that he is &quot;easily offended&quot; but does not mince words.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref> He reacts if a swear word is entered.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 58
+| Fire imp
+| 362
+| 10, 29
+|-
+| 61
+| The same imp, black
+| 364
+| none
+|}
+
+The imp in level 29 (<code>FRONTEND</code>) is presumably the one in the menu. Model 61 has the same skeleton of 46 bones and more triangles. No level list includes it. It may be a burned or extinguished imp, created by code.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+The two tasks here are &quot;Fire Imp Frenzy&quot; and &quot;Boiler Big Nuts Boss&quot;.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+== Name ==
+
+&quot;Fire Imp&quot; is used by the booklet and the task list. The official guide calls them fire demons.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

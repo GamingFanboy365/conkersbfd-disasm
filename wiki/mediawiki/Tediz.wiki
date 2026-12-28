@@ -1,0 +1,97 @@
+<!-- Generated from wiki/github/Tediz.md. Page title: Tediz -->
+The '''Tediz''' are an army of murderous teddy bears, the enemy in the [[It's War]] chapter of Conker's Bad Fur Day and in several [[Multiplayer|multiplayer]] modes.
+
+== Background ==
+
+The instruction booklet says that teddy bears were first tried as weapons in the early years of the Milk Wars. They failed because their stuffing burned and their button eyes fell off. The new ones are stronger and more numerous.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref> [[Professor Von Kriplespac]] made them: he speaks of &quot;my tediz&quot; long before the war starts (24/12) and blames [[Conker]] for destroying them (64/15).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+In dialogue the grey [[Squirrel High Command|squirrels]] say that nobody knows where the enemy came from (6/24). The Tediz were given a manner like that of the Nazis.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref> They expect to be &quot;in paris by the summer&quot; (45/4).
+
+== Kinds ==
+
+* '''Soldiers''' hold the beach, bunkers and canyon. The official guide has a section on fighting them hand to hand as well as with guns.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+* '''Surgeons''' work in the hospital with scalpels and bloody aprons. In retail they are caught chatting about how a panel of intelligent people would judge the game, and jump &quot;into character&quot; when they see Conker (47/1).
+* '''Machine gunner.''' A bear with belts of ammunition is placed at the turret and in the tank area.
+* '''The big one''' is the machine worked by the [[Little Girl#The Experiment|Little Girl]].
+
+Their submarines fire a missile called the &quot;teddifunkin u47&quot; (35/3).
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 90
+| Soldier
+| 338
+| 4, 6, 14, 27, 28, 30, 38, 43, 45, 48
+|-
+| 116
+| Soldier, simpler
+| 212
+| none
+|-
+| 117
+| Soldier, simpler, arms down
+| 172
+| 36, 48
+|-
+| 122
+| Soldier, simplest
+| 124
+| none
+|-
+| 95
+| With ammunition belts
+| 411
+| 14, 38
+|-
+| 141
+| Surgeon
+| 158
+| 38, 47
+|-
+| 177
+| With large arms and a cigar
+| 382
+| none
+|-
+| 169
+| Red flag
+| 30
+| 48
+|}
+
+The ordinary soldier is placed 129 times in ten levels.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref> Models 116, 122 and 177 are not placed. Players or code may use them.
+
+== Differences between builds ==
+
+{| class="wikitable"
+|-
+! Scene
+! ECTS
+! Debug
+! Retail
+|-
+| Victory speech in the war mode
+| &quot;masterbears&quot;
+| &quot;superior bears&quot;
+| &quot;above-average bears&quot;
+|-
+| Entering the hospital (47/1)
+| Horrified muttering; a patient begs for help
+| Horrified muttering
+| The Tediz discuss the game
+|}
+
+The hospital speech was recorded again: the prototypes use clip 304 and retail uses clip 347.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

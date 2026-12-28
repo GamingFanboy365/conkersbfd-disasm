@@ -1,0 +1,128 @@
+<!-- Generated from wiki/github/Weapons.md. Page title: Weapons -->
+The '''weapons''' of Conker's Bad Fur Day range from a [[Frying Pan|frying pan]] to a tank. In the story most are lent to [[Conker]] for one task or chapter. The [[Multiplayer|multiplayer]] games leave them lying around for anyone to pick up.
+
+Weapons with pages of their own are the [[Frying Pan|frying pan]], [[Baseball Bat|baseball bat]], [[Throwing Knives|throwing knives]] and [[Slingshot|slingshot]].
+
+== Firearms ==
+
+{| class="wikitable"
+|-
+! Weapon
+! Notes
+! US prop
+|-
+| Machine pistol
+| Reloaded by hand with A
+| 57
+|-
+| Semi-automatic rifle
+| One shot per press of Z
+| 54, 92
+|-
+| Hand cannon
+| Called &quot;large pistol&quot; in the guide. Has a scope and kills with one shot
+| 83
+|-
+| Sniper rifle
+| C-up and C-down zoom
+| 86
+|-
+| Tommy gun
+| Tends to aim high
+| 93
+|-
+| Shotgun
+| Hold Z for a laser sight, release to fire
+| 94
+|-
+| Bazooka
+| Explosive shells. Slow to reload
+| 58
+|-
+| Flamethrower
+| Hold Z for a sheet of flame
+| 59
+|-
+| Turret gun
+| Fixed in place. The player climbs in and out
+| Not identified
+|}
+
+The notes are from the Player's Guide and the manual.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref><ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+B draws or puts away a gun, R aims and Z fires.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref> Conker first gets the shotgun in [[Spooky]]. [[Gregg the Grim Reaper]] hands it over and explains that only being &quot;shot through the head&quot; stops the undead (65/5).<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> The tommy gun belongs to the gangster chapter, [[Heist]], and most others to [[It's War]].
+
+== Blades, clubs and bows ==
+
+B draws the melee weapons and Z attacks with them.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+{| class="wikitable"
+|-
+! Weapon
+! Notes
+! US prop
+|-
+| Chainsaw
+| Short range
+| 62
+|-
+| Katana
+| Improves the user's jump<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+| 82
+|-
+| Bone bat
+| The cavemen's club
+| Object 52
+|-
+| Crossbow
+| Has a laser sight and a zoom<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+| 61 (steel), 107 (bone)
+|}
+
+== Thrown explosives ==
+
+The game has rock bombs, black bombs and hand grenades. Tapping C-down gives a short throw and holding it a longer one.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The models include crates marked GRENADES (prop 87), BOMBS (110) and MINES (109).<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
+
+== Tank and race equipment ==
+
+{| class="wikitable"
+|-
+! Item
+! Effect
+! US prop
+|-
+| Telescopic sight
+| Lets a tank aim at long range
+| 70
+|-
+| Nitro-Booster
+| Speed. Used in [[Tank]] and [[Race]]
+| 71, 100
+|-
+| Shield
+| Protects a tank for a short time
+| 88
+|-
+| Missile
+| Fired from a [[Hoverboard|hoverboard]]
+| 72 or 101, probably
+|-
+| High-velocity gun barrel
+| Makes tank shells kill with one hit, three times
+| Not identified
+|}
+
+== Chemical weapons ==
+
+The canister in [[War|Total War]] and Tank releases gas. Likely models are props 80 (striped canister) and 81 (its socket). Prop 84 is a gas mask.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
+
+== In the ROM ==
+
+Prop numbers were matched to names by looking at the models, so they are only as sure as the pictures.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref> Most guns also exist as a second model in the object list, to be held by a character. Examples are objects 55 (chainsaw), 58 (katana), 60 (sight) and 65 (hand cannon).
+
+== References ==
+
+<references />
+
+[[Category:Items]]
+[[Category:Weapons]]

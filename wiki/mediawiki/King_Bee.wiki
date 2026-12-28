@@ -1,0 +1,43 @@
+<!-- Generated from wiki/github/King-Bee.md. Page title: King Bee -->
+The '''King Bee''' is the estranged husband of the [[Queen Bee]], met as a beggar in the [[Barn Boys]] chapter of Conker's Bad Fur Day.
+
+== In the game ==
+
+He is held in the barn until [[Conker]] pulls a switch.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> Outside, he begs for a dime and claims that &quot;in my own country i am a king&quot; (12/11).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> His wife threw him out. He says that he does not care that the hive keeps being stolen, because he could not fit into it with her.
+
+The real cause is a [[Sunflower|sunflower]], whom he describes only as a &quot;big-breasted babe&quot;. Conker is indignant when he learns what she is. &quot;I'm a bee,&quot; comes the answer (12/12).
+
+Conker agrees to help for cash, which exposes the begging as an act. Once groups of tickling bees have softened her up, the King Bee goes in with &quot;wish me luck, fella&quot; (12/16) and comes out feeling &quot;like a new man&quot; (12/17).
+
+The Queen tells the other side. She blames her &quot;no-good husband&quot; for the loss of the hive and says that he has gone &quot;off with another woman&quot; (6/3).
+
+== Origin ==
+
+The idea came from a scruffy man in Nottingham who told passers-by that he was a king in his own country.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 109
+| King Bee
+| 233
+| 1, 12
+|}
+
+He is in both parts of the farm, the barn (level 1) and the yard (level 12). His task is &quot;Meet King Bee&quot;.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+== Differences between builds ==
+
+Retail and debug store his long introduction twice, as 12/11 and 12/23, with nearly identical text. ECTS has only the first.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

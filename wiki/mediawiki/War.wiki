@@ -1,0 +1,40 @@
+<!-- Generated from wiki/github/War.md. Page title: War -->
+'''War''' is the [[Multiplayer|multiplayer]] team game between the [[Squirrel High Command]] and the [[Tediz]]. It has two versions: Total War, described here, and the capture-the-flag game [[Colors]].
+
+== Total War ==
+
+The two armies hold opposite halves of one fortress. Under each half are sewers with a vent that can pump gas into the air.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+# Get into the enemy half and steal their chemical canister. A side's own canister is no use to it, because a safety device blocks it.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+# Take it down to the sewers and put it in the hole in the floor. The carrier cannot use weapons on the way.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# Survive. A warning light flashes, and everyone without a gas mask dies, friend or foe. The room with the hole is also safe.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref><ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+According to the Player's Guide the canister goes into the sewers under the enemy's half.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+=== Useful places ===
+
+The guide points out:<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+* a sniper's nest on each side, facing the other
+* a bazooka in the open field between the halves, good against the nests
+* long sewer passages, where a gun with a scope has the advantage
+
+The two sides play the same and differ only in looks.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Briefings ==
+
+The squirrel sergeant lists the choices: defend, attack or fetch the canister. Asked for questions, his men have none (45/1). The Tediz get &quot;show no mercy!&quot; (45/3) and later celebrate as &quot;above-average bears&quot; (45/4).<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== In the ROM ==
+
+* Level 45, <code>WMP_MAIN_WAR</code>. The task is &quot;MP War&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* The level is long and narrow, with a gray base at one end, a similar one at the other and grass between them.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
+* Speech files are 176 to 179.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* The front end uses both &quot;War&quot; and &quot;Total War&quot;, and the options screen has &quot;Weasels v Tediz&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> No such match-up is described in the manual.
+* Likely models are props 80 and 81 for the canister and its socket, and 84 for the gas mask.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
+
+== References ==
+
+<references />
+
+[[Category:Multiplayer]]

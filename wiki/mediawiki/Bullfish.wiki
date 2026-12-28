@@ -1,0 +1,61 @@
+<!-- Generated from wiki/github/Bullfish.md. Page title: Bullfish -->
+The '''Bullfish''' is a huge fish with the head of a bulldog and the body of a shark. It terrorizes the river in [[Bats Tower]].
+
+== In the game ==
+
+The [[Catfish]] describe it as &quot;this awful, awful brute&quot; that has stolen their valuables (7/4).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> It is chained to the tower. [[Conker]] restores the missing [[Cogs|cogs]] and runs around on a wheel, which winds in the chain and lets the Catfish pass in safety.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+After the safe has been emptied, it breaks loose and chases Conker downstream. It eats the slower Catfish and runs aground at a cliff. Conker climbs on its back to pick up the cash.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Name ==
+
+{| class="wikitable"
+|-
+! Source
+! Name
+|-
+| Chapter list, all builds
+| Bullfish (&quot;Bullfish's Revenge&quot;)
+|-
+| Level and task names
+| Dogfish (<code>W1_DOG_FISH</code>, &quot;Pull The Dogfish In&quot;, &quot;Crazy Dogfish Escapes&quot;)<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+|-
+| Official guide
+| Bullfish, also &quot;bulldog fish&quot;<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| Wikipedia, citing the developers
+| Brute<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+|}
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 8
+| Bullfish
+| 502
+| 3, 7, 15, 17
+|-
+| 28
+| Rope or cable that snaps, likely its chain
+| 103
+| 7
+|}
+
+Leftover copies are in the lists of levels 3, 15 and 17, none of which can be visited in retail.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+== Cut content ==
+
+* '''The nursery.''' The ECTS build has geometry for level 17, <code>W1_DOG_FISH_NURSERY</code>, and a task called &quot;Baby Dogfish Money Chase&quot;. Its model 67 is a small version of the head, in a pink bonnet with a blue dummy. Four of them are placed there. In retail, the level has no geometry and its list holds four adult Bullfish. Model number 67 went to something else.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] and [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md#models-only-in-the-prototypes Models].</ref>
+* '''Marvin's return.''' Conker was to have fed [[Barn Boys characters#Marvin and the cheese|Marvin]] the mouse to it so that it exploded, like the shark in ''Jaws''.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

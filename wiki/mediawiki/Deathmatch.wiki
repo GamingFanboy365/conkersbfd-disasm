@@ -1,0 +1,55 @@
+<!-- Generated from wiki/github/Deathmatch.md. Page title: Death Match -->
+'''Death Match''' is a [[Multiplayer|multiplayer]] game in which every player fights alone and kills are all that count. Its barrel in the multiplayer room is marked with a skull.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+== Arenas ==
+
+There are five. Four come from other games.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref><ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+{| class="wikitable"
+|-
+! Arena
+! Also used for
+|-
+| Total War
+| [[War]]
+|-
+| Colors
+| [[Colors]]
+|-
+| The Vault
+| [[Heist (multiplayer)|Heist]]
+|-
+| Temple
+| [[Raptor (multiplayer)|Raptor]]
+|-
+| Bunker
+| Death Match only
+|}
+
+== The Bunker ==
+
+The Bunker has traps of its own:<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+* '''Fire trap.''' Stepping on a pad sends flame down a corridor.
+* '''Electric trap.''' Stepping on a pad electrifies the whole room behind the player.
+* '''Urinals.''' A player can relieve himself here and use the stream as a weapon. The Player's Guide warns that it takes time to start and stop, so a gun should be ready.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+A turret gun covers three corridors that meet, and there is a sniper rifle in an exposed spot.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Settings ==
+
+A match can end after a number of kills or a time limit, or when lives run out. The guide says that choosing a number of kills removes the time limit.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The manual says the same of lives.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+== In the ROM ==
+
+* The Bunker is level 52, <code>WMP_TUNNELS</code>, with the task &quot;MP Tunnels&quot;. Its dark corridors form a grid around larger rooms.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref> No scene of the level has dialogue.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* The retail menu spells the game &quot;Death Match&quot;. Both prototypes have &quot;Death-Match&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* The front-end text keeps &quot;Tunnels&quot; as a game name.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+Level 42, <code>WMP_ARENA</code>, is a small leftover in both prototypes and has no geometry in retail.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref> Whether it was a death match arena is not known.
+
+== References ==
+
+<references />
+
+[[Category:Multiplayer]]

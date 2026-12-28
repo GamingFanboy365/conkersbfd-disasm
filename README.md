@@ -62,6 +62,14 @@ python3 -m cbfd.disasm roms/your-rom.z64
 python3 -m cbfd.verify roms/your-rom.z64
 ```
 
+## Wiki
+
+The wiki has a page for each character, chapter, item and multiplayer mode, plus the prototypes and the game's
+development. Every page exists in both formats:
+
+- [GitHub Markdown](wiki/github/Home.md), the source
+- [MediaWiki](wiki/mediawiki/), made from it by `python3 tools/build_wiki.py` (needs pandoc)
+
 ## Documentation
 
 - [Supported builds](docs/builds.md)

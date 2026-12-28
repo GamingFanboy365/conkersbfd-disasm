@@ -1,0 +1,59 @@
+<!-- Generated from wiki/github/Raptor.md. Page title: Raptor -->
+'''Raptors''' are the predatory dinosaurs of the [[Uga Buga]] chapter. [[Conker]] rides one in the arena, and players control them in a [[Raptor (multiplayer)|multiplayer mode]].
+
+== Fangy ==
+
+In the arena, [[Buga the Knut]] calls for &quot;fangy&quot; to be let loose on the squirrel as a &quot;saturday matinee&quot; (20/2).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> Conker reaches a pad in the middle, faces the raptor and hypnotizes it. Then he can ride it, catch [[Ugas]] in its jaws and swallow them.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> It bites their chief into submission. The instruction booklet uses the name for the controls: a &quot;Fangy&quot; section covers riding.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref>
+
+It will not leave Conker afterward. He tries to say goodbye, then tells it to fetch (20/22, 20/23).
+
+== Other raptors ==
+
+Orange raptors guard the temple in the volcano (level 25). In the multiplayer mode, a mother and her brood defend their nest from egg thieves. The mother must also bring food to a hungry chick (63/3).
+
+== Baby dinosaur ==
+
+The hatchling is a purple animal with large eyes. Conker hatches it by sitting on a spotted egg, and it takes him for its parent: &quot;that's right, i'm your mummy&quot; (67/5). It follows him and eats any Uga on the way. He leads it to an altar and drops a stone weight on it, which opens the way on.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The task is called &quot;Sacrifice a Baby&quot;.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 83
+| Raptor with a bridle
+| 484
+| 15, 20, 63
+|-
+| 165
+| Orange raptor
+| 414
+| 25, 63
+|-
+| 54
+| Baby dinosaur
+| 399
+| 2, 67
+|-
+| 171
+| Egg
+| 44
+| 63
+|}
+
+Two raptors are also in the list for level 15, <code>W2_MISSILE_SILO</code>, a level that retail does not use.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+== Differences between builds ==
+
+* Conker says &quot;mammy&quot; in the debug build and &quot;mummy&quot; in retail (67/5).
+* In the ECTS build, level 63, the multiplayer nest, has two orange raptors and one Uga, but no green raptors or eggs. It has no dialogue there either.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

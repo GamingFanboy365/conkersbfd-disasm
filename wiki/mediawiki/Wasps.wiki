@@ -1,0 +1,61 @@
+<!-- Generated from wiki/github/Wasps.md. Page title: Wasps -->
+The '''wasps''' are a gang who steal the beehive of the [[Queen Bee]], twice, in [[Windy]]. They talk like New York gangsters.
+
+== In the game ==
+
+[[Conker]] finds the hive in their nest and runs back with it. &quot;Some wise guy's trying to steal our nice new hive,&quot; says one (6/7),<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> and three of them give chase. When the hive is back in place, machine guns come out of it, and Conker shoots them down: &quot;eat lead, muther buzzer!&quot; (6/8).
+
+The second theft leads into the nest itself, level 39. The same three complain that &quot;it's the same little bastard&quot; (39/1). Conker carries the hive in stages and climbs into it to fight off waves of wasps. The guide compares its weapon to an antiaircraft gun.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> He taunts them with &quot;chew on this, buzz suckers!&quot; (6/29).
+
+Three ordinary wasps also fly around the farmyard in [[Barn Boys]], level 12. They may be the [[Sunflower]]'s &quot;tickly bees&quot;, which use a model of this type.
+
+== Development ==
+
+The voices were influenced by the prank calls of the Jerky Boys.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref> Tim Stamper had the idea of the stolen hive. See [[Windy#Development|Windy]].
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 5
+| Ordinary wasp
+| 250
+| 6, 12, 39
+|-
+| 173
+| First of the trio
+| 278
+| 6, 39
+|-
+| 174
+| Second of the trio
+| 250
+| 6, 39
+|-
+| 175
+| Third of the trio
+| 250
+| 6, 39
+|-
+| 120
+| Green grub
+| 241
+| 6
+|}
+
+The trio have a model each, and the first is probably the boss of the three. Nineteen ordinary wasps are placed in the nest.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref> The grub is in level 6 and is likely the target of a task whose debug symbol is <code>WASP_GRUB_SHOOTING</code>.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+== Differences between builds ==
+
+The dialogue of both chases is in all builds with small changes in spelling.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

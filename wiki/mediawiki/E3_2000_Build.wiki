@@ -1,0 +1,90 @@
+<!-- Generated from wiki/github/E3-2000-Build.md. Page title: E3 2000 Build -->
+The '''E3 2000 build''' is the version of Conker's Bad Fur Day that Nintendo and Rare showed at the Electronic Entertainment Expo in Los Angeles in May 2000. No ROM of it is known to this project. This page covers only what can be seen in footage from the time.
+
+== Footage ==
+
+{| class="wikitable"
+|-
+! Recording
+! What it shows
+|-
+| Trailer filmed from the audience
+| An actor talking between clips of the game. It ends with &quot;Coming December 4th&quot; and &quot;Mature&quot;
+|-
+| Camcorder footage from the show floor (two long tapes, one part dated May 12, 2000)
+| The demo being played
+|-
+| IGN clips dated May 9 and May 19, 2000
+| The intro, a [[Cogs|cog]], the start of [[It's War]], a chase with a [[Bullfish|bullfish]], a swim past mines and a room full of [[Fire Imps]]
+|-
+| Nintendo Mania report
+| Clips of the trailer and the show
+|}
+
+Descriptions here are from our viewing of these recordings. The show floor tapes are filmed off a screen, so small details are hard to read.
+
+== Front end ==
+
+The game starts with the Rareware logo with Conker next to it, a Dolby Surround notice and &quot;Copyright Rare Ltd 2000&quot;. The title is the words &quot;Bad Fur Day&quot; with &quot;Press Start&quot;. Conker then walks into the Cock and Plucker, as in the finished game.
+
+Inside, each choice has a glowing sign and the word &quot;E3&quot; at the bottom. The signs offer parts of the game by name:
+
+{| class="wikitable"
+|-
+! Sign
+! Second line
+|-
+| Mr Big Cog
+| Bullfish, partly legible
+|-
+| Raptor
+| Biga Bona
+|-
+| Beach Assault
+| Tediz
+|}
+
+A multiplayer barrel marked &quot;Tank&quot; also appears on the tapes.
+
+The pause menu says &quot;Continue&quot; and &quot;Quit Game&quot;. It shows a [[Squirrel Tails|squirrel tail]] with the number of lives and a wad of [[Money|money]] with a count of 1.
+
+== What is seen being played ==
+
+* The river and beehive area of [[Windy]], including the wasps' line &quot;some wise guys trying to steal our nice new hive&quot;
+* [[Bats Tower]]: the big cog, the bullfish, a boiler room with Fire Imps and the [[Catfish|catfish]]
+* [[Barn Boys]]: the paint pot and brush, and [[Franky]]
+* [[Uga Buga]]: the [[Raptor|raptor]], [[Buga the Knut|Buga]] and [[Jugga]]
+* The beach landing of It's War
+* The first meeting with [[Gregg the Grim Reaper|Gregg]]
+
+== Differences that can be seen ==
+
+{| class="wikitable"
+|-
+! At E3
+! Finished game
+|-
+| The cog's swear word shows its first and last letters, F and K
+| Symbols replace the whole word. The ECTS build already does this<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+|-
+| The release date is December 4, 2000
+| March 5, 2001 in North America<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+|-
+| A front end with &quot;E3&quot; and a short list of scenes
+| Chapters are opened by playing
+|}
+
+The intro in the May 9 clip has the title cards &quot;Nintendo Presents&quot; and &quot;A Rareware Game&quot;, then the camera moving back from Conker on the throne. The same cards are in the finished game.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+
+A longer promotional video by Rare shows four-player games and Conker on a purple [[Hoverboard|hoverboard]]. It has no date, so it may be from after the show.
+
+== Relation to known builds ==
+
+The oldest ROM available is the [[ECTS Prototype|ECTS prototype]], built about three and a half months later. It should not be taken as the E3 version.
+
+== References ==
+
+<references />
+
+[[Category:Builds]]
+[[Category:Development]]

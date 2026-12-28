@@ -1,0 +1,48 @@
+<!-- Generated from wiki/github/Berri.md. Page title: Berri -->
+'''Berri''' is [[Conker]]'s girlfriend, a tall blonde whom he keeps losing track of and, in the end, loses for good.
+
+== In the game ==
+
+* '''At home.''' Conker leaves a slurred message on her answering machine (29/3).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> Later she waits for him, declares that &quot;that is the last time he stands me up&quot;, and opens the door to a [[Rock Creatures|rock creature]] (29/5).
+* '''Rock Solid.''' She turns up in a cage in the [[Rock Solid]] club. Conker frees her, but he is wearing a caveman's headdress and she does not know him (49/4).
+* '''The boss.''' Before [[Don Weaso]] she denies all knowledge of Conker: &quot;like i'd associate with a caveman&quot; (56/1). She then leaves to &quot;powder my nose&quot;.
+* '''The bank.''' In [[Heist]] she wears black and fights beside him. Conker takes the job on condition that his outfit is as cool as hers. She admits that &quot;he's like my boyfriend&quot; (57/4).
+* '''Death.''' In the vault, the [[Panther King]] orders Don Weaso to &quot;get rid of her&quot;, and he shoots her (64/12). Conker later realizes that he could have asked the programmers to bring her back, and forgot (24/18).
+
+The instruction booklet describes Conker as &quot;short, impatient and cute&quot; and Berri as &quot;tall, impatient and cute&quot;, and has their friends predict that it will &quot;end in tears&quot;.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref> No text in the game names her species.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 114
+| Everyday clothes
+| 736
+| 24, 29, 49, 56
+|-
+| 151
+| Black coat and sunglasses
+| 802
+| 54, 57, 58, 64
+|}
+
+Her everyday model has 45 bones and the black one 51.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+== Voice and development ==
+
+Animator Louise Ridgeway voices her and was asked to use an American accent.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref> In ''Twelve Tales'', the unfinished game that became Bad Fur Day, Berri was to be playable.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref> A version of the ending in which she lived was rejected; see [[Ending#Cut versions|Ending]].
+
+== Differences between builds ==
+
+Her lines at home are the same in ECTS, apart from her name being spelled &quot;beri&quot; in one subtitle (29/3). Everything she says at the bank and in the vault is missing there, and the black outfit is not placed in any level, although the model exists.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

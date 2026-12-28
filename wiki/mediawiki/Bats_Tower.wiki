@@ -1,0 +1,61 @@
+<!-- Generated from wiki/github/Bats-Tower.md. Page title: Bats Tower -->
+'''Bats Tower''' is a [[Chapters|chapter]] of Conker's Bad Fur Day about a ruined tower, the river beside it and the flooded machinery beneath. It is third in the game's own chapter list and fourth in the official Player's Guide.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 4, &quot;Bats Tower&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The game writes the name without an apostrophe.
+
+== Story and gameplay ==
+
+# '''The job.''' Snobbish [[Catfish|catfish]] ask [[Conker]] to deal with the &quot;awful brute&quot; (7/4)<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> that guards their safe, the [[Bullfish]]. They offer ten percent of the contents.
+# '''The tower.''' Conker swims in past the chained fish. A foul-mouthed [[Cogs|cog]] demands his missing parts (11/1). Conker climbs the tower on narrow ledges and ropes, fighting bats, to pull a lever that opens an underwater grate.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 4, &quot;Bats Tower&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The cogs.''' He stuns three runaway cogs with the [[Frying Pan|frying pan]] and puts them back on their pegs. Then he runs on a wheel to drive the machine, which winds in the fish's chain.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 4, &quot;Bats Tower&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The three ladies turn on the big cog and leave for &quot;the caribbean&quot; (11/6).
+# '''The safe.''' The catfish swim to the safe and open it while Conker keeps off its guards with a [[Slingshot|slingshot]].<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 4, &quot;Bats Tower&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The deep.''' Wearing a lamp that stuns the one-eyed metal Clangs, he swims down a long shaft to pull a lever.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 4, &quot;Bats Tower&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The boiler room.''' Conker drinks from a beer keg and urinates on the [[Fire Imps]] to put them out. They wake a walking boiler, &quot;polished to the nth degree&quot; (10/6). Each of four levers halts it so that he can smash its brass testicles, which he then rolls away. One fits a dent in the floor and the other flattens an enemy in the exit.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 4, &quot;Bats Tower&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The money.''' Conker returns with the cash, learns that his ten percent comes to ten dollars, and decides to keep the lot (7/10). The Bullfish breaks loose and chases him until it crashes into a cliff. More cash is collected from its back.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 4, &quot;Bats Tower&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Level
+! Internal name
+! Contents
+! Named tasks<ref>Task records in the US build, with symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+|-
+| 7
+| <code>W1_DOG_FISH</code>
+| River
+| Meet the Toff Catfish; Open The Safe; Crazy Dogfish Escapes
+|-
+| 11
+| <code>W1_COG_LAND</code>
+| Tower and cog room
+| Cog Needs His Women; Pull The Dogfish In; The Vampire Bats Tower
+|-
+| 18
+| <code>W1_INSIDE_SAFE</code>
+| Inside the safe
+| Second Safe Lock Intro; Open The Blast Doors; Miners helmet; Inside Safe Cash
+|-
+| 23
+| <code>W1_DOG_FISH_NURSERY_PART1</code>
+| Underwater tunnels
+| Through The Clang's Domain
+|-
+| 10
+| <code>W2_BOILERROOM</code>
+| Boiler room
+| Fire Imp Frenzy; Boiler Big Nuts Boss; Bowling Bollocks
+|}
+
+The chapter list says &quot;Bullfish&quot;, but level and task names say &quot;dogfish&quot;. The boiler room is the only level here with the <code>W2_</code> prefix, which otherwise marks [[It's War]].
+
+== Differences between builds ==
+
+The ECTS build has geometry for another level, 17 (<code>W1_DOG_FISH_NURSERY</code>), shaped like a maze. It goes with a task called &quot;Baby Dogfish Money Chase&quot;. Debug has the level's name but no geometry, and retail has neither.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] and [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md#models-only-in-the-prototypes Models].</ref> ECTS also has the task &quot;Close The Blast Doors&quot;. A task named &quot;Crazy Dogfish (dont select)&quot; is in both prototypes.
+
+Rare planned a return visit in which Marvin the mouse would be fed to the fish, in the manner of ''Jaws''. It was dropped.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, section on cut content, citing Chris Seavor.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Chapters]]

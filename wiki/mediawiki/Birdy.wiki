@@ -1,0 +1,35 @@
+<!-- Generated from wiki/github/Birdy.md. Page title: Birdy -->
+'''Birdy''' is a drunken scarecrow who teaches [[Conker]] about [[Context-Sensitive Pads|context sensitive pads]] at the start of Conker's Bad Fur Day.
+
+== In the game ==
+
+In [[Hungover]] the hung-over Conker asks him the way home. Birdy gives his name, Conker hears it as &quot;Beardy&quot;, and Birdy replies that he scares birdies (41/2).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> He shows Conker a pad marked B. Pressing the button gives each of them what he needs: a drink for the scarecrow (41/6) and something for the headache for Conker (41/7). Birdy defines context sensitive as &quot;sensitive to context&quot; (41/4) and goes to bed.
+
+He is in [[Windy]] too, next to a pad for the [[Slingshot|slingshot]]. It will not work without a manual, which he offers for &quot;ten dollars&quot; and a promise of long love (6/21). Once Birdy has turned away, the money hops back to Conker (6/22).<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Background ==
+
+The instruction booklet calls him &quot;a wealth of knowledge&quot; who is &quot;usually drunk&quot;, and also makes the Beardy joke.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref> The official guide presents itself as a &quot;Birdy brand&quot; manual and gives him a mock biography.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> He was based on a bearded member of staff at Rare.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 139
+| Birdy
+| 416
+| 6, 29, 41
+|}
+
+Tasks in the debug build carry the names <code>TRAINING_DRUNKEN_SCARECROW</code>, <code>TRAINING_BEARDY_HELIUM</code> and <code>TRAINING_BEARDY_EXTRA_DRINK</code>.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref> &quot;Helium&quot; matches scenes 41/5 and 41/14, in which someone praises the &quot;really nice helium&quot;. Model 139 is also placed in level 29, the pub and front end.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

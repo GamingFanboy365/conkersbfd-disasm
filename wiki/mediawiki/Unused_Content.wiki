@@ -1,0 +1,98 @@
+<!-- Generated from wiki/github/Unused-Content.md. Page title: Unused Content -->
+'''Unused content''' in Conker's Bad Fur Day is material that is in a ROM but does not appear in the finished game, or that was planned and dropped. This page is a summary. The full lists, with how sure each item is, are in [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content].
+
+== In the retail game ==
+
+{| class="wikitable"
+|-
+! Item
+! Notes
+|-
+| &quot;CONKER 64&quot; logo and a large Conker face
+| Left from the game's earlier title. In every build. Nothing was found that draws them. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/twelve-tales.md Twelve Tales research]
+|-
+| 39 speech files and 23 dialogue texts
+| No known use
+|-
+| Help pages in four more languages
+| Placeholders, still in English apart from a few swapped words
+|-
+| Test [[Cheats|cheats]]
+| Phrases such as SKIP CUTSCENES are present but blocked
+|-
+| Cheats 27 to 31
+| Placeholders with no known effect
+|-
+| Crash debugger
+| Works only after a crash, and only with a cheat
+|-
+| Spare pieces of the daytime sky
+| Textures 5315 and 5459 onward in US
+|}
+
+Four scenes ask for speech that is not there. The ECTS build still has the files.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+
+The title cards &quot;Nintendo Presents&quot;, &quot;A Rareware Game&quot; and &quot;Starring Conker &amp; Berri&quot; are not unused. The retail game has code that draws them.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref>
+
+== Cut between the prototypes and retail ==
+
+{| class="wikitable"
+|-
+! ID
+! Level
+! Size of geometry in the ECTS build
+|-
+| 62
+| <code>WMP_HAUNTED_HOUSE</code>
+| 81,097 bytes, a full level
+|-
+| 21
+| <code>W3_ED_TEST</code>
+| 5,134
+|-
+| 13
+| <code>W2_WARZONE</code>
+| 3,113
+|-
+| 17
+| <code>W1_DOG_FISH_NURSERY</code>
+| 2,939
+|-
+| 3
+| <code>W2_MOLEHOLE</code>
+| 2,619
+|-
+| 9
+| <code>HITS_TEST</code>
+| 722
+|-
+| 15
+| <code>W2_MISSILE_SILO</code>
+| 390
+|-
+| 22, 31
+| <code>MARK_TEST</code>, <code>PRESENT_CUTSCENE</code>
+| A plain floor
+|}
+
+Removed models include a blue mouse, a biplane, a purple [[Hoverboard|hoverboard]] and eight jungle plants. A sky with a green meadow and snowy mountains is in the [[ECTS Prototype|ECTS prototype]] but no level selects it.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+
+== Planned and never finished ==
+
+These are from the developers' own accounts, as collected by Wikipedia.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref> None has been matched to ROM data here.
+
+* '''Poo Cabin tunnel.''' Chocolate behind bars marks the entrance to a section that was not made. See [[Anti-Gravity Chocolate]].
+* '''A longer &quot;Yee Haa!&quot;''' in [[Windy]], with a cow used as a balloon.
+* '''A return of the bullfish''', to be killed with an exploding mouse.
+* '''Characters''': four cheeses, among them King Dick Cheesy III, and six cockroaches called the Drugrats.
+* '''&quot;Lock-Up Ending&quot;''', in which the game pretends to crash during the final fight and Conker bargains with the programmers. The finished [[Ending|ending]] keeps the core of this idea.
+* '''Outtakes''' for the credits, and a last scene with [[Berri]] alive.
+
+About a fifth more was planned than was made, mostly for lack of time. Nintendo also had some scenes removed, including a parody of the Ku Klux Klan and a joke about Pokémon.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Development]]
+[[Category:Builds]]

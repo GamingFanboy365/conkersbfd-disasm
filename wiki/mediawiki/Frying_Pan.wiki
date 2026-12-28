@@ -1,0 +1,49 @@
+<!-- Generated from wiki/github/Frying-Pan.md. Page title: Frying Pan -->
+The '''frying pan''' is [[Conker]]'s standard weapon. It is what the B button does when nothing else is going on.
+
+== In the game ==
+
+Conker gets the pan in [[Hungover]], after his hangover is cured. The scene is a surprise to him as much as to anyone: &quot;ha! a frying pan&quot; (41/11).<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> He soon uses it on the gargoyle that blocks the bridge.
+
+{| class="wikitable"
+|-
+! Use
+! Where
+|-
+| Ordinary enemies
+| Most chapters
+|-
+| Stunning the [[Cogs|cogs]] so that they can be carried
+| [[Bats Tower]]<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| Breaking up [[Rock Creatures|rock creatures]]
+| [[Rock Solid]]<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| Hitting riders from a [[Hoverboard|jetboard]]
+| [[Uga Buga]]<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+|-
+| Knocking down bundles of cash
+| [[Heist]]<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|}
+
+In [[Spooky]] [[Gregg the Grim Reaper|Gregg]] hands Conker a shotgun with the remark that it beats the &quot;pissing frying pan&quot;. Zombies shrug off anything but a shot to the head.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+In multiplayer the pan is an object, not a weapon. The Ugas in [[Raptor (multiplayer)|Raptor]] have to carry eggs to their tribe's pan.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref> The [[Cheats|cheat]] DUTCHOVENS puts Conker's own pan into the [[Race]] game.<ref>Cheat Happens, &quot;Conker's Bad Fur Day&quot; cheats, https://www.cheathappens.com/3834-Nintendo_64-Conkers_Bad_Fur_Day_cheats.</ref>
+
+== Development ==
+
+Conker was going to carry a [[Baseball Bat|baseball bat]]. The developers changed it because a pan justified a comic metal clang on every hit.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== In the ROM ==
+
+* Object model 24 is the pan.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
+* The training task is &quot;Training - Frying Pan&quot;. A chapter entry is named &quot;Pan Handled&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* Help page 44 teaches the attack, in the form of Conker trying to remember what he has forgotten.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* In multiplayer races the DUTCHOVENS cheat selects animation 476, the same one that the single-player attack uses.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Items]]
+[[Category:Weapons]]

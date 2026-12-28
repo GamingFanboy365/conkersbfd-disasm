@@ -1,0 +1,33 @@
+<!-- Generated from wiki/github/Sunflower.md. Page title: Sunflower -->
+The '''Sunflower''' is a shy, large-breasted flower in the farmyard of [[Barn Boys]], and the object of the [[King Bee]]'s affection.
+
+== In the game ==
+
+[[Conker]] goes to speak for the King Bee, stumbles over the word &quot;pollinate&quot; and is sent away because his tail is &quot;far too tickly&quot; (12/13).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> That gives him an idea when he meets some bees who are pacifists and only like to tickle people (12/14).
+
+He leads the first group to her, then finds four more around the farm. The guide places one of them at the rim of the water tank above the barn.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> When all have done their work she opens up, and the King Bee flies in.
+
+Afterwards she invites Conker &quot;for a bounce&quot; (12/17). He jumps on her chest to reach cash and a high ledge, remarking: &quot;now this is what i call a platform game&quot;.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 108
+| Sunflower
+| 312
+| 12
+|}
+
+She has 24 bones and is placed once, in level 12. Two tasks are hers: &quot;Sunflower Babe&quot; and &quot;Sunflower Babe Bounceable&quot;. The debug build adds a symbol for the money, <code>SUNFLOWER_BABE_CASH</code>.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref> The chapter list calls the area &quot;Sunny Days&quot;.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

@@ -1,0 +1,54 @@
+<!-- Generated from wiki/github/Villagers.md. Page title: Villagers -->
+The '''villagers''' are townspeople who attack the mansion of [[Count Batula]] in the [[Spooky]] chapter of Conker's Bad Fur Day. The same models play refugees elsewhere, and the undead of the same chapter are close relatives.
+
+== In the game ==
+
+The Count hears them at the door and says that there are more than last time (60/6).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> They carry wooden stakes, which they throw. [[Conker]], as a bat, stuns them with droppings, lifts them and drops them into the grinder.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> Rings of sound from the bat mean that a villager is near. The Count enjoys the results.
+
+In the multiplayer [[Beach]] mode the models are the &quot;Frenchies&quot;, civilians who must cross a beach defended by [[Tediz]] to reach a truck for Paris.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref>
+
+== Zombies ==
+
+Zombies rise in the graveyard on the way to the mansion and fill the building once the Count is gone. [[Gregg the Grim Reaper|Gregg]] says that a shot through the head is the only way to kill them (65/5). Conker, told that an ancestor is among the undead, starts to think about the inheritance (65/2).
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 156
+| Villager, male
+| 203
+| 6, 43, 60
+|-
+| 157
+| Villager, female
+| 226
+| 43, 60
+|-
+| 159
+| Zombie, male
+| 337
+| 60, 65
+|-
+| 160
+| Zombie, female
+| 375
+| 60, 65
+|}
+
+Zombies come in equal numbers of males and females: 15 of each in the mansion and 8 of each in the graveyard. One male villager is also placed in [[Windy]], level 6, for reasons unknown.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+== Differences between builds ==
+
+The ECTS build places all but two of the mansion's villagers and only two of its 30 zombies. The zombie section may not have been finished when it was made.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

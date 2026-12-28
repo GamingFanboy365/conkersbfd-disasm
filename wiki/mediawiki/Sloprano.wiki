@@ -1,0 +1,43 @@
+<!-- Generated from wiki/github/Sloprano.md. Page title: Sloprano -->
+'''Sloprano''' is a [[Chapters|chapter]] of Conker's Bad Fur Day set inside the dung mountain in [[Windy]]. It is best known for its boss, the [[Great Mighty Poo]], who sings opera while he fights.
+
+== Story and gameplay ==
+
+# '''Corn off the Cob.''' A nervous dung beetle warns [[Conker]] that his friends have been dragged under (53/7).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> A voice from the central pool calls for sweet corn (53/9). Conker stuns living kernels with the [[Frying Pan|frying pan]] and drops them in, six in all.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 5, &quot;Sloprano&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''Sweet Melody.''' The Great Mighty Poo rises to sing. While he does, one of three pads becomes active at a time. From it, Conker throws toilet rolls into the singer's mouth. After the sixth, a high note breaks the glass over a side room. Conker takes the cash there and pulls a giant toilet chain, which flushes the boss away.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 5, &quot;Sloprano&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''U-Bend Blues.''' The drained pool leads to flooded pipes, where Conker swims between the blades of large fans. A rope then takes him up to a ring of revolving blades.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 5, &quot;Sloprano&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The Bluff.''' Two weasels guard a bridge and want a $1,000 toll. They are also looking for a squirrel. Conker pays, and convinces them that he is an elephant, since squirrels are &quot;big and grey&quot; (55/1). Beyond them lies [[Uga Buga]].
+
+A player without $1,000 has to go back and find more money.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 5, &quot;Sloprano&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The weasels have a separate scene for that case (55/2).
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Level
+! Internal name
+! Contents
+! Named tasks<ref>Task records in the US build, with symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+|-
+| 53
+| <code>W1_POO_BOSS</code>
+| Inside the mountain
+| Poo Sweetcorn Teeth; Poovarotti Sings; Poovarotti Flush
+|-
+| 55
+| <code>W1_U_BEND</code>
+| Pipes, blades and bluff
+| WEASEL POO SCAM
+|}
+
+&quot;Poovarotti&quot; does not appear in any dialogue. In retail, the words of the song are stored in scenes 53/0, 53/1 and 53/2, one verse to a scene. No cutscene command shows them. Something else, such as code timed to the music, may do so.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#text-with-no-known-use Text and dialogue].</ref> The credits list the song as &quot;Chucky Poo's Lament&quot;, written by Robin Beanland and performed by Chris Marlow.<ref>Credits text in the US build, language slot 0, file &quot;credits&quot;.</ref>
+
+== Differences between builds ==
+
+The ECTS build has far less dialogue in both levels. Level 53 has four scenes with text or speech, against nine in retail; level 55 has one against four. It has no scenes for the song's first and third verses or for being short of the toll. In the debug build, the toll is &quot;a thousand dollars&quot; in words where retail has &quot;$1000&quot;.
+
+== References ==
+
+<references />
+
+[[Category:Chapters]]

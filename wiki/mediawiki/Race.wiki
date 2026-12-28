@@ -1,0 +1,30 @@
+<!-- Generated from wiki/github/Race.md. Page title: Race -->
+'''Race''' is a [[Multiplayer|multiplayer]] game on rocket-powered [[Hoverboard|hoverboards]], set on the lava track from [[Uga Buga]].
+
+== Rules ==
+
+The first player to complete the chosen number of laps wins. B swings at another rider, and Z uses a pickup.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref> There are two pickups:
+
+* a missile, which the Player's Guide finds most useful in the narrow cave passages
+* a Nitro-Booster for speed
+
+There are two courses, Race A and Race B. Each has a different gate closed.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The menu text also has a direction setting, forwards or backwards.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== Cheats ==
+
+Two [[Cheats|cheats]] change the weapon in a race. DRACULASTEABAGS gives a [[Baseball Bat|baseball bat]] and DUTCHOVENS a [[Frying Pan|frying pan]]. Only one can be on at a time.<ref>Cheat Happens, &quot;Conker's Bad Fur Day&quot; cheats, https://www.cheathappens.com/3834-Nintendo_64-Conkers_Bad_Fur_Day_cheats.</ref><ref>Critical Hits, &quot;Conker's Bad Fur Day&quot; cheats (in Portuguese), https://criticalhits.com.br/dicas/conkers-bad-fur-day-cheats-codigos-dicas-e-desbloqueaveis/.</ref>
+
+The manual already describes B as a swing with the frying pan in the story version of the ride.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+== In the ROM ==
+
+* Level 51, <code>WMP_VOLCANO_RACE</code>. The story version is level 50, <code>W1_VOLCANO_RACE</code>.
+* The task is &quot;MP Volcano&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* The menu text has two entries, &quot;Racing1&quot; and &quot;Racing2&quot;, probably the two courses.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* The scene before the race (51/1) uses speech files 231 and 232, the same as the first scene of the story level.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== References ==
+
+<references />
+
+[[Category:Multiplayer]]

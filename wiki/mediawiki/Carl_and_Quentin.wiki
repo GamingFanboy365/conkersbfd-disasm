@@ -1,0 +1,44 @@
+<!-- Generated from wiki/github/Carl-and-Quentin.md. Page title: Carl and Quentin -->
+'''Carl and Quentin''' are the two personalities of a cog in [[Bats Tower]]. One face is foul-mouthed and the other is polite, and they share a single body.
+
+== In the game ==
+
+[[Conker]] meets the rude face first. It swears at him and orders him to &quot;bring me back me missing cogs&quot; (11/1).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> It then flips over to the other, which speaks softly, calls Conker handsome and asks for the same favor. Their quarrel shows that each knows about the other.
+
+Conker returns three [[Cogs|female cogs]] to their pegs and gets the machine turning. The rude one enjoys it (11/2) until it stops, when he finds that he has been put on &quot;the wrong way round&quot;. The freed cogs then summon Mr. Big Cog, who takes revenge on him (11/5). The polite one declares: &quot;i find it rather delicious.&quot; Conker's verdict is &quot;toffee-nosed snob&quot;.
+
+== Name ==
+
+Neither name is in the game's text. The debug build's task list calls them <code>NASTY_AND_NICE_COGS</code>.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref> Published descriptions name the abrasive one Carl and the polite one Quentin.<ref>LGBTQ Video Game Archive, &quot;Carl/Quentin in Conker's Bad Fur Day&quot;, https://lgbtqgamearchive.com/2016/05/25/carlquentin-in-conkers-bad-fur-day.</ref> The LGBTQ Video Game Archive lists the pair for the gay innuendo of the scene.<ref>LGBTQ Video Game Archive, &quot;Carl/Quentin in Conker's Bad Fur Day&quot;, https://lgbtqgamearchive.com/2016/05/25/carlquentin-in-conkers-bad-fur-day.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 82
+| Carl and Quentin
+| 258
+| 11
+|-
+| 23
+| Mr. Big Cog
+| 208
+| 11
+|}
+
+Both faces are on one model with 8 bones. It is placed once, in level 11, <code>W1_COG_LAND</code>.
+
+== Differences between builds ==
+
+Scene 11/10, in which Conker is thanked with an insult, is shown in debug and retail and begins &quot;right&quot; in the first and &quot;thanks&quot; in the second. Scenes 11/8 to 11/10 do not exist in ECTS.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

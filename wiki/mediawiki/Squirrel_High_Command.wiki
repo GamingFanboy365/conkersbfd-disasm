@@ -1,0 +1,61 @@
+<!-- Generated from wiki/github/Squirrel-High-Command.md. Page title: Squirrel High Command -->
+The '''Squirrel High Command''' leads the army of grey squirrels that fights the [[Tediz]] in Conker's Bad Fur Day. The name is used in print, not in the game's text: the instruction booklet calls the [[Tank]] mode a &quot;Squirrel High Command training ground&quot;.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref>
+
+== In the game ==
+
+The war is announced in the opening call from the pub, where [[Conker]] has met &quot;a couple of guys&quot; about to &quot;fight some war somewhere&quot; (29/3).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> A recruiting speech with the line &quot;your country needs you now, boys&quot; plays in [[Windy]] (6/24), and Conker is in the army.
+
+The campaign goes badly for them. Soldiers at the beach are cut down (4/3), and Conker is told that this is &quot;the last assault&quot; (4/1).
+
+== Sergeant ==
+
+A burly officer gives most of the orders. At the harbor he finds that the line of recruits is one squirrel long, forgets the time in the middle of his briefing, and gives up on it (19/5). At the end he looks over the ruins and condemns generals in &quot;big fancy houses&quot; twenty miles behind the lines (19/16).
+
+He also briefs players in multiplayer: War (45/1), Tank (36/1), Beach (43/1) and [[Colors]] (48/3). Before the beach landing he gets the phrase &quot;home and dry&quot; wrong and is corrected.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 88
+| Soldier
+| 515
+| 4, 6, 19, 28, 29, 36, 47, 48
+|-
+| 128
+| Soldier, simpler
+| 195
+| 45, 48
+|-
+| 135
+| Sergeant
+| 502
+| 4, 6, 19, 36, 43, 45, 48
+|-
+| 176
+| Sergeant, simpler
+| 490
+| none
+|-
+| 168
+| Squirrel flag
+| 28
+| 48
+|}
+
+The sergeant is in seven levels, always as a single character. &quot;Sergeant&quot; is our name for him: no text in the game gives his rank. Soldiers also drink in the pub, level 29, where ten are placed.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+== Differences between builds ==
+
+The Colors briefing (48/3, 48/4) is not in ECTS, whose level 48 reuses the speeches for War. The new lines name the task: &quot;steal their colors&quot;. ECTS also has two fewer soldiers on the beach in level 4.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

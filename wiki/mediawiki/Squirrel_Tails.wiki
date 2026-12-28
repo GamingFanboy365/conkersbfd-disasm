@@ -1,0 +1,31 @@
+<!-- Generated from wiki/github/Squirrel-Tails.md. Page title: Squirrel Tails -->
+'''Squirrel tails''' are the extra lives of Conker's Bad Fur Day.
+
+== In the game ==
+
+The tails hang from hooks around the kingdom. Each one gives [[Conker]] an extra life. When there are none left, the game has to be reset and continued from the last save.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+The rule is explained by [[Gregg the Grim Reaper]] the first time Conker dies (34/2). Squirrels, like cats, are awkward cases for him. A squirrel that collects tails gets &quot;an extra chance&quot; for each one.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> The developers have described Gregg's scene as an attempt to give a logical reason for a game character having several lives.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+The scene had to be guaranteed. Gregg appears again in [[Spooky]], and at first nothing made sure that the player had met him by then. A tester reached the chapter without dying once. In the finished game the death scene plays on arrival if it has not been seen.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+Some of the places the Player's Guide gives:<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+* a cove behind a breakable wall above the cheese pen in [[Barn Boys]]. This tail is worth ten lives
+* the entry to the pipes with fans in [[Sloprano]]
+
+== Number of lives ==
+
+A new game starts with three lives. The [[Cheats|cheat]] BOVRILBULLETHOLE raises the starting number. Cheat lists give it as 50.<ref>Cheat Happens, &quot;Conker's Bad Fur Day&quot; cheats, https://www.cheathappens.com/3834-Nintendo_64-Conkers_Bad_Fur_Day_cheats.</ref> The code stores 51, probably because the life in use is counted too.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref>
+
+== In the ROM ==
+
+* Object models 162 and 163 are a tail with a tag at the top.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
+* Gregg's scene is speech 119 in level 34, <code>WFRONTEND_HELL</code>. It belongs to the task &quot;First Death&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* The pause screen shows the tail with a number next to it. Footage of the game at E3 in May 2000 already shows this. See [[E3 2000 Build|E3 2000 build]].
+
+== References ==
+
+<references />
+
+[[Category:Items]]

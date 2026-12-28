@@ -1,0 +1,85 @@
+<!-- Generated from wiki/github/Uga-Buga.md. Page title: Uga Buga -->
+'''Uga Buga''' is the sixth [[Chapters|chapter]] of Conker's Bad Fur Day. It takes place in and around a volcano that is home to cavemen, dinosaurs and living rocks. It is reached from the bluff at the end of [[Sloprano]].
+
+== Story and gameplay ==
+
+# '''The temple.''' [[Conker]] climbs a temple patrolled by [[Raptor|raptors]] and turns into an anvil on top of a stone cat's head to open the way on.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 6, &quot;Uga Buga&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The rocks.''' Drunken [[Rock Creatures|rock creatures]] line a cavern. Conker rolls a boulder from the door of the [[Rock Solid]] club through a tunnel to clear a path.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 6, &quot;Uga Buga&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The sacrifice.''' He hatches a dinosaur egg by sitting on it. The hatchling follows him, eating cavemen, to an altar, where he crushes it under a stone weight.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 6, &quot;Uga Buga&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''Phlegm.''' Pepper dropped up the nose of a stone dragon makes it sneeze and clears its tongue. Past the swinging uvulas in its throat, Conker finds a headdress that makes the cavemen follow him.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 6, &quot;Uga Buga&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''Rock Solid.''' With their help he smashes the bouncers and enters the club, where he frees [[Berri]] from a cage. She does not recognize him in his headdress (49/4).
+# '''The bomb.''' [[Don Weaso]] hands Conker a bomb and orders him to drop it on the cavemen, whom he calls &quot;several little problems&quot; (56/4).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> It must not be dropped or knocked on the way. The blast floods the chamber with lava.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 6, &quot;Uga Buga&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The race.''' Young cavemen steal Conker's money. He chases them over lava on a jetboard, a kind of [[Hoverboard|hoverboard]], and must hit all three.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 6, &quot;Uga Buga&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The arena.''' In a coliseum, Conker hypnotizes a dinosaur, rides it and feeds it the armed cavemen. He then beats their huge leader, [[Buga the Knut]], by biting him.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 6, &quot;Uga Buga&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''Jugga.''' The cavewoman [[Jugga]] tells him that they &quot;won't work&quot; (20/26). He finds cash back on the bluff.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Level
+! Internal name
+! Contents
+|-
+| 25
+| <code>W1_VOLCANO_INSIDE</code>
+| Temple in the volcano
+|-
+| 2
+| <code>W1_BRONTO_CAVERN</code>
+| Rock cavern and dragon's head
+|-
+| 67, 68
+| <code>W1_RAPTOR_NEST</code>, <code>W1_RAPTOR_NEST_FLOODED</code>
+| Egg chamber, before and after the lava rises
+|-
+| 66
+| <code>W1_BRONTO_THROAT</code>
+| Dragon's throat
+|-
+| 49
+| <code>W1_ROCK_SOLID</code>
+| The club
+|-
+| 56
+| <code>W5_BLADE_BOARDROOM</code>
+| Don Weaso's boardroom
+|-
+| 50
+| <code>W1_VOLCANO_RACE</code>
+| Lava race
+|-
+| 20
+| <code>W1_DINO_ARENA</code>
+| Coliseum
+|}
+
+The names say &quot;Bronto&quot; where the Player's Guide says &quot;dragon&quot;. The boardroom has the <code>W5_</code> prefix used for the [[Heist]] levels. The race and temple have multiplayer counterparts, levels 51 and 63: see [[Race]] and [[Raptor (multiplayer)|Raptor]].
+
+== Differences between builds ==
+
+{| class="wikitable"
+|-
+! Item
+! ECTS
+! Debug
+! Retail
+|-
+| Chapter name
+| Ugga Bugga
+| Uga Buga
+| Uga Buga
+|-
+| Boss's name in the chapter list
+| Bugga the Cnut
+| Buga the Cnut
+| Buga the Knut
+|}
+
+Task names keep the older &quot;Ugga&quot; spelling in every build, as in &quot;Ugga Lava Race&quot;. The ECTS build also has none of the dialogue in scenes 67/3 and 67/4.
+
+== References ==
+
+<references />
+
+[[Category:Chapters]]

@@ -112,6 +112,21 @@ Previews use a simple light on models that enable lighting. Levels are seen from
 | Debug | 182 + 2 empty | 84 | 60 | 460 | 21 |
 | ECTS | 181 + 1 empty | 75 | 69 | 407 | 15 |
 
+## Characters in each level (section 14)
+
+Section 14 (15 in ECTS) has one list for each level, made of 48-byte records. In all four builds every list is a
+whole number of records, and every model number is either valid or 255.
+
+| Byte | Meaning |
+|---|---|
+| 4 | Character model number; 255 for none |
+| 40 | Actor number that cutscenes use for this character |
+
+Actor 1 is always the player. The meaning of byte 40 is our reading: it fits the dialogue in every scene checked. The
+other bytes have not been worked out. The US and EU lists place the same models.
+
+[Character Models](../wiki/github/Character-Models.md) uses these lists to say what each number is and where it appears.
+
 ## Models only in the prototypes
 
 Found by comparing vertex positions, not textures. Numbers are the prototype's own. The level names come from the debug build,

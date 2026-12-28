@@ -1,0 +1,67 @@
+<!-- Generated from wiki/github/Buga-the-Knut.md. Page title: Buga the Knut -->
+'''Buga the Knut''' is the giant leader of the [[Ugas]] and the boss of the [[Uga Buga]] chapter. His name appears to play on that of King Cnut.
+
+== In the game ==
+
+He watches [[Conker]] in the arena with [[Jugga]] at his side and sends in first a [[Raptor|raptor]], then armed cavemen (20/2 to 20/9).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> With his men eaten, he boasts that nobody has &quot;a bone as big as mine&quot;. Jugga, who thinks the squirrel is cute, dares him to prove it, and he jumps down to fight (20/12).
+
+Conker rides the raptor. Buga's jumps shake the ground, so the player must leap over the shock. When he raises his weapon to strike, the raptor bites him in the groin, and then from behind. This is repeated until he loses his loincloth and his secret is out: &quot;my very small willy&quot; (20/21).<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Name ==
+
+{| class="wikitable"
+|-
+! Place
+! ECTS
+! Debug
+! Retail
+|-
+| Chapter list
+| Bugga the Cnut
+| Buga the Cnut
+| Buga the Knut
+|-
+| Task list
+| Bugga the Cnut
+| Bugga the Cnut
+| Bugga the Knut
+|}
+
+The debug symbol for the fight is <code>UGGA_BOSS</code>.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref> The dialogue does not use his name.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 84
+| Buga
+| 1350
+| 15, 20
+|-
+| 106
+| His bone club
+| 132
+| 20
+|-
+| 89
+| His loincloth
+| 74
+| 20
+|}
+
+With 1,350 triangles he is the second most detailed character. A copy of him is in the list for level 15, <code>W2_MISSILE_SILO</code>, a wartime level left out of the game.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+== Differences between builds ==
+
+ECTS and debug have another model, 104: Buga without a head. The slot is empty in retail.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] and [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md#models-only-in-the-prototypes Models].</ref> What it was for is not known.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

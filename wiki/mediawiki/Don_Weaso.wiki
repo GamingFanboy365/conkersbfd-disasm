@@ -1,0 +1,47 @@
+<!-- Generated from wiki/github/Don-Weaso.md. Page title: Don Weaso -->
+'''Don Weaso''' is the weasel gangster who runs the criminal side of Conker's Bad Fur Day. He is head of the Weasel Mafia.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+
+== In the game ==
+
+* '''The boardroom.''' After [[Rock Solid]], [[Conker]] is taken to &quot;the boss&quot; for walking off with his money. The Don lectures his men on respect, names Frankie, Chicho and Paulie as suspects, and makes a violent example (56/2).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* '''The bomb.''' He lets Conker keep the cash in return for a &quot;little job&quot;: to carry a bomb to the [[Ugas]], who are &quot;on my patch&quot; (56/4). He advises him to leave town afterward.
+* '''The bank.''' In [[Heist]] he says that the caveman affair &quot;kinda put me outta business&quot; and sends Conker and [[Berri]] to rob the Feral Reserve Bank (57/4).
+* '''The betrayal.''' The robbery was a trap. He hands Conker to the [[Panther King]] for a bounty and shoots Berri: &quot;business is business&quot; (64/12).
+
+He also introduces the multiplayer [[Heist (multiplayer)|Heist]] (26/1), and congratulates the winner as &quot;my new number one&quot; (26/2). If nobody wins, he explains that his missing men have &quot;gone for a swim&quot; (26/3).
+
+== Name ==
+
+No text in the retail game gives his name. The scenes and tasks say &quot;the boss&quot;, &quot;Meet Weasel Boss&quot; and &quot;Blade Boardroom&quot;.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref> &quot;Don Weaso&quot; comes from outside the ROM.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 134
+| Don Weaso
+| 433
+| 26, 56, 57, 64
+|-
+| 59
+| His men, in striped shirts
+| 152
+| 26, 56
+|}
+
+Four of his men stand in the boardroom and four in the multiplayer briefing. For other weasels see [[Weasels]].
+
+== Differences between builds ==
+
+In ECTS the boardroom scenes have speech but no subtitles. The briefing outside the bank and the ending have neither, and he is not placed in those levels.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

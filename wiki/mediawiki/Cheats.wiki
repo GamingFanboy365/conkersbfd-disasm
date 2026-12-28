@@ -1,0 +1,229 @@
+<!-- Generated from wiki/github/Cheats.md. Page title: Cheats -->
+'''Cheats''' in Conker's Bad Fur Day are phrases typed in at the Cheats menu, by the fireplace of the Cock and Plucker. They open chapters, add multiplayer characters and change a few rules. One of the [[Fire Imps]] judges each entry and swears at the player when it is wrong. It also objects to rude words that are not cheats.
+
+The Player's Guide jokes that it gives no codes because its fictional author, Birdy Brand, &quot;does not know any cheats&quot;.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Phrases that work in retail ==
+
+Effects in this table come from two published lists<ref>Cheat Happens, &quot;Conker's Bad Fur Day&quot; cheats, https://www.cheathappens.com/3834-Nintendo_64-Conkers_Bad_Fur_Day_cheats.</ref><ref>Critical Hits, &quot;Conker's Bad Fur Day&quot; cheats (in Portuguese), https://criticalhits.com.br/dicas/conkers-bad-fur-day-cheats-codigos-dicas-e-desbloqueaveis/.</ref> and were checked against the code of the US build.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref> &quot;Bit&quot; is the phrase's place in the game's list.
+
+=== Chapters ===
+
+{| class="wikitable"
+|-
+! Phrase
+! Bit
+! Opens
+|-
+| WELDERSBENCH
+| 15
+| Every chapter and scene
+|-
+| PRINCEALBERT
+| 25
+| [[Barn Boys]]
+|-
+| CLAMPIRATE
+| 26
+| [[Bats Tower]]
+|-
+| ANCHOVYBAY
+| 24
+| [[Sloprano]]
+|-
+| MONKEYSCHIN
+| 14
+| [[Uga Buga]]
+|-
+| SPANIELSEARS
+| 12
+| [[Spooky]]
+|-
+| BEELZEBUBSBUM
+| 2
+| [[It's War]]
+|-
+| CHOCOLATESTARFISH
+| 1
+| [[Heist]]
+|}
+
+Each single-chapter phrase opens only the first scene of its chapter. See [[Chapter Select and Tasks]].
+
+=== Multiplayer characters ===
+
+{| class="wikitable"
+|-
+! Phrase
+! Bit
+! Adds
+|-
+| WELLYTOP
+| 5
+| [[Conker]]
+|-
+| EASTEREGGSRUS
+| 4
+| Neo Conker
+|-
+| BILLYMILLROUNDABOUT
+| 17
+| [[Gregg the Grim Reaper]]
+|-
+| RUSTYSHERIFFSBADGE
+| 16
+| The sergeant and the Tediz leader
+|-
+| BEEFCURTAINS
+| 8
+| Zombies and [[Villagers|villagers]]
+|-
+| EATBOX
+| 7
+| Cavemen
+|-
+| CHINDITVICTORY
+| 6
+| [[Weasels|Weasel]] henchmen
+|}
+
+=== Rules ===
+
+{| class="wikitable"
+|-
+! Phrase
+! Bit
+! Effect
+|-
+| BOVRILBULLETHOLE
+| 9
+| Start with extra [[Squirrel Tails|lives]]. The lists say 50. The code stores 51 instead of 3
+|-
+| EASY
+| 22
+| Easier game. Sets a difficulty value of 1
+|-
+| VERYEASY
+| 23
+| Easier still. Sets the value to 2
+|-
+| DUTCHOVENS
+| 11
+| [[Frying Pan|Frying pan]] in [[Race]]. Turns DRACULASTEABAGS off
+|-
+| DRACULASTEABAGS
+| 10
+| [[Baseball Bat|Baseball bat]] in Race. Turns DUTCHOVENS off
+|-
+| SPUNKJOCKEY
+| 3
+| A new death animation in multiplayer, according to the lists. The code adds an extra effect at intervals, but what it shows was not confirmed
+|-
+| XFYHIJERPWAL IELWZS
+| 13
+| Turns on the crash debugger. There is a space before IELWZS
+|}
+
+The cheat lists call the last one a &quot;debug mode&quot;, which sounds like more than it is. The code reads its flag in one place. If the game crashes, the exception handler loads a debugger with register, memory and sound pages. Without the phrase, retail builds skip that step.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref> Nothing changes in normal play.
+
+== Phrases that are blocked ==
+
+Five more phrases are in the retail list but cannot be entered. The code masks them out with the constant <code>0xFFC3FFFE</code>, in the US and EU builds alike.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref> In the [[Debug Prototype|debug prototype]] they all work.
+
+{| class="wikitable"
+|-
+! Phrase
+! Bit
+! Effect in the debug build
+|-
+| VM INFO
+| 0
+| Unknown. The debug build shows only asterisks here
+|-
+| SKIP CUTSCENES
+| 18
+| L skips any cutscene
+|-
+| SPEEDY MOVE
+| 19
+| D-pad down sets a movement flag, apparently for moving fast
+|-
+| ALL GOOD CHEATS
+| 20
+| Also turns on bits 2 to 8 and 15 to 17
+|-
+| INFO
+| 21
+| Turns on timing of each frame
+|}
+
+Entries 27 to 31 are placeholders such as &quot;*HEAT THIRTY ONE&quot;. Some have slipped letters, as in &quot;*HEAT TWENTY SIGHT&quot;. No effect was found for them.
+
+== Phrases in the prototypes ==
+
+{| class="wikitable"
+|-
+! Bit
+! ECTS, August 2000
+! Debug, October 2000
+! Retail
+|-
+| 0
+| BIFFINSBRIDGE
+| *******
+| VM INFO
+|-
+| 4
+| EASTEREGGSAREUS
+| EASTEREGGSRUS
+| EASTEREGGSRUS
+|-
+| 6
+| NUTBINGCOEDS
+| CHINDITVICTORY
+| CHINDITVICTORY
+|-
+| 7
+| BAPHOMETSVAN
+| EATBOX
+| EATBOX
+|-
+| 12
+| KOJACKSROLLNECK
+| *******
+| SPANIELSEARS
+|-
+| 13
+| DEBUG
+| DEBUG
+| XFYHIJERPWAL IELWZS
+|-
+| 20 to 23
+| Placeholders
+| As retail
+| ALL GOOD CHEATS, INFO, EASY, VERYEASY
+|-
+| 24 to 26
+| Placeholders
+| Placeholders
+| ANCHOVYBAY, PRINCEALBERT, CLAMPIRATE
+|}
+
+What the phrases do in the ECTS build is unknown, since the code that reads them there was not found.
+
+== How it works ==
+
+The phrases are stored sideways. The menu text has 19 strings of 32 letters, and phrase number ''n'' is read down column ''n''. That keeps them from showing up when someone looks through the ROM for words. An accepted phrase sets one bit in a 32-bit word at <code>0x800E9D00</code>.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref> No code that saves the word was found, so cheats probably last until the console is turned off.
+
+The Imp has separate speech for a rude word (193, 194), a correct phrase (195, 196), a wrong one (197, 198) and the same wrong one again (199).<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== Unconfirmed ==
+
+One of the lists also gives SEXYMANN, for a scene with Birdy.<ref>Cheat Happens, &quot;Conker's Bad Fur Day&quot; cheats, https://www.cheathappens.com/3834-Nintendo_64-Conkers_Bad_Fur_Day_cheats.</ref> It is not in the phrase list of any of the four builds, so it cannot work through this menu.
+
+== References ==
+
+<references />
+
+[[Category:Cheats]]
+[[Category:Mechanics]]

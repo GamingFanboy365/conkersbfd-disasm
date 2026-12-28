@@ -66,10 +66,11 @@ stop using a cube sky by the debug build.
 
 | Item | Where | Status |
 |---|---|---|
-| Crash screen and debugger menus, with memory, struct, sound and soak-test pages | Debugger segment | Present; how to open it in retail is not traced |
+| Crash screen and debugger menus, with memory, struct, sound and soak-test pages | Debugger segment | Opens after a crash. Retail also needs cheat bit 13 (`0x2000`), set by the phrase `XFYHIJERPWAL IELWZS`; the prototypes do not |
 | Language names (English, French, German, Spanish, Japanese) and five text slots, one filled | Front-end text | Candidate |
 | Help text in five language slots; the four that are not English are unfinished placeholders | Help text | Placeholder text confirmed |
-| Placeholder cheat phrases such as `*HEAT TWENTY EIGHT` | Front-end cheat list | Candidate |
+| Five cheat phrases that cannot be entered: VM INFO, SKIP CUTSCENES, SPEEDY MOVE, ALL GOOD CHEATS, INFO | Front-end cheat list; masked out by `0xFFC3FFFE` at `0x151EE464` | Confirmed. They work in the debug build |
+| Placeholder cheat phrases such as `*HEAT THIRTY ONE` | Front-end cheat list | Candidate |
 | Textures that no display list in the archive or game data refers to | Texture table | Candidate; many are animated or drawn by code |
 
 ## Conker 64 logo and face
@@ -85,7 +86,7 @@ sky table uses them, in any build. **Candidate**: other code has not been ruled 
 ## Differences in the prototypes
 
 - The task lists name entries that retail lacks, such as "Close The Blast Doors", "Beach Escape",
-  "Lift Tunnel Escape", "MP War" and "MP Haunted".
+  "Lift Tunnel Escape" and "MP Haunted".
 - The debug build's cheat list has placeholders where retail has finished phrases.
 - Many subtitles were rewritten between debug and retail.
 - 3,288 of the ECTS build's textures do not appear in retail. For debug the figure is 88.

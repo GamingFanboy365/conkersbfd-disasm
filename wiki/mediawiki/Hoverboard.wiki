@@ -1,0 +1,63 @@
+<!-- Generated from wiki/github/Hoverboard.md. Page title: Hoverboard -->
+The '''hoverboard''' is a rocket-powered board ridden over lava in [[Uga Buga]] and in the multiplayer [[Race]]. The manual calls it the Jet Board, and the Player's Guide the jetboard.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref><ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> In dialogue it is just &quot;Simon's board&quot;, after a rider who has fallen off and burned up (50/2).<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== In the story ==
+
+A gang of young cavemen steals Conker's [[Money|money]] and dares him to race for it. He takes the dead rider's board. The aim is to catch the three riders and hit each one. After the second hit a gate opens a new path to the last. After the third the way out opens, up a ramp and over a gap.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+{| class="wikitable"
+|-
+! Control
+! Action
+|-
+| Stick up
+| Accelerate
+|-
+| Stick down
+| Brake
+|-
+| Stick left or right
+| Steer
+|-
+| A
+| Jump. Holding it keeps the board up longer
+|-
+| B
+| Swing the [[Frying Pan|frying pan]]
+|-
+| Z
+| Fire a missile or booster (multiplayer only)
+|}
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Item
+! Number
+|-
+| Story level
+| 50, <code>W1_VOLCANO_RACE</code>
+|-
+| Multiplayer level
+| 51, <code>WMP_VOLCANO_RACE</code>
+|-
+| Tasks
+| &quot;Ugga Lava Race Start&quot;, &quot;Ugga Lava Race&quot;
+|-
+| Board
+| Object 93 in US: black with a skull on it
+|}
+
+The two levels use nearly the same track. The multiplayer version leaves out much of the scenery in the middle.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
+
+== Differences between builds ==
+
+The August 2000 [[ECTS Prototype|ECTS prototype]] also has a purple board, character 98 in that build. No later build has a match for it.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref> An undated promotional video shows Conker riding a purple board over the lava. Whether it is the same model has not been confirmed.
+
+== References ==
+
+<references />
+
+[[Category:Items]]
+[[Category:Mechanics]]

@@ -1,0 +1,48 @@
+<!-- Generated from wiki/github/Catfish.md. Page title: Catfish -->
+The '''Catfish''' are a shoal of wealthy, snobbish fish in [[Bats Tower]] who hire [[Conker]] to get their money back. They have cats' faces and the manners of the English upper class.
+
+== In the game ==
+
+They live in fear of the [[Bullfish]], which has stolen their belongings. &quot;We need somebody disposable,&quot; they explain (7/4),<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> and offer ten percent. They call Conker &quot;squirrel person&quot; and consider him &quot;as common as muck&quot;.
+
+When the Bullfish is on a short chain they swim up to open the safe. The combination is secret, so Conker has to lead them to the door instead of being told (7/6). The guide spells out the joke: the password is &quot;OPEN&quot; backward.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+When Conker returns with the cash, ten percent turns out to mean a dollar. He finds that the fortune is only ten dollars and keeps it all (7/10). The Bullfish then breaks loose. The guide advises Conker to swim faster than the Catfish, so that the pursuer has &quot;a different target&quot;.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+They &quot;came back from holiday&quot; for his coronation (24/18). In [[Spooky]], [[Gregg the Grim Reaper]] hunts some for being &quot;fish versions&quot; of cats (65/1).
+
+== Names ==
+
+The first area of the chapter is called &quot;Mrs Catfish&quot;. The guide mentions a Wilma and a Doris.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> No name is used for any of them in the dialogue.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 10
+| Catfish
+| 296
+| 3, 7, 65
+|-
+| 26
+| Half-eaten catfish
+| 298
+| 7
+|}
+
+The first task is &quot;Meet the Toff Catfish&quot;, and its debug symbol is <code>SNOBBY_CATFISH</code>.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref> Another symbol in the same list, <code>A_TASTY_MORSEL</code>, probably refers to the chase.
+
+== Differences between builds ==
+
+In level 3, a wartime level with no use in retail, the character list still holds three catfish and two Bullfish. The list looks like a copy left over from the river. In ECTS one of the Bullfish is replaced by the untextured biplane, model 47.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

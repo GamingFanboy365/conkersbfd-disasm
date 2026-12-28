@@ -1,0 +1,90 @@
+<!-- Generated from wiki/github/ECTS-Prototype.md. Page title: ECTS Prototype -->
+The '''ECTS prototype''' is the oldest build of Conker's Bad Fur Day covered by this project. It was made on August 26, 2000, about four months before the US retail version.
+
+{| class="wikitable"
+|-
+!
+!
+|-
+| Build time in the ROM
+| Aug 26 2000 15:45:59
+|-
+| Name in the header
+| <code>CBFD ECTS</code>
+|-
+| Region code
+| <code>NFUE</code>
+|-
+| Size
+| 64 MB
+|-
+| Key in this project
+| <code>ects</code>
+|}
+
+The header suggests that it was made for ECTS, the European Computer Trade Show. An encrypted version also exists and differs by 24 bytes.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/builds.md Supported builds] in this repository.</ref>
+
+== How it is built ==
+
+The game code is not compressed and is loaded all at once. Retail and the [[Debug Prototype|debug prototype]] store it compressed and load it in pages. The archive has 32 sections, where debug has 31 and retail 30.
+
+{| class="wikitable"
+|-
+! Content
+! ECTS
+! Retail
+|-
+| Tasks
+| 180
+| 204
+|-
+| Speech files
+| 377
+| 453
+|-
+| Music sequences
+| 84
+| 149
+|-
+| Sound effects
+| 1,572
+| 1,762
+|-
+| Skies
+| 9
+| 7
+|-
+| Textures not in the other build
+| 3,288
+|
+|}
+
+There are no credits yet, and the font has 94 characters.
+
+== Content that was cut later ==
+
+* '''Nine levels''' have geometry here and none later: a mole hole, a missile silo, a &quot;warzone&quot;, a dogfish nursery, a present cutscene and three test levels, together with a multiplayer haunted house.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+* '''<code>WMP_HAUNTED_HOUSE</code>''' (level 62) is the only one of these that is full size. It is a [[Multiplayer|multiplayer]] arena in the mansion of [[Spooky]], and has the task &quot;MP Haunted&quot;.
+* '''Tasks''': &quot;Close The Blast Doors&quot;, &quot;Baby Dogfish Money Chase&quot;, &quot;Beach Escape&quot; and &quot;Lift Tunnel Escape&quot;.
+* '''Models''': a blue mouse, a biplane with a pilot, a dogfish-like head in a pink bonnet, a winch with a grab and a purple [[Hoverboard|hoverboard]].<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+* '''Skies''': a meadow that no level uses, and a field of clouds used by two war arenas.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+
+See [[Unused Content]] for the details.
+
+== Differences in text and speech ==
+
+* 87 cutscenes have speech but no subtitles yet. In retail 24 are like that.
+* 84 speech files were replaced later and 7 removed.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/audio.md Audio] in this repository.</ref>
+* Cavemen are &quot;Uggas&quot; in the menus and the chapter is &quot;Ugga Bugga&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* Several [[Cheats|cheat]] phrases are different, such as BIFFINSBRIDGE and KOJACKSROLLNECK.
+* The task for Buga is spelled &quot;Bugga the Cnut&quot;.
+
+The notice reads &quot;Copyright Rare Ltd 2000&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+It is also the closest surviving build known to this project to the one shown at E3 in May. See [[E3 2000 Build|E3 2000 build]].
+
+== References ==
+
+<references />
+
+[[Category:Builds]]

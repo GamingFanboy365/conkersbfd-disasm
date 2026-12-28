@@ -1,0 +1,43 @@
+<!-- Generated from wiki/github/Hungover.md. Page title: Hungover -->
+'''Hungover''' is the first [[Chapters|chapter]] of Conker's Bad Fur Day. It is a short tutorial in which [[Conker]], sick from a night at the pub, learns the basic controls on his way out of an unfamiliar valley.
+
+== Story and gameplay ==
+
+# '''Scaredy Birdy.''' Conker meets [[Birdy]], a drunken scarecrow, in a fenced vegetable patch. Birdy explains [[Context-Sensitive Pads|context-sensitive pads]], and the first one gives Conker a remedy for his hangover.<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref><ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 1, &quot;Hungover&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> Conker hears the name as &quot;Beardy&quot; (41/2). A second pad serves a drink to Birdy, who goes off to bed.
+# '''Pan Handled.''' Past the river, Conker climbs the cliffs with high jumps and his spinning tail. A hanging switch opens the Key Grotto. Inside, he stuns a living key with the [[Frying Pan|frying pan]] and uses it to unlock the way out.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 1, &quot;Hungover&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''Gargoyle.''' A talking gargoyle blocks a bridge. It complains about two hundred years of sitting on &quot;gothic architecture&quot; (41/12). Blows from the frying pan amuse it so much that it loses its balance and falls. A boulder then lands in the path, and a pad with a dynamite plunger clears it.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 1, &quot;Hungover&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+The way out leads to [[Windy]]. Cash by the waterfall is out of reach at first and has to be collected on a later visit.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 1, &quot;Hungover&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The debug build names that goal <code>TRAINING_WATERFALL_CASH</code>.<ref>Task records in the US build, with symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+The area is seen again at night in [[Spooky]], whose route starts and ends beside it.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Level
+! Internal name
+! Contents
+|-
+| 41
+| <code>W1_TRAINING</code>
+| The valley and cliffs
+|-
+| 46
+| <code>W1_TRAINING_CAVE</code>
+| A small cave with a wooden door, probably the Key Grotto
+|}
+
+The prefix <code>W1_</code> is shared with the levels of Windy, Bats Tower, Barn Boys, Sloprano and Uga Buga. Named tasks are &quot;Training - Scarecrow&quot;, &quot;Training - Jumping&quot;, &quot;Training - Frying Pan&quot;, &quot;Training - The Baddie&quot; and &quot;Training - Waterfall Cash&quot;.<ref>Task records in the US build, with symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref> Debug symbols still call the scarecrow &quot;Beardy&quot; (<code>TRAINING_BEARDY_HELIUM</code>).
+
+Level 41 has 14 scenes with text or speech. Two short exchanges, 41/5 and 41/6, are repeated almost word for word as 41/14 and 41/15.
+
+== Differences between builds ==
+
+Both prototypes spell Birdy's name &quot;birdie&quot; in one line (41/2). His explanation of the pads (41/3) was also reworded for retail.
+
+== References ==
+
+<references />
+
+[[Category:Chapters]]

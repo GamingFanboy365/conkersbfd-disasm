@@ -1,0 +1,65 @@
+<!-- Generated from wiki/github/Money.md. Page title: Money -->
+'''Money''' in Conker's Bad Fur Day takes the form of wads of dollar bills with eyes, which [[Conker]] collects to pay his way. The Player's Guide calls it the main currency of the kingdom and the &quot;yardstick of success&quot; in the game.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== In the game ==
+
+Some cash is handed over as a reward. The rest has to be found. The wads are alive, with eyes and voices of their own. In [[Heist]] he has to knock at least three bundles out of the air with the [[Frying Pan|frying pan]].<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+=== Rewards and prices ===
+
+{| class="wikitable"
+|-
+! Amount
+! Where
+|-
+| $10
+| Birdy's instruction manual, before the [[Slingshot|slingshot]] (6/21)<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+|-
+| $100
+| Paid by the [[Queen Bee]] for her hive<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| $400
+| Her price after a second theft. Conker argues it up from $200 with bad arithmetic (6/28)<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+|-
+| $1,000
+| Toll to two [[Weasels|weasels]] at the way into [[Uga Buga]]<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| $2,110
+| Mr. Barrel's fare at the windmill (6/36)<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+|}
+
+The weasels and Mr. Barrel both turn Conker away if he has too little, so money helps decide where he can go next. In Uga Buga three young cavemen steal Conker's cash, and he has to chase them on a [[Hoverboard|jetboard]] to get it back.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+The front end lists the total, as &quot;Cash&quot;, with each saved game.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== In multiplayer ==
+
+[[Heist (multiplayer)|Heist]] uses a single large bag of money instead of wads. A menu option sets how many bags are needed to win.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! US number
+|-
+| Wad with drooping eyelids
+| Characters 60 and 64
+|-
+| Wad with plain white eyes
+| Objects 164 and 165
+|-
+| Single banknote
+| Object 160
+|-
+| Money bag
+| Characters 87 and 113
+|}
+
+Tasks named for cash include &quot;Training - Waterfall Cash&quot;, &quot;Barn Flipper Cash&quot;, &quot;Inside Safe Cash&quot; and &quot;Rock Solid Cash&quot;. The ECTS build has one more, &quot;Baby Dogfish Money Chase&quot;, which was gone by October 2000.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== References ==
+
+<references />
+
+[[Category:Items]]

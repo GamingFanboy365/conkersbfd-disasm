@@ -1,0 +1,82 @@
+<!-- Generated from wiki/github/Goblings.md. Page title: Goblings -->
+'''Goblings''' are the green creatures that work as guards, servants and nuisances all over Conker's Bad Fur Day. The name is from the official Player's Guide, which divides them into Clangs, Monks and &quot;Others&quot;.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> No text in the game uses it.
+
+== Kinds ==
+
+{| class="wikitable"
+|-
+! Kind
+! Where
+! What they do
+|-
+| '''Clangs'''
+| [[Windy]], [[Bats Tower]], [[Barn Boys]]
+| Armored guards, often in or near water<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| '''Large Clangs'''
+| Level 23, below Bats Tower
+| Round metal hunters with one eye. The beam of a miner's helmet stuns them<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| '''Monks'''
+| Barn Boys, [[Uga Buga]], the pub
+| Hooded readers. They throw [[Conker]] into the air if disturbed, which can be useful<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| '''Explosives carriers'''
+| The harbor in [[It's War]]
+| They follow Conker with a barrel of explosives strapped on. He leads them to a plane wreck and detonates them<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| '''Flamethrower troops'''
+| Level 30, in It's War
+| Soldiers in protective suits. The guide does not say that these are Goblings, but their blue limbs match the explosives carriers
+|}
+
+The explosives carriers are found on toilets. Each asks Conker for paper and then for a helping hand (19/3, 19/7).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+Clangs have a chapter area to themselves, &quot;Clang's Lair&quot;, and a task, &quot;Through The Clang's Domain&quot;.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 41
+| Clang
+| 296
+| 6, 7, 10, 11, 12, 18
+|-
+| 158
+| Large round Clang
+| 269
+| 23
+|-
+| 49
+| Monk
+| 294
+| 1, 2, 29, 67
+|-
+| 52
+| Explosives carrier
+| 371
+| 3, 19
+|-
+| 66
+| Flamethrower soldier
+| 445
+| 30
+|}
+
+An explosives carrier is also in the list for level 3, <code>W2_MOLEHOLE</code>, which retail does not use. One of the debug symbols for the war tasks is <code>MOLEY_MINE_FIELD</code>, so these characters may once have been moles.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref>
+
+== Differences between builds ==
+
+The ECTS build has model 42, a green creature with big ears and metal gloves and shoes. It looks like a Clang out of its armor. The slot is missing from later builds.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] and [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md#models-only-in-the-prototypes Models].</ref> The flamethrower soldier is also colored differently there.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

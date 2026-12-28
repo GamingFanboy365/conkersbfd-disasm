@@ -1,0 +1,68 @@
+<!-- Generated from wiki/github/Cogs.md. Page title: Cogs -->
+The '''cogs''' are living gear wheels in [[Bats Tower]]. [[Conker]] needs them to pull in the chain that holds the [[Bullfish]].
+
+== In the game ==
+
+Three have run away from the machine and roll around the tower. Conker stuns each with the [[Frying Pan|frying pan]], carries it to the bottom and puts it on an empty peg. When all five wheels are in place, he runs clockwise on a platform in the floor to drive them.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+The fugitives are female. Once loose again, they announce that they are &quot;free at last to exact our revenge on this evil cog&quot; (11/4)<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> and call for '''Mr. Big Cog''', a large cog with a mustache who deals with the rude half of [[Carl and Quentin]]. They leave for the Caribbean (11/6).
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 15
+| Runaway, red
+| 200
+| 11, 24
+|-
+| 70
+| Runaway, blue
+| 200
+| 11
+|-
+| 76
+| Runaway, green
+| 200
+| 11
+|-
+| 23
+| Mr. Big Cog
+| 208
+| 11
+|-
+| 82
+| Carl and Quentin
+| 258
+| 11
+|}
+
+The three runaways have the same number of triangles and bones and differ in color. The red one also attends Conker's coronation in level 24.
+
+{| class="wikitable"
+|-
+! Name in the task list
+! Debug symbol<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+|-
+| Cog Needs His Women
+| <code>NASTY_AND_NICE_COGS</code>
+|-
+| (none)
+| <code>COGS_ORDER</code>
+|-
+| Pull The Dogfish In
+| <code>TURN_THE_COGS</code>
+|}
+
+The chapter list calls the area &quot;Cogs' Revenge&quot;.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

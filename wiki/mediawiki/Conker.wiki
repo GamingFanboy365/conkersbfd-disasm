@@ -1,0 +1,80 @@
+<!-- Generated from wiki/github/Conker.md. Page title: Conker -->
+'''Conker the Squirrel''' is the hero of Conker's Bad Fur Day, a red squirrel who wakes up lost after a night of drinking and spends the game trying to get home.
+
+== In the game ==
+
+Conker is greedy, rude and easily led by the promise of cash. The instruction booklet says that his parents told him never to drink, be materialistic or urinate in public, and that they are &quot;a bit disappointed&quot;.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref> Asked for his surname by [[Gregg the Grim Reaper]], he answers &quot;the squirrel&quot; (34/2).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+The story begins with a drunken call to his girlfriend [[Berri]] from the pub (29/3) and ends with him on a throne he does not want. His last speech says &quot;the grass is always greener&quot; and that you do not know what you have &quot;until it's gone&quot; (24/19). Between the two, the [[Panther King]] hunts him because a red squirrel is the right size to replace a table leg (24/14).
+
+He hits things with a [[Frying Pan|frying pan]], glides by spinning his tail, and eats chocolate to recover health. [[Context-Sensitive Pads|Context sensitive pads]] give him whatever he needs at that moment. His extra lives come from [[Squirrel Tails|squirrel tails]].
+
+== Forms and outfits ==
+
+Several of Conker's looks are separate models. Others, such as the anvil, are objects that take his place for a moment.
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 0
+| Conker, most detailed
+| 811
+| 29, 58, 60, 64
+|-
+| 1
+| Conker, second level of detail
+| 525
+| none
+|-
+| 2
+| Conker, third level of detail
+| 320
+| none
+|-
+| 3
+| Conker, fourth level of detail
+| 233
+| none
+|-
+| 4
+| Conker, simplest
+| 134
+| none
+|-
+| 150
+| Black coat and sunglasses, for the bank
+| 786
+| 57
+|-
+| 154
+| Bat, after [[Count Batula]] bites him
+| 403
+| 60
+|-
+| 167
+| Wrapped in tape as a table leg
+| 423
+| 24
+|}
+
+All five ordinary versions share a skeleton of 28 bones.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref> The player is always actor 1 in a cutscene, so the level lists need not name him. Model 167 uses six of the same textures as Conker himself. It belongs to scene 24/15, in which the King says that he &quot;won't be spilling my milk anymore&quot;.
+
+== Name and voice ==
+
+Conker was first shown at E3 1997 in a game then called ''Conker's Quest'', and first played in ''Diddy Kong Racing'' the same year. ''Conker's Pocket Tales'' followed on the Game Boy Color in 1999.<ref>Wikipedia, &quot;Conker (series)&quot;, https://en.wikipedia.org/wiki/Conker_(series).</ref> For how the Nintendo 64 game changed, see [[Development History|Development history]].
+
+Chris Seavor, who led the project, voices him, along with nearly all the other male characters.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref> The game's credits list Seavor and Louise Ridgeway under &quot;Character Voices&quot;.<ref>Credits text in the US build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== Differences between builds ==
+
+Conker's five models have the same triangle counts in all builds. In the ECTS prototype, the level list for the bank does not place his black outfit, and his lines in the robbery and final battle are missing.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

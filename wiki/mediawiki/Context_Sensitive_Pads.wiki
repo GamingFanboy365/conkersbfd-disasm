@@ -1,0 +1,56 @@
+<!-- Generated from wiki/github/Context-Sensitive-Pads.md. Page title: Context-Sensitive Pads -->
+'''Context-sensitive pads''' are floor pads marked with a letter B that give [[Conker]] whatever he needs at that moment. The manual calls them Context Zones, or B Button Pads.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+== How they work ==
+
+When Conker stands on a pad, a light bulb appears over his head with a &quot;ting!&quot; sound. Pressing B then does something that depends on the place.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref> The bulb can also appear without a pad, for example in mid-air above the water tank in [[Barn Boys]], where B turns Conker into an anvil.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+{| class="wikitable"
+|-
+! Place
+! What B does
+|-
+| [[Hungover]]
+| Produces a tablet that cures Conker's hangover<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[Windy]], Poo Cabin
+| Takes out a [[Slingshot|slingshot]]<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[Barn Boys]], flooded cellar
+| Takes out [[Throwing Knives|throwing knives]]<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[Bats Tower]], under water
+| Lights a battery-powered helmet lamp<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[Sloprano]]
+| Gives a roll of toilet paper to throw. One of three pads works at a time<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[Uga Buga]], arena
+| Hypnotizes the [[Raptor|raptor]]<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[It's War]]
+| Gives a bazooka<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|}
+
+The idea lets the game change what Conker can do without a list of permanent power-ups.
+
+== The tutorial ==
+
+[[Birdy]] the scarecrow explains the pads at the start of the game (41/2 to 41/5). He is drunk, and his explanation of the name is that &quot;it's sensitive to context!&quot; After trying one, Conker decides that the pads &quot;give me just what I need, at that moment in time&quot; (41/7).<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+In Windy, Birdy also sells a manual. Its price is argued over in the dialogue as ten dollars. The Player's Guide says the money comes back to Conker by itself afterward.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> From then on an instruction book appears the first time a more complex pad is used. The start of it can be called up again later, and B skips it.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== In the ROM ==
+
+* The first-use help pages are stored per level. There are six in English: levels 2 (catapult), 3 (urination), 43 (high jump and hover), 44 (frying pan), 66 (swimming) and 67 (the book itself).<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* Help text has five language slots. The four that are not English hold unfinished placeholders, such as &quot;The SPANISH Catapult&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* Speech files 166 to 174, 225 to 230 and 438 to 441 read the pages aloud.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* Object model 166 is the light bulb. Prop 99 is a glass of water with a tablet in it, and object 134 is an anvil.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref>
+
+The model of the pad itself has not been identified. It may be part of each level's own geometry.
+
+== References ==
+
+<references />
+
+[[Category:Mechanics]]

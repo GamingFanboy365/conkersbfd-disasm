@@ -1,0 +1,56 @@
+<!-- Generated from wiki/github/Spooky.md. Page title: Spooky -->
+'''Spooky''' is the seventh [[Chapters|chapter]] of Conker's Bad Fur Day, a horror pastiche with zombies, a vampire and an angry mob. It takes place at night. [[Conker]] reaches it along the stream in [[Windy]] after a barrel ride breaks the barrier there.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', sections 2.10 and 7, &quot;Spooky&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Story and gameplay ==
+
+# '''Mr Death.''' A rockfall closes the way back (65/6).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> [[Gregg the Grim Reaper]], busy fishing for catfish, hands Conker a shotgun because he hates the undead: &quot;it's the only thing that kills them&quot; (65/5). A lever opens the graveyard gates.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', sections 2.10 and 7, &quot;Spooky&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The graveyard.''' Zombies die only from a shot to the head. Twelve must be destroyed (65/4). Conker then follows a winding path past skeletal worms to a mansion.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', sections 2.10 and 7, &quot;Spooky&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''Count Batula.''' The owner, [[Count Batula]], takes Conker for a distant grandson and turns him into a bat (60/7). In this form Conker stuns [[Villagers|villagers]] with droppings, picks them up and drops them into a grinder, and the Count drinks the result.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', sections 2.10 and 7, &quot;Spooky&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> He drinks too much (60/12) and the spell ends.
+# '''Zombies.''' Conker is himself again. He needs three keys to open the front door, and must get past zombies and bats. A crossbow is used on the bats.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', sections 2.10 and 7, &quot;Spooky&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''Mr Barrel.''' He rides a barrel down the path and against the current of a stream, back to where [[Hungover]] took place.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', sections 2.10 and 7, &quot;Spooky&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+[[It's War]] follows.
+
+== Development ==
+
+Gregg normally explains Conker's extra lives when the player first dies. The team assumed that nobody could reach Spooky without dying, until a tester did. His first scene therefore plays on arrival if it has not been seen.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, section on testing, citing the developers' commentary.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Level
+! Internal name
+! Contents
+! Named tasks<ref>Task records in the US build, with symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+|-
+| 65
+| <code>W3_HORROR_INTRO</code>
+| Stream and graveyard
+| Horror Intro; Zombie Grave Shoot
+|-
+| 61
+| <code>W3_HAUNTED_OUTHOUSE</code>
+| Path up to the mansion
+| None (symbol <code>HAUNTED_WORMS</code>)
+|-
+| 60
+| <code>W3_HAUNTED_HOUSE</code>
+| Mansion and garden
+| Count Batula; Zombie Fest; Haunted Barrel Roll
+|}
+
+These are the only <code>W3_</code> levels in retail.
+
+== Differences between builds ==
+
+* Six late mansion scenes, 60/9 to 60/14, have no dialogue in the ECTS build. They include the Count's remarks on each meal.
+* The rockfall scene (65/6) and the task &quot;Haunted Barrel Roll&quot; are also missing there.
+* ECTS contains level 62, <code>WMP_HAUNTED_HOUSE</code>, with a task named &quot;MP Haunted&quot;. Its geometry is close to the mansion's, so it was probably meant for [[Multiplayer|multiplayer]]. Debug and retail have no geometry for it, but &quot;SPOOKY&quot; is still in the retail menu text.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] and [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md#models-only-in-the-prototypes Models].</ref>
+* ECTS also has a test level with the same prefix, 21 (<code>W3_ED_TEST</code>), a stone hall.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] and [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md#models-only-in-the-prototypes Models].</ref>
+
+== References ==
+
+<references />
+
+[[Category:Chapters]]

@@ -1,0 +1,151 @@
+<!-- Generated from wiki/github/Multiplayer.md. Page title: Multiplayer -->
+'''Multiplayer''' in Conker's Bad Fur Day is a set of seven games for up to four human players, with computer players to fill the gaps. The door is behind the bartender in the Cock and Plucker. Inside are seven wine barrels, one for each game.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+== The games ==
+
+{| class="wikitable"
+|-
+! Game
+! Sides
+! Goal
+|-
+| [[Beach]]
+| Frenchies against Tediz
+| Get up the beach, or stop those who try
+|-
+| [[Raptor (multiplayer)|Raptor]]
+| Ugas against raptors
+| Steal eggs, or eat the thieves
+|-
+| [[War]]
+| Squirrels against Tediz
+| Total War: gas the enemy. [[Colors]]: take their flag
+|-
+| [[Heist (multiplayer)|Heist]]
+| Every weasel for himself
+| Bring the bag of money home
+|-
+| [[Tank]]
+| Solo
+| Bring the chemical canister home
+|-
+| [[Race]]
+| Solo
+| Finish first on a [[Hoverboard|hoverboard]]
+|-
+| [[Death Match]]
+| Solo
+| Get the most kills
+|}
+
+The first three are team games. One player can also play any of them against the computer.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref><ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Options ==
+
+{| class="wikitable"
+|-
+! Option
+! Effect
+! Games
+|-
+| AI
+| Skill of computer players: Inbred, Crap, Normal, Bastard or Einstein
+| All with robots
+|-
+| Radar
+| On or off
+| Most
+|-
+| Stopwatch
+| Time limit, 3 to 10 minutes. Unlimited if lives are set
+| Most
+|-
+| Lives
+| Infinite if a time limit is set
+| Most
+|-
+| Score
+| Points needed to win
+| Beach, Raptor, Colors
+|-
+| Kills
+| Kills needed to win
+| Tank, Death Match
+|-
+| Money bag
+| Bags needed to win
+| Heist
+|-
+| Laps
+| Length of the race
+| Race
+|-
+| Turret
+| A second player works the gun
+| Tank
+|}
+
+Computer players appear as purple pawns on the team screen. When scales are shown, the C buttons change the balance between the two sides.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref> The pause screen gives each player's rank, accuracy, kills, head shots and deaths.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref>
+
+The manual says that Kills is for Death Match only. The Player's Guide lists it for Tank as well.
+
+Several [[Cheats|cheats]] add playable characters, such as Gregg, zombies, cavemen and Conker himself.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Level
+! Internal name
+! Used for
+|-
+| 26
+| <code>WMP_HEIST</code>
+| Heist
+|-
+| 36
+| <code>WMP_TANK</code>
+| Tank
+|-
+| 43
+| <code>WMP_BEACH</code>
+| Beach
+|-
+| 45
+| <code>WMP_MAIN_WAR</code>
+| Total War
+|-
+| 48
+| <code>WMP_BEACH_WAR</code>
+| Colors
+|-
+| 51
+| <code>WMP_VOLCANO_RACE</code>
+| Race
+|-
+| 52
+| <code>WMP_TUNNELS</code>
+| The Bunker, Death Match
+|-
+| 63
+| <code>WMP_RAPTOR</code>
+| Raptor
+|}
+
+The tasks for them are numbers 183 to 190, &quot;MP Heist&quot; to &quot;MP Raptor&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> The prototypes supply the internal names.
+
+The menu text also holds other names, some of them perhaps older: &quot;Cash Game&quot;, &quot;Assault&quot;, &quot;Capture Flag&quot;, &quot;Gas Attack&quot;, &quot;Tunnels&quot; and &quot;Bomb Battle&quot;. It lists &quot;Spooky&quot; twice.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== A cut arena ==
+
+The ECTS build has a ninth multiplayer level with full geometry, 62 <code>WMP_HAUNTED_HOUSE</code>, and a task called &quot;MP Haunted&quot;. It reuses the mansion of [[Spooky]]. Its geometry is gone from later builds.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref> The Spooky entries in the menu may belong to it. A smaller leftover, 42 <code>WMP_ARENA</code>, is only in the prototypes.
+
+== Reception ==
+
+Reviews were mixed about this part of the game. GameSpot doubted that the modes would last, while IGN praised them.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Multiplayer]]

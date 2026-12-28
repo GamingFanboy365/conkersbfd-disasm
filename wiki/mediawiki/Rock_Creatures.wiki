@@ -1,0 +1,49 @@
+<!-- Generated from wiki/github/Rock-Creatures.md. Page title: Rock Creatures -->
+The '''rock creatures''' are heavy-drinking living boulders in the [[Uga Buga]] chapter of Conker's Bad Fur Day. The official guide calls them '''Rock'ards'''.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== In the game ==
+
+At rest they look like round stones. Close up they unfold and fight. In the cavern outside their club, [[Conker]] uses a real boulder to knock down those in his way. The guide's test is that the real rock can be pushed and a Rock'ard resists.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+A doorman in a bow tie turns Conker away for his sneakers (2/9).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> With a gang of [[Ugas]] at his back, Conker returns. &quot;Those rock monster guys&quot;, as he calls them (2/11), are beaten up, and the doorman asks for a password.
+
+Inside [[Rock Solid]], the males are drunk and the females dance. If Conker drinks from the keg and urinates on a male, the rock curls into a ball and can be steered onto switches.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+A rock creature also calls on [[Berri]] at home (29/5), which may be how she ends up in a cage in the club. A task is named &quot;Rocky Gets Berri&quot;.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 16
+| Male
+| 364
+| 2, 29, 49
+|-
+| 56
+| Doorman, with a bow tie
+| 399
+| 2, 49, 56
+|-
+| 145
+| Female dancer
+| 367
+| 49
+|}
+
+The doorman model is also in [[Don Weaso]]'s boardroom, level 56.<ref>Numbers and level placement are explained in [[Character Models|Character models]].</ref> The task for beating up the guards has the symbol <code>ROCKY_BOUNCERS</code>. The area where Conker clears the cavern is called &quot;Drunken Gits&quot;.
+
+== Differences between builds ==
+
+The male model is not in the ECTS list for level 29, although the scene at Berri's door has the same subtitles there.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

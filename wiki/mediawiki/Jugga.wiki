@@ -1,0 +1,35 @@
+<!-- Generated from wiki/github/Jugga.md. Page title: Jugga -->
+'''Jugga''' is a very large cavewoman in the [[Uga Buga]] chapter of Conker's Bad Fur Day. She is the companion of [[Buga the Knut]].
+
+== In the game ==
+
+She sits beside Buga in the arena and comments on the fights. She finds [[Conker]] &quot;so cute&quot;, tells Buga that the squirrel has &quot;a larger bone than you&quot;, and goads him into the ring (20/12).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+After the battle Conker climbs up in search of &quot;babes&quot; and finds &quot;paradise&quot; (20/25). He wakes to be told that it is over: &quot;conker and jugga won't work&quot; (20/26). He pleads and promises to give up drink. She puts him down, says that &quot;jugga doesn't like goodbyes&quot; and leaves.
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 105
+| Jugga
+| 589
+| 20
+|}
+
+Her name is in the subtitles of 20/26 only. The matching task is &quot;Meet The Ugga Babe&quot;, and its debug symbol is <code>MEET_THE_UGGA_BABE</code>.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+== Differences between builds ==
+
+The ECTS build has her model and the recorded speech for both farewell scenes, 20/25 and 20/26, without subtitles. It does not include her in the list of characters for level 20.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

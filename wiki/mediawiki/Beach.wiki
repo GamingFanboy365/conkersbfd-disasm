@@ -1,0 +1,48 @@
+<!-- Generated from wiki/github/Beach.md. Page title: Beach -->
+'''Beach''', or Beachhead in the game's menu, is a [[Multiplayer|multiplayer]] team game in which squirrel refugees run up a beach under fire from the [[Tediz]]. It is based on the landing scene in [[It's War]].
+
+== Sides ==
+
+{| class="wikitable"
+|-
+! Side
+! Goal
+! Means
+|-
+| Frenchies
+| Get from the pier to a truck in the caves under the Tediz base, which leaves for Paris
+| Speed, cover and one trap
+|-
+| Evil Tediz
+| Stop them
+| Turret gun, bazooka, sniper rifle
+|}
+
+The Frenchies are unarmed. Power Boost Pills lie on the beach and make them faster for a while. A single dynamite plunger blows up the Tediz bunker.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref> The Player's Guide puts it on a narrow ledge along the path to the right.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> Refugees of both sexes can be played.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+The Tediz fire from the second floor of the bunker. The guide compares their weapons:<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+* the bazooka is accurate and powerful but slow to reload
+* the turret gun is strong but not accurate
+
+There is a time limit on the run, and the game can be played to a set score.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Briefings ==
+
+The Frenchies' introduction (43/1) promises them that &quot;there'll be a truck waitin'&quot;, along with a chateau, wine and &quot;that funny-shaped bread&quot;. The Tediz are told to keep civilians from &quot;their precious Paris&quot; (43/2).<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== In the ROM ==
+
+* Level 43, <code>WMP_BEACH</code>. The task is &quot;MP Beach&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* Speech files 353, 355 to 357 and 422 belong to the level's scenes.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* Its land is also the base of level 48, <code>WMP_BEACH_WAR</code>, where the sea is left out and more tunnels are added.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref> That level is used for [[Colors]].
+* The menu text has a CIVILIAN option next to TURRET PLAYER.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* Both prototypes spell the name &quot;Beach-Head&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> E3 footage from May 2000 shows a front-end entry called &quot;Beach Assault&quot;, but it leads into the story chapter. See [[E3 2000 Build|E3 2000 build]].
+
+In 2001 the game was used for competitions at American colleges, on a tour run with Playboy.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Multiplayer]]

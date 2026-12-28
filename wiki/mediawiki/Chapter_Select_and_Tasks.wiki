@@ -1,0 +1,110 @@
+<!-- Generated from wiki/github/Chapter-Select-and-Tasks.md. Page title: Chapter Select and Tasks -->
+The '''chapter select''' screen lets the player return to parts of the story, and the '''task''' system is what the game uses inside to keep track of them.
+
+== Chapter select ==
+
+The screen lists the parts of the game that have been finished in any saved game. Replaying one does not change the save.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref> There are 71 entries in nine groups:<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+{| class="wikitable"
+|-
+! Group
+! Entries
+! First and last
+|-
+| [[Hungover]]
+| 4
+| Hungover, Gargoyle
+|-
+| [[Windy]]
+| 9
+| Windy, Mr Barrel
+|-
+| [[Bats Tower]]
+| 10
+| Bats Tower, Bullfish's Revenge
+|-
+| [[Barn Boys]]
+| 9
+| Barn Boys, Slam Dunk
+|-
+| [[Sloprano]]
+| 5
+| Sloprano, The Bluff
+|-
+| [[Uga Buga]]
+| 10
+| Uga Buga, Buga the Knut
+|-
+| [[Spooky]]
+| 5
+| Spooky, Mr Barrel
+|-
+| [[It's War]]
+| 14
+| It's War, Peace at Last!
+|-
+| [[Heist]]
+| 5
+| Heist, End Cutscene
+|}
+
+The first entry is always open. The cheat WELDERSBENCH opens all of them, and other [[Cheats|cheats]] open the first entry of one group.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref> Each entry has its own picture. The pictures are US textures 2998 to 3042 and there are fewer of them than entries.
+
+== Saved games ==
+
+There are three saved games, shown as three rooms of the Cock and Plucker.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> Each lists its level, starting point, cash, number of tasks and time.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> The cartridge has little memory for saves. According to Wikipedia the game was split into long chapters so that three saves would fit in four kilobytes.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== Tasks ==
+
+A task is one step of the story, one multiplayer game or one long cutscene. Programmer Shawn Pile wrote a language for them that let designers change the game's structure in seconds instead of minutes.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+{| class="wikitable"
+|-
+! Build
+! Task records
+|-
+| ECTS, August 2000
+| 180
+|-
+| Debug, October 2000
+| 202
+|-
+| US and EU retail
+| 204
+|}
+
+Many records have internal names, which were never meant to be seen. They are blunter than the chapter titles:
+
+* &quot;The Queen's lost her Home (again)!&quot;
+* &quot;Frankie Wants to Poke You!&quot;
+* &quot;Cog Needs His Women&quot;
+* &quot;Poovarotti Sings&quot;
+* &quot;Execute Private Rodent?&quot;
+* &quot;Ha Ha Ha Your Dead&quot;
+
+Tasks 183 to 190 are the [[Multiplayer|multiplayer]] games.
+
+== Differences between builds ==
+
+{| class="wikitable"
+|-
+! ECTS or debug
+! Retail
+|-
+| Close The Blast Doors, Baby Dogfish Money Chase, Beach Escape, Lift Tunnel Escape, MP Haunted (ECTS)
+| Gone
+|-
+| Crazy Dogfish (dont select) (ECTS and debug)
+| Gone
+|-
+| Bugga the Cnut (ECTS task)
+| Bugga the Knut
+|}
+
+Some chapter titles changed too. &quot;Buga the Cnut&quot; became &quot;Buga the Knut&quot; and &quot;Experimenting&quot; became &quot;Casualty Dept.&quot; The ECTS build has 70 titles. It has no &quot;End Cutscene&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== References ==
+
+<references />
+
+[[Category:Mechanics]]

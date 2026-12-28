@@ -1,0 +1,87 @@
+<!-- Generated from wiki/github/Debug-Prototype.md. Page title: Debug Prototype -->
+The '''debug prototype''' is a build of Conker's Bad Fur Day made on October 25, 2000, about eight weeks before the US retail version.
+
+{| class="wikitable"
+|-
+!
+!
+|-
+| Build time in the ROM
+| Oct 25 2000 22:45:59
+|-
+| Name in the header
+| <code>CONKER BFD DEBUG</code>
+|-
+| Region code
+| <code>NFUE</code>
+|-
+| Size
+| 64 MB
+|-
+| Key in this project
+| <code>debug</code>
+|}
+
+An encrypted version for a development cartridge also exists. It differs from the decrypted one by 61 bytes, in the header and boot code.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/builds.md Supported builds] in this repository.</ref>
+
+== What it is ==
+
+The game is nearly finished. All nine [[Chapters|chapters]] are in, and 7,722 of its 7,810 textures are in retail as well. It keeps things that Rare took out or closed off before release, which makes it the most useful build for understanding the code:
+
+* It has the internal names of the levels, such as <code>W1_BULL_PADDOCK</code>.
+* It has 202 symbols for tasks, starting with <code>D_TASKS_</code>.
+* The crash debugger always opens after a crash. In retail it needs a [[Cheats|cheat]].<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref>
+* All cheat phrases can be entered, including the five test phrases that retail blocks: skip cutscenes, fast movement, all cheats, timing information and one shown only as asterisks.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref>
+
+== Differences from retail ==
+
+{| class="wikitable"
+|-
+! Area
+! Debug
+! Retail
+|-
+| Tasks
+| 202
+| 204
+|-
+| Dialogue texts
+| 96 of 888 are worded differently
+|
+|-
+| Speech
+| Seven files were later recorded again or replaced
+| 453 files, against 450
+|-
+| Music
+| Three sequences differ and three are missing
+| 149 sequences
+|-
+| Notices
+| &quot;Copyright Rare Ltd 2000&quot;
+| 2001, plus the Dolby, Miles, MP3, age and Rumble Pak notices
+|-
+| Chapter titles
+| &quot;Experimenting&quot;, &quot;Buga the Cnut&quot;
+| &quot;Casualty Dept.&quot;, &quot;Buga the Knut&quot;
+|-
+| Cheats 24 to 26
+| Placeholders
+| Chapter cheats
+|}
+
+Except for WELDERSBENCH, the chapter cheats of the retail game have no unlocking code here. BEELZEBUBSBUM reads as a different, unknown function.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref>
+
+The credits have small corrections in retail, mostly to the spelling of names, and give credit for &quot;La Marseillaise&quot;.<ref>Credits text in the US build, <code>credits</code> in the extracted menu text.</ref>
+
+== Leftovers ==
+
+* Eight jungle plants (props 28 to 35) and a caveman body without a head (character 104) are gone from retail.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+* Level 42, <code>WMP_ARENA</code>, still has some geometry.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+* Nine level names have an extra underscore in front. Those nine levels had geometry in the [[ECTS Prototype|ECTS prototype]] and have none here.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/unused-content.md Unused and cut content] in this repository.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Builds]]

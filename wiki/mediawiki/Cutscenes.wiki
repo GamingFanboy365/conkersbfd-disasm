@@ -1,0 +1,93 @@
+<!-- Generated from wiki/github/Cutscenes.md. Page title: Cutscenes -->
+'''Cutscenes''' tell most of the story of Conker's Bad Fur Day. They are played live by the game engine, with recorded speech and subtitles in speech bubbles. A scene can be skipped once it has been watched.<ref>US instruction booklet, control list. Scan and text at https://archive.org/details/Nintendo64Manuals_201812.</ref>
+
+== Making them ==
+
+Programmer Chris Marlow wrote an editor that combined animation, sound, effects and cameras. It could not preview part of a scene, so each small fix meant watching the whole scene again. Only the introduction was scripted in advance. The developers put the total length at about two hours.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, section on writing and cutscenes, citing the developers.</ref> Two of them, Robin Beanland and Chris Seavor, are credited with the &quot;Cutscene Screenplay&quot;.<ref>Credits text in the US build, language slot 0, file &quot;credits&quot;.</ref>
+
+== In the ROM ==
+
+Scenes are stored by [[Levels|level]] and scene number, written here as 24/14. Each one holds actors, motion tracks, command tracks and texts. Commands are timed in sixtieths of a second. The format is described in [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#cutscenes Text and dialogue].
+
+{| class="wikitable"
+|-
+!
+! US, EU
+! Debug
+! ECTS
+|-
+| Scenes
+| 483
+| 475
+| 398
+|-
+| Scenes with text or speech
+| 319
+| 317
+| 250
+|-
+| Texts
+| 887
+| 888
+| 420
+|-
+| Length of scenes with text or speech
+| 162 minutes
+| 162 minutes
+| 128 minutes
+|}
+
+The lengths are sums of the stored scene times. They count alternative versions of the same moment, so they come to more than a player will see.
+
+The longest scenes in the US build are:
+
+{| class="wikitable"
+|-
+! Scene
+! Minutes
+! Content
+|-
+| 24/14
+| 2:10
+| [[Professor Von Kriplespac]] explains why the table needs a red squirrel
+|-
+| 24/1
+| 2:03
+| Throne room, one speech file and no subtitles; probably the opening scene, in which Conker starts his story<ref>Wikiquote, &quot;Conker's Bad Fur Day&quot;, https://en.wikiquote.org/wiki/Conker%27s_Bad_Fur_Day.</ref>
+|-
+| 34/2
+| 2:01
+| [[Conker]] meets [[Gregg the Grim Reaper|Gregg]] after his first death
+|-
+| 24/19
+| 1:59
+| Closing speech; see [[Ending]]
+|-
+| 55/1
+| 1:55
+| The weasels' toll; see [[Sloprano]]
+|}
+
+== The Panther King's table ==
+
+Between Conker's adventures, scenes in the throne room (level 24) follow the [[Panther King]]. His milk falls off a table with a missing leg. The Professor finds the &quot;gap&quot; and advises filling it with a red squirrel (24/14), and [[Weasels|weasels]] are sent out to catch one. When Conker dies, they report that he is &quot;a bit messy&quot; (24/3), &quot;frazzled&quot; (24/6) or &quot;soggy&quot; (24/7), presumably according to how it happened.
+
+== Repeated scenes ==
+
+Collecting cash plays one of several short scenes in which the money speaks. The ECTS build uses one pair of lines for all of them, &quot;so, you want some green stuff ?&quot; and &quot;cash prizes&quot;. Retail adds more, such as &quot;laughing all the way to the bank&quot; (6/10) and &quot;jet-packs and butlers&quot; (49/5).
+
+== Differences between builds ==
+
+* 95 of the 420 ECTS texts, and 96 of the 888 in debug, are not in retail in the same words. Many changes are to spelling and punctuation.
+* In ECTS, 87 scenes have recorded speech but no subtitles, against 24 in retail. Most of Spooky and the later throne room scenes are among them.
+* ECTS has no spoken or subtitled scenes in the bank lobby, the vault or the final arena.
+* Scenes 45/6 and 48/2, in the [[War]] and [[Colors]] levels, are only in ECTS and debug. In both, a voice calls &quot;next !&quot; twice and then complains of &quot;useless&quot; rubbish. Their speech file (207) is empty in retail.
+* Retail replaced the talk before the hospital fight with Tediz chatting about the game itself (47/1). See [[It's War]].
+* US and EU dialogue is identical.
+
+== References ==
+
+<references />
+
+[[Category:Game contents]]
+[[Category:Audio and text]]

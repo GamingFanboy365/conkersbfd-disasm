@@ -1,0 +1,90 @@
+<!-- Generated from wiki/github/Music-and-Sound.md. Page title: Music and Sound -->
+The '''music and sound''' of Conker's Bad Fur Day take up a large part of its 64 MB cartridge. The game has full recorded speech, which is rare on the Nintendo 64.
+
+== People ==
+
+{| class="wikitable"
+|-
+! Work
+! Name in the credits
+|-
+| Music and sound design
+| Robin Beanland
+|-
+| Audio software
+| Mike Currington
+|-
+| Voices
+| Chris Seavor, Louise Ridgeway
+|-
+| &quot;Chucky Poo's Lament&quot;, words and music
+| Robin Beanland
+|-
+| &quot;Chucky Poo's Lament&quot;, performed by
+| Chris Marlow
+|-
+| &quot;Funeral of Queen Mary&quot;
+| Henry Purcell, arranged by Robin Beanland
+|-
+| &quot;La Marseillaise&quot;
+| Claude-Joseph Rouget de Lisle
+|}
+
+&quot;Chucky Poo's Lament&quot; is the song of the [[Great Mighty Poo]]. Sources differ on who wrote it. The credits name Beanland alone.<ref>Credits text in the US build, <code>credits</code> in the extracted menu text.</ref> Wikipedia says that Seavor and Beanland wrote it together.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== Interactive music ==
+
+Music often follows the action. In the lobby gunfight of [[Heist]], shooting fades one set of instruments into another.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref> To get 32 channels the composer ran two MIDI files in step with each other.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== Speech ==
+
+Speech is stored as MP3, at 22,050 Hz in mono, mostly at 24 kbit/s. Lip-sync records sit between the MP3 frames.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/audio.md Audio] in this repository.</ref> The game credits the Miles Sound System by RAD Game Tools and MP3 technology from Fraunhofer and Thomson.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+{| class="wikitable"
+|-
+! Content
+! ECTS
+! Debug
+! Retail
+|-
+| Speech files
+| 377
+| 450
+| 453
+|-
+| Sound effects
+| 1,572
+| 1,758
+| 1,762
+|-
+| Instruments
+| 166
+| 169
+| 169
+|-
+| Music sequences
+| 84
+| 146
+| 149
+|}
+
+Of the 377 speech files in the ECTS build, 286 are the same in retail, 84 were replaced and 7 removed.<ref>[https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/audio.md Audio] in this repository.</ref>
+
+== Options ==
+
+The options screen offers mono, stereo, surround and headphones.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> The game supports Dolby Surround. The support for MP3, reverb and surround was written for the console's own sound processor by one of Rare's programmers.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== Unused audio ==
+
+Retail has 39 speech files that nothing traced so far refers to. Four cutscenes ask for speech slots that are empty in retail but filled in the ECTS build. See [[Unused Content]].
+
+== Reception ==
+
+The game won the BAFTA Interactive award for sound in 2001.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== References ==
+
+<references />
+
+[[Category:Audio and text]]
+[[Category:Game contents]]

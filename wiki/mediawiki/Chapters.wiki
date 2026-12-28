@@ -1,0 +1,79 @@
+<!-- Generated from wiki/github/Chapters.md. Page title: Chapters -->
+The '''chapters''' of Conker's Bad Fur Day are the nine named parts into which its single-player adventure is divided. Finished areas can be replayed from the Chapters option in the Cock and Plucker, the pub that serves as the main menu.<ref>US instruction booklet, sections &quot;The Cock and Plucker&quot; and &quot;Options&quot;. Scan and text at https://archive.org/details/Nintendo64Manuals_201812.</ref> The developers have said that long chapters were used so that three save files would fit in 4 KB of save memory.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, section on development, citing the developers' commentary.</ref>
+
+== List of chapters ==
+
+The US build stores 71 chapter names in one list.<ref>Menu text, language slot 0, file &quot;chapters&quot; (US ROM <code>0x3F8B180</code>). See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#menus-chapters-credits-cheats Text and dialogue].</ref> Nine are chapter titles. The other 62 are the names of the areas within them, and each title comes just before its own areas.
+
+{| class="wikitable"
+|-
+! Chapter
+! Areas, in list order
+|-
+| [[Hungover]]
+| Scaredy Birdy, Pan Handled, Gargoyle
+|-
+| [[Windy]]
+| Mrs Bee, Poo Cabin, Pruned, Yee Haa!, Sewage Sucks, Great Balls of Poo, Wasps' Revenge, Mr Barrel
+|-
+| [[Bats Tower]]
+| Mrs Catfish, Barry's Mate, Cogs' Revenge, The Combination, Blast Doors, Clang's Lair, Pisstastic, Brass Monkeys, Bullfish's Revenge
+|-
+| [[Barn Boys]]
+| Marvin, Mad Pitchfork, Sunny Days, Barry + Co, Buff You, Haybot Wars, Frying Tonight, Slam Dunk
+|-
+| [[Sloprano]]
+| Corn off the Cob, Sweet Melody, U-Bend Blues, The Bluff
+|-
+| [[Uga Buga]]
+| Drunken Gits, Sacrifice, Phlegm, Worship, Rock Solid, Bomb Run, Mugged, Raptor Food, Buga the Knut
+|-
+| [[Spooky]]
+| Mr Death, Count Batula, Zombies, Mr Barrel
+|-
+| [[It's War]]
+| It's War, Power's Off, TNT, The Assault, Sole Survivor, Casualty Dept., Saving Private Rodent, Chemical Warfare, The Tower, Little Girl, The Experiment, Countdown, Peace at Last!
+|-
+| [[Heist]]
+| The Windmill's Dead, Enter the Vertex, The Vault, End Cutscene
+|}
+
+The game stores these names in capitals. The split into chapters above follows the order of the list. Code that groups the names has not been traced.
+
+== Order ==
+
+Sources disagree about the third and fourth chapters. The game's list puts Bats Tower before Barn Boys. The official Player's Guide makes Barn Boys section 3 and Bats Tower section 4.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', table of contents and section 2 schematic. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> The other seven are in the same order in both.
+
+[[Windy]] is the hub. Most chapters are entered from it, and it is visited several times as the story goes on. [[Uga Buga]] is the exception: it is reached through [[Sloprano]].<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', table of contents and section 2 schematic. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== Differences between builds ==
+
+{| class="wikitable"
+|-
+! Build
+! Names
+! Differences from retail
+|-
+| US, EU
+| 71
+| None; the two lists are identical
+|-
+| Debug
+| 71
+| &quot;Casualty Dept.&quot; is &quot;Experimenting&quot;; &quot;Buga the Knut&quot; is &quot;Buga the Cnut&quot;
+|-
+| ECTS
+| 70
+| As debug, but &quot;Ugga Bugga&quot; and &quot;Bugga the Cnut&quot;, and no &quot;End Cutscene&quot;
+|}
+
+Both prototypes also lack the apostrophes in &quot;Wasps' Revenge&quot; and &quot;Cogs' Revenge&quot; and the hyphen in &quot;U-Bend Blues&quot;.
+
+See also [[Chapter Select and Tasks|Chapter select and tasks]] and [[Levels]].
+
+== References ==
+
+<references />
+
+[[Category:Chapters]]
+[[Category:Game contents]]

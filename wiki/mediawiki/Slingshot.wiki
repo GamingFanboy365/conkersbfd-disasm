@@ -1,0 +1,43 @@
+<!-- Generated from wiki/github/Slingshot.md. Page title: Slingshot -->
+The '''slingshot''' is a weapon that [[Conker]] takes out on certain [[Context-Sensitive Pads|context-sensitive pads]]. The game's own help text calls it &quot;The Catapult&quot;, the British name for it.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== Getting it ==
+
+[[Birdy]] sells Conker a manual called &quot;What to Do&quot; at a pad beyond the bridge in [[Windy]]. After the sale Birdy leaves, and the money returns to Conker. Using the pad then opens a short lesson in how the slingshot works.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+The control stick aims and Z fires. The help page ends with &quot;That seems simple enough.&quot;<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+== Where it is used ==
+
+{| class="wikitable"
+|-
+! Chapter
+! Targets
+|-
+| [[Windy]]
+| Four [[Dung Beetles|dung beetles]] on tree stumps. Each needs two hits. Clearing them opens the door to [[Barn Boys]]<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[Bats Tower]]
+| The small guards by the safe, while the [[Catfish|catfish]] open its lock. The guide describes the shots as nuts or acorns<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[Uga Buga]]
+| Wall panels with arrows, which raise and drop the weight over the sacrifice slab<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|-
+| [[It's War]]
+| Explosives placed on both sides of a wrecked plane<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+|}
+
+For the last two the Player's Guide says &quot;catapult&quot;.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+== In the ROM ==
+
+The help page belongs to level 2, with speech files 171 to 174. Its text has placeholder versions in the unused language slots.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> The task in Windy is &quot;Shoot The Beetles?&quot;.<ref>Dialogue, help, menu or task text in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+
+No model has been identified as the slingshot. Characters 29 and 47 and props 61 and 107 look similar at first, but they are crossbows, one of steel and wood and one of bone.<ref>Model numbers are from the US build and were matched by looking at the extracted models. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models].</ref> See [[Weapons]].
+
+== References ==
+
+<references />
+
+[[Category:Items]]
+[[Category:Weapons]]

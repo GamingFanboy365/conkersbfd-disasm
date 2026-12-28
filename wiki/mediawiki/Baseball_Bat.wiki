@@ -1,0 +1,37 @@
+<!-- Generated from wiki/github/Baseball-Bat.md. Page title: Baseball Bat -->
+The '''baseball bat''' is a melee weapon that was planned as [[Conker]]'s main attack and survives in the finished game mostly as a [[Cheats|cheat]].
+
+== History ==
+
+Early in development Conker was going to hit things with a bat. The developers replaced it with the [[Frying Pan|frying pan]], because metal hitting something allowed a funnier sound.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, which cites developer commentary, interviews and contemporary press.</ref>
+
+== In the finished game ==
+
+Entering DRACULASTEABAGS in the cheat menu gives players a bat in the [[Race]] game.<ref>Cheat Happens, &quot;Conker's Bad Fur Day&quot; cheats, https://www.cheathappens.com/3834-Nintendo_64-Conkers_Bad_Fur_Day_cheats.</ref><ref>Critical Hits, &quot;Conker's Bad Fur Day&quot; cheats (in Portuguese), https://criticalhits.com.br/dicas/conkers-bad-fur-day-cheats-codigos-dicas-e-desbloqueaveis/.</ref> It cannot be combined with DUTCHOVENS, the frying pan version: turning one on turns the other off.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref>
+
+The cavemen have their own version, the bone bat. The manual lists it among the multiplayer weapons, and the Player's Guide calls it an older model that is still effective at close range.<ref>''Conker's Bad Fur Day'' instruction manual, US version. Scan at https://archive.org/download/Nintendo64Manuals_201812/Conker%27s%20Bad%20Fur%20Day%20%28USA%29_text.pdf.</ref><ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'' (Nintendo of America, 2001). Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref> See [[Weapons]].
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! US number
+|-
+| Wooden bat with a blue grip
+| Objects 56 and 57
+|-
+| Bone bat with a bloody end
+| Objects 52 and 122
+|}
+
+The cheat works by replacing the number of the attack animation. Animation 852 becomes 853 with the bat, or 476 with the pan. The code that does this is shared by multiplayer, but skips levels 43, 45, 48 and 52, the Beach and war arenas.<ref>Our reading of the disassembly. Addresses are for the US build unless noted.</ref> Whether the bat also shows up in other modes has not been tested.
+
+Both names were already in the August 2000 [[ECTS Prototype|ECTS prototype]].
+
+== References ==
+
+<references />
+
+[[Category:Items]]
+[[Category:Weapons]]

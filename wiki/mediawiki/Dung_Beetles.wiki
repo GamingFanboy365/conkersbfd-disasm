@@ -1,0 +1,37 @@
+<!-- Generated from wiki/github/Dung-Beetles.md. Page title: Dung Beetles -->
+'''Dung beetles''' are thuggish insects who run the dung trade in [[Windy]].
+
+== In the game ==
+
+Two of them shout from a ledge that they will &quot;kick the shit&quot; out of [[Conker]] (6/5).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> They block the path to Poo Cabin, and each group must be hit with the [[Slingshot|slingshot]]. The guide counts four stumps with a beetle on each and says that they need two hits.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+The beetle in charge of the cabin is friendlier. He invites Conker in, explains that &quot;we roll the poo around&quot; for no clear reason, and offers him a ball of it if he can get the [[Minor Characters#Bull and cows|cows]] to produce (44/1). When the ball is ready he waves it off: &quot;you're welcome to it, mate&quot; (6/33). Conker rolls one down the hill to blow up a large beetle that blocks the dung mountain.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+In [[Sloprano]], a terrified beetle asks Conker to let him out. His friends '''Tezza''' and '''Bazza''' were taken by something in the dung (53/7). It is the [[Great Mighty Poo]]. The booklet also tells the story of Tezza, who vanished during a tea break.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 68
+| Dung beetle
+| 283
+| 6, 44, 53
+|}
+
+One model serves them all. The task &quot;Shoot The Beetles?&quot; has the debug symbol <code>STOMP_THE_STUMPS</code>. &quot;Poo Mountain Big Beetle&quot; is another task.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref>
+
+== Differences between builds ==
+
+In the ECTS build the scared beetle (53/7) has speech but no subtitles. In the other builds his long speech is split over seven subtitle groups.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

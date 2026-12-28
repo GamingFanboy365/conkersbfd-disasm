@@ -1,0 +1,37 @@
+<!-- Generated from wiki/github/Rodent.md. Page title: Rodent -->
+'''Rodent''' is a small soldier in an indestructible suit who helps [[Conker]] through [[It's War]].
+
+== In the game ==
+
+Conker finds him facing a firing squad of [[Tediz]] in a canyon, asking in vain to be untied (28/7).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> Conker shoots the squad. The two already know each other. Rodent explains that he is testing &quot;experiment number g7224&quot;, a suit made of titanium laminate: &quot;if somebody shoots me, i don't die&quot; (28/9). He offers himself as an &quot;operation squirrel shield&quot;, and Conker walks behind him to survive the mines on the way to the exit.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+
+He is thrilled to find a &quot;class twenty-two&quot; tank in the next area (14/2), and the pair drive it on through a blast door and against a tower. In the fight with the [[Little Girl]]'s machine he arrives with the tank and takes over (35/12). Afterwards Conker mourns him as &quot;a military tactician&quot; who &quot;was mortal, like the rest of us&quot; (35/19).
+
+He is not dead. The grey squirrels recognize his voice and cheer in 19/17, and he turns up in the ruins of [[Windy]] at the start of [[Heist]], &quot;a bit sore&quot;. The parting is fond on his side. Conker waits until he has gone and says &quot;idiot&quot; (59/1). At the coronation Rodent asks to be a general (24/18).
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 91
+| Rodent
+| 609
+| 4, 14, 19, 24, 28, 35, 59
+|}
+
+The rescue has two tasks, &quot;Execute Private Rodent?&quot; and &quot;Saved Private Rodent&quot;, and the area is called &quot;Saving Private Rodent&quot; in the chapter list.<ref>Task records in the US build; symbol names from the debug build. See [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md#names Text and dialogue].</ref> These are plays on ''Saving Private Ryan'', the film that the opening of the chapter imitates.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+
+== Differences between builds ==
+
+In the debug build the suit is &quot;kevlar, titanium laminate&quot;. Retail drops the first word from the subtitle. Scene 28/10, in which Rodent agrees to wait by a door, is not in ECTS.
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

@@ -1,0 +1,52 @@
+<!-- Generated from wiki/github/Ending.md. Page title: Ending -->
+The '''ending''' of Conker's Bad Fur Day begins in the bank vault of [[Heist]] and runs through the last boss, a staged crash of the game and [[Conker]]'s coronation. It is the event that the opening scene, with Conker already on the throne, looks back on.<ref>Wikiquote, &quot;Conker's Bad Fur Day&quot;, https://en.wikiquote.org/wiki/Conker%27s_Bad_Fur_Day.</ref>
+
+== Events ==
+
+# '''The trap.''' The robbery was a trap set by the [[Panther King]], who needs a red squirrel to replace his table leg. On his orders [[Don Weaso]] shoots [[Berri]], saying &quot;business is business&quot; (64/12),<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref> and she dies.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, sections &quot;Plot&quot; and on cut content.</ref>
+# '''The alien.''' The King complains of indigestion. A creature hatched by [[Professor Von Kriplespac]] bursts from his chest and kills him.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, sections &quot;Plot&quot; and on cut content.</ref> The Professor, angry at the loss of the [[Tediz]], sends the castle into orbit and orders the creature, Heinrich, to attack (64/15 to 64/17).
+# '''The airlock.''' Conker opens the airlock, which sweeps out the Professor and the bodies of the King and Berri.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, sections &quot;Plot&quot; and on cut content.</ref>
+# '''The fight.''' A lever on the throne opens a compartment with a powered suit. Conker blocks the alien's bite, knocks it out, swings it by the tail and throws it out of the airlock, three times in all.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide'', section 9, &quot;Heist&quot;. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+# '''The lock-up.''' The alien crawls back and is about to strike when the game seems to freeze.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, sections &quot;Plot&quot; and on cut content.</ref> Conker offers a programmer a deal: he will keep quiet about the crash in return for help (64/19). He picks a sword, asks for the throne room, and beheads the alien.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, sections &quot;Plot&quot; and on cut content.</ref>
+# '''The crown.''' The King's former servants crown him against his will. Too late, he remembers that he &quot;should have brought berri back to life&quot; (24/18). His closing speech says that you do not know what you have &quot;until it's gone&quot; (24/19).
+# '''After the credits.''' Conker drinks Scotch alone in the pub (29/6) and leaves in a storm, the opposite way from the first time.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, sections &quot;Plot&quot; and on cut content.</ref>
+
+== Cut versions ==
+
+Seavor has described an unused &quot;Lock-Up Ending&quot;, triggered if Conker beat the boss and died at the same moment. The programmers would have been heard arguing over the bug.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, sections &quot;Plot&quot; and on cut content.</ref> It should not be confused with the lock-up scene that is in the game. In another rejected version, shown after the credits, Berri was alive but a slave to King Conker. Outtakes for the credits were begun and dropped for lack of time.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, sections &quot;Plot&quot; and on cut content.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Level
+! Scenes
+! Contents
+|-
+| 64, <code>W5_END_ARENA</code>
+| 64/2 to 64/19
+| Trap, battle and lock-up
+|-
+| 24, <code>W5_THRONE_ROOM</code>
+| 24/16 to 24/19
+| Last blow, coronation, closing speech
+|-
+| 29, <code>FRONTEND</code>
+| 29/6, 29/7
+| The pub
+|}
+
+The task records are &quot;End Arena&quot;, &quot;Fight The Alien (no suit)&quot;, &quot;Fight The Alien&quot; and &quot;End of Game Cutscene and Credits&quot;. All four belong to level 64.
+
+The crash is an ordinary scripted scene. Scene 64/18, in which Conker decides that &quot;the game's locked up&quot;, lasts 42 seconds. In 64/19, which lasts 79, he promises not to tell anyone about the lockup, &quot;quite a bad one at that&quot;.
+
+== Differences between builds ==
+
+None of the scenes above has any text or speech in the ECTS prototype, which was built four months before retail. It does have a &quot;Fight The Alien&quot; task. Its chapter list stops at &quot;The Vault&quot;. Debug has the whole ending in nearly the same words as retail. It has one extra line in 29/7, shown without speech, in which Conker decides to &quot;go the other way&quot; as he leaves the pub.
+
+== References ==
+
+<references />
+
+[[Category:Chapters]]
+[[Category:Story]]

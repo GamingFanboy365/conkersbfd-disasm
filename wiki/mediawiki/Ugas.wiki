@@ -1,0 +1,63 @@
+<!-- Generated from wiki/github/Ugas.md. Page title: Ugas -->
+The '''Ugas''' are the small cavemen of the [[Uga Buga]] chapter in Conker's Bad Fur Day. They wear the skins of sabertooth cats and speak mostly in grunts.
+
+== In the game ==
+
+* '''The nest.''' Ugas patrol the volcano. The [[Raptor#Baby dinosaur|baby dinosaur]] that [[Conker]] hatches eats those it meets.<ref>''Conker's Bad Fur Day: The Official Nintendo Player's Guide''. Scan and text at https://archive.org/details/conkersbadfurdaytheofficialnintendoplayersguidearchiveversion.</ref>
+* '''The worship.''' Wearing one of their headdresses, Conker is taken for a leader. A gang follows him and helps to beat up the [[Rock Creatures|rock creatures]] outside [[Rock Solid]] (2/9, 2/12).<ref>Dialogue in the US build, cited as level/scene. Extract it with <code>python3 -m cbfd.text</code>; see [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue].</ref>
+* '''The bomb.''' [[Don Weaso]] complains that they &quot;seem totally outta place in this ecosystem&quot; (56/4), and Conker destroys their chamber for him.
+* '''The race.''' Three young ones in sunglasses steal Conker's money and flee on jetboards. One, Simon, has already burned in the lava, so Conker takes his board (50/2).
+* '''The arena.''' The survivors serve their chief, [[Buga the Knut]], as &quot;infantry&quot; (20/7). Conker's raptor eats them.
+
+In multiplayer they are egg thieves in [[Raptor (multiplayer)|Raptor]], where the booklet notes that even Ugas know the dangers of salmonella and must cook the eggs.<ref>''Conker's Bad Fur Day'' US instruction booklet, &quot;Characters &amp; Legends&quot; and controls. Scan at https://archive.org/details/Nintendo64Manuals_201812.</ref>
+
+== In the ROM ==
+
+{| class="wikitable"
+|-
+! Model
+! Shows
+! Triangles
+! Levels
+|-
+| 22
+| Uga in a headdress
+| 328
+| 2, 20, 36, 42, 63, 67
+|-
+| 136
+| Simpler, no headdress
+| 186
+| 63
+|-
+| 144
+| Racer with sunglasses
+| 196
+| 49, 50
+|-
+| 100
+| Bitten, with a leg gone
+| 292
+| 20
+|-
+| 101
+| Lower half
+| 103
+| 20
+|}
+
+Several tasks, such as &quot;Ugga Lava Race&quot;, keep the older spelling &quot;Ugga&quot;. Subtitles do not use the word.
+
+== Voice ==
+
+Rare first tried to imitate the cavemen of the film ''At the Earth's Core'', then settled on random grunts and rapid speech.<ref>Wikipedia, &quot;Conker's Bad Fur Day&quot;, https://en.wikipedia.org/wiki/Conker%27s_Bad_Fur_Day, citing the developers.</ref>
+
+== Differences between builds ==
+
+In the ECTS build, five Ugas stand in the temple (level 25), where later builds have four orange [[Raptor|raptors]].
+
+== References ==
+
+<references />
+
+[[Category:Characters]]

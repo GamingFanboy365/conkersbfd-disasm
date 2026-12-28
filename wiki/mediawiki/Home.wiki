@@ -1,0 +1,111 @@
+<!-- Generated from wiki/github/Home.md. Page title: Conker's Bad Fur Day Wiki -->
+'''Conker's Bad Fur Day''' is a platform and action game by Rare for the Nintendo 64, released in 2001. This wiki describes what is in the game: its characters, places, items and modes, and how they are stored in the ROM. It belongs to a project that takes apart four builds of the game.
+
+Facts come from the ROMs, the manual, the official Player's Guide and published interviews. Each page lists its sources. The game is for adults, and some pages quote its language.
+
+== Start here ==
+
+* [[Chapters]]: the story in order
+* [[Conker]]: the hero
+* [[Multiplayer]]: the seven games for up to four players
+* [[Cheats]]: every phrase, and what it does
+* [[Development History]]: how the game came about
+
+== Story ==
+
+{| class="wikitable"
+|-
+! Chapter
+!
+|-
+| [[Hungover]]
+| The morning after
+|-
+| [[Windy]]
+| The hub, with the hive and the windmill
+|-
+| [[Barn Boys]]
+| The farm
+|-
+| [[Bats Tower]]
+| Cogs, catfish and a safe
+|-
+| [[Sloprano]]
+| The dung mountain and its singer
+|-
+| [[Uga Buga]]
+| Cavemen and dinosaurs, with the club [[Rock Solid]]
+|-
+| [[Spooky]]
+| The count's mansion
+|-
+| [[It's War]]
+| Squirrels against Tediz
+|-
+| [[Heist]]
+| The bank, and the [[Ending|ending]]
+|}
+
+See also [[Levels]] and [[Cutscenes]].
+
+== Characters ==
+
+* '''Main characters:''' [[Conker]], [[Berri]], [[Gregg the Grim Reaper]], [[Birdy]], [[Panther King]], [[Professor Von Kriplespac]]
+* '''Windy and the farm:''' [[King Bee]], [[Queen Bee]], [[Sunflower]], [[Wasps]], [[Dung Beetles]], [[Franky]], [[Barn Boys characters]]
+* '''Bats Tower and Sloprano:''' [[Cogs]], [[Carl and Quentin]], [[Catfish]], [[Bullfish]], [[Fire Imps]], [[Great Mighty Poo]]
+* '''Uga Buga:''' [[Buga the Knut]], [[Jugga]], [[Raptor]], [[Rock Creatures]]
+* '''Spooky:''' [[Count Batula]], [[Villagers]]
+* '''It's War:''' [[Squirrel High Command]], [[Rodent]], [[Tediz]], [[Little Girl]]
+* '''Heist:''' [[Don Weaso]], [[Weasels]], [[Heinrich]]
+
+[[Character Models]] lists every model number.
+
+== Items and mechanics ==
+
+* '''Items:''' [[Anti-Gravity Chocolate]], [[Money]], [[Squirrel Tails]], [[Hoverboard]]
+* '''Weapons:''' [[Weapons]], [[Frying Pan]], [[Baseball Bat]], [[Throwing Knives]], [[Slingshot]]
+* '''Mechanics:''' [[Context-Sensitive Pads]], [[Chapter Select and Tasks]], [[Cheats]], [[Music and Sound]]
+
+== Multiplayer ==
+
+* '''Teams:''' [[Beach]], [[Raptor (multiplayer)|Raptor]], [[War]], [[Colors]]
+* '''Solo:''' [[Heist (multiplayer)|Heist]], [[Tank]], [[Race]], [[Death Match]]
+
+== Builds and development ==
+
+{| class="wikitable"
+|-
+! Build
+! Date
+! Page
+|-
+| E3 show version
+| May 2000
+| [[E3 2000 Build]]. Known from footage only
+|-
+| ECTS prototype
+| August 26, 2000
+| [[ECTS Prototype]]
+|-
+| Debug prototype
+| October 25, 2000
+| [[Debug Prototype]]
+|-
+| US retail
+| December 19, 2000
+| [[Regional Differences]]
+|-
+| European retail
+| January 31, 2001
+| [[Regional Differences]]
+|}
+
+See also [[Unused Content]] and [[Development History]].
+
+== Reading the ROM notes ==
+
+* <code>us</code>, <code>eu</code>, <code>debug</code> and <code>ects</code> are the four builds. Numbers are for <code>us</code> unless a page says otherwise.
+* &quot;41/11&quot; means level 41, scene 11.
+* Technical documents: [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/builds.md Builds], [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/text.md Text and dialogue], [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/audio.md Audio], [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/models.md Models], [https://github.com/GamingFanboy365/conkersbfd-disasm/blob/main/docs/textures.md Textures].
+
+[[Category:Index]]
