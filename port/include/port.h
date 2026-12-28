@@ -32,12 +32,16 @@ u64  plat_ticks_us(void);
 /* Read from the N64 ROM image (big-endian .z64 order). Blocks the calling thread only. */
 void rom_read(u32 rom_offset, void *dst, u32 length);
 extern u32 rom_size;
+/* Make memory readable and writable at N64 virtual addresses outside RAM (4 KB steps, data only), e.g. the data inside game code. */
+void plat_map(u32 n64_virtual, void *memory, u32 length);
 /* EEPROM image, 2 KB. Loaded at start; plat_save_eeprom writes it back in the background. */
 extern u8 plat_eeprom[2048];
 void plat_save_eeprom(void);
 typedef struct { u16 buttons; s8 stick_x, stick_y; u8 present, rumble_present; } PadState; /* N64 button bits */
 void plat_read_pads(PadState out[4]);
 void plat_rumble(int pad, int on);
+/* Called in a loop while no N64 thread can run. May return at once or sleep until an interrupt; the test host advances its clock. */
+void plat_idle(void);
 
 /* --- renderer (port/gx) --- */
 void gfx_init(void);
@@ -57,6 +61,12 @@ u32  ai_get_length(void);                      /* bytes left in the current buff
 int  ai_is_full(void);
 
 /* --- runtime (port/runtime) --- */
+/* N64 0x80000300-0x8000031F (osTvType, osRomType, osRomBase, osResetType, osCicId, osVersion, osMemSize, osAppNMIBuffer) is an exception
+ * handler on the GameCube. The recompiler sends all accesses to this array; the runtime defines and fills it. */
+extern u32 rt_boot_vars[8];
 void rt_boot(void);                            /* loads the boot segment and starts the game's first thread; returns */
-void rt_vblank(void);                          /* called by the platform at every retrace, from interrupt or thread */
+void rt_run(void) __attribute__((noreturn));   /* after rt_boot: runs the N64 threads on the main thread, never returns */
+void rt_wait(volatile int *done);              /* inside rom_read and the like: blocks this N64 thread and runs others until *done != 0,
+                                                  which an interrupt sets. Before rt_run it just waits. */
+void rt_vblank(void);                          /* called by the platform at every retrace; only counts, safe from an interrupt */
 #endif

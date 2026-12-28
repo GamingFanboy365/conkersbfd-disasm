@@ -21,3 +21,7 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | `0x80003100`-`0x803FFFFF` | N64 memory at its own addresses |
 | `0x80400000`-`0x817FFFFF` | The port: 20 MB for code, buffers and stacks |
 | ARAM, 16 MB | Cache of the 64 MB ROM |
+
+## Real hardware
+
+The target is a real console, not only an emulator. The rules every part follows are in [Running on a real GameCube](HARDWARE.md).
