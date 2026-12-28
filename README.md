@@ -36,6 +36,11 @@ Every build is fully disassembled, and the output reassembles to the same bytes 
 says what the code does; it is not Rare's own name unless a string in the ROM gives it. "Tentative" names are a best reading and may be wrong.
 See [Functions](docs/functions.md). What this does not give is source code: the output is assembly, not C.
 
+## GameCube port
+
+A port to the GameCube has been started. It translates the code of your own US ROM and replaces the N64's operating system, graphics and sound with GameCube
+versions. **It is not playable yet.** See [the port's README](port/README.md).
+
 ## Setup
 
 You need your own ROM. No ROMs, extracted assets or generated assembly are in this repository.
