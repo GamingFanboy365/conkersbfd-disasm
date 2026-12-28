@@ -24,7 +24,12 @@ Findings are in [Twelve Tales research](docs/twelve-tales.md).
 ## Progress
 
 <!-- progress:start -->
-The disassembler and its byte-for-byte check are being written. No percentage is given until it is measured.
+| Build | Functions named | Functions found | Code bytes disassembled | Verified against ROM |
+| --- | --- | --- | --- | --- |
+| Retail, USA | **388** (6.5%) | 5952 | 2,243,740 | 2,243,740 (100%) |
+| Retail, Europe | **388** (6.5%) | 5954 | 2,246,516 | 2,246,516 (100%) |
+| Debug prototype | **372** (6.3%) | 5911 | 2,220,192 | 2,220,192 (100%) |
+| ECTS prototype | **350** (6.3%) | 5577 | 2,081,052 | 2,081,052 (100%) |
 <!-- progress:end -->
 
 ## Setup
@@ -39,15 +44,22 @@ pip install -r requirements.txt
 python3 extract.py path/to/your-rom.z64
 ```
 
-The extractor is still being written, so the command above does not work yet.
+The `textures` and `sprites` parts are still being written. Until they land, run:
 
-Once it lands, assets will go to `assets/<build>/`, which git ignores. Use `--only` to pick from `textures`, `sprites`,
-`models`, `audio` and `text`.
+```bash
+python3 extract.py path/to/your-rom.z64 --only models previews audio text
+```
+
+Assets go to `assets/<build>/`, which git ignores. Use `--only` to pick from `textures`, `sprites`,
+`models`, `previews` (a PNG of every model), `audio` and `text`.
 
 ## Documentation
 
 - [Supported builds](docs/builds.md)
 - [ROM layout and memory map](docs/memory-map.md)
+- [Models](docs/models.md)
+- [Audio](docs/audio.md)
+- [Text and dialogue](docs/text.md)
 - [Unused and cut content](docs/unused-content.md)
 - [Twelve Tales research](docs/twelve-tales.md)
 

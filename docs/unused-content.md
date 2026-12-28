@@ -28,6 +28,30 @@ level's other data.
 
 `WMP_ARENA` (ID 42) is a small leftover in both prototypes and has no geometry in retail.
 
+## Models removed before retail
+
+These models are in a prototype but have no match in retail, compared by geometry. **Confirmed** as removed; what
+each was for is not known. Numbers are the prototype's own. The full list is in [Models](models.md).
+
+| Model | Build | What it shows |
+|---|---|---|
+| Character 11 | ECTS | A blue mouse. Retail still has the empty slot |
+| Character 47 | ECTS | An untextured biplane with a pilot |
+| Character 67 | ECTS | A dogfish-like head in a pink bonnet, with a dummy |
+| Characters 85 and 98 | ECTS | A winch with a grab; a purple hoverboard |
+| Character 104 | ECTS, debug | A caveman body without a head |
+| Props 28 to 35 | ECTS, debug | Eight jungle plants |
+| Objects 25, 35, 89 and 90 | ECTS | A drinks carton, a green bottle and two flags |
+
+## Speech and text with no known use
+
+Retail has 39 speech files and 23 dialogue texts that nothing we have traced refers to. One text is a list of
+accented letters that looks like a font test for translations. All are **candidates**. The lists are in
+[Audio](audio.md) and [Text and dialogue](text.md).
+
+Four retail cutscenes still ask for speech slots that are empty in retail but filled in the ECTS build.
+**Confirmed.**
+
 ## The meadow sky
 
 The August 2000 build has nine skies; debug and retail have seven. Sky 0 (textures 7235 to 7594) shows a
@@ -44,6 +68,7 @@ stop using a cube sky by the debug build.
 |---|---|---|
 | Crash screen and debugger menus, with memory, struct, sound and soak-test pages | Debugger segment | Present; how to open it in retail is not traced |
 | Language names (English, French, German, Spanish, Japanese) and five text slots, one filled | Front-end text | Candidate |
+| Help text in five language slots; the four that are not English are unfinished placeholders | Help text | Placeholder text confirmed |
 | Placeholder cheat phrases such as `*HEAT TWENTY EIGHT` | Front-end cheat list | Candidate |
 | Textures that no display list in the archive or game data refers to | Texture table | Candidate; many are animated or drawn by code |
 
