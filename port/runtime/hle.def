@@ -264,6 +264,7 @@ game_main                       call
 
 # --- textures ----------------------------------------------------------------------------------------------------------
 texture_rom_address             i:i
+texture_unpacked_sizes_init     v:v
 display_list_load_textures      hook
 
 # --- code in which the processor reads or changes pictures of the renderer -------------------------------------------------

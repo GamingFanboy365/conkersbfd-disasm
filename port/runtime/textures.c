@@ -1,5 +1,8 @@
 /* Texture loading: a faster way to a texture's ROM address, and notice to the ROM cache before a model's textures are read. */
+#include "rc.h"
 #include "rt.h"
+
+register u32 n64_sp __asm__("r14");     /* the game's stack pointer, see rc.h */
 
 #define TEXTURES     7762
 #define SIZE_TABLE   0x80091D20u    /* u16 stored size of each texture, never changed by the game */
@@ -24,6 +27,33 @@ u32 hle_texture_rom_address(u32 number)
     u32 at = start[number / 32];
     for (u32 i = number & ~31u; i < number; i++) at += size[i];
     return at;
+}
+
+/* The first four bytes of each stored texture are its unpacked size. The game makes 7762 small reads all over the 9 MB for
+ * them; one pass in order is much faster from a disc or card and gives the ROM cache a chance to keep the textures. */
+#define UNPACKED_SIZES 0x800B87A0u
+#define PIECE          0x8000u
+
+void hle_texture_unpacked_sizes_init(void)
+{
+    static u8 piece[PIECE] __attribute__((aligned(32)));
+    const u16 *size = N64_PTR(SIZE_TABLE);
+    u16 *out = N64_PTR(UNPACKED_SIZES);
+    u32 at = TEXTURE_BASE, have = 0;                    /* piece holds the ROM from have to have + PIECE */
+    for (u32 i = 0; i < TEXTURES; i++) {
+        u32 low = 0;
+        for (u32 a = at + 2; a < at + 4; a++) {         /* the upper half is always 0 */
+            u32 want = a & ~(PIECE - 1);
+            if (want != have) { rom_read(want, piece, PIECE); have = want; }
+            low = low << 8 | piece[a - want];
+        }
+        out[i] = low;
+        at += size[i];
+    }
+    /* the game's 16-byte buffer: taking and freeing it changes how the heap is divided */
+    u32 sp = n64_sp - 0x20;
+    if (rt_n64_hole) rc_call(0x80004074, sp, rt_n64_hole, 0, 0, 0);
+    rc_call(0x80004074, sp, rc_call(0x80003C40, sp, 0x10, 1, 2, 0), 0, 0, 0);
 }
 
 /* a0: display list. Every "set texture image" command (0xFD) with a texture number becomes a read of that texture. */

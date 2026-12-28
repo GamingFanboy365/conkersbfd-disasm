@@ -1,0 +1,155 @@
+/* SD card in SPI mode on the EXI bus: slot A, slot B or serial port 2. libogc starts the card; reads are done here,
+ * as one multi-block command with direct register access, and with DMA for the 512 data bytes where the adapter allows it.
+ * With SD_MODEL (test build) the bus is a software model, port/tests/sdmodel.c. */
+#include <gccore.h>
+#include <sdcard/card_cmn.h>
+#include <sdcard/card_io.h>
+#include <ogc/lwp_watchdog.h>
+#include "gc.h"
+#define EXI(ch, r) (((volatile u32 *)0xCC006800)[(ch) * 5 + (r)])
+enum { CSR, MAR, LEN, CR, DATA };
+u32 sd_error, sd_bus_us, sd_done;
+volatile int *sd_stop;
+
+const char *const sd_place[3] = { "slot A", "slot B", "port 2" };
+
+#ifdef SD_MODEL
+extern u32 model_in(int n);
+extern void model_out(u32 v, int n), model_dma(void *p, u32 n);
+#define in(ch, n) model_in(n)
+#define out(ch, v, n) model_out(v, n)
+#define dma_in(ch, p, n) model_dma(p, n)
+#define dma_sleep(ch, p, n) model_dma(p, n)
+#else
+static inline u32 in(int ch, int n)          /* n = 1 to 4 bytes, returned in the low bits; the output line stays high */
+{
+    EXI(ch, DATA) = 0xFFFFFFFF;
+    EXI(ch, CR) = (n - 1) << 4 | 1;
+    while (EXI(ch, CR) & 1) ;
+    return EXI(ch, DATA) >> (32 - 8 * n);
+}
+
+static inline void out(int ch, u32 v, int n) /* v left-aligned */
+{
+    EXI(ch, DATA) = v;
+    EXI(ch, CR) = (n - 1) << 4 | 1 << 2 | 1;
+    while (EXI(ch, CR) & 1) ;
+}
+
+static inline void dma_in(int ch, void *p, u32 n)
+{
+    EXI(ch, DATA) = 0xFFFFFFFF;
+    EXI(ch, MAR) = (u32)MEM_VIRTUAL_TO_PHYSICAL(p);
+    EXI(ch, LEN) = n;
+    EXI(ch, CR) = 3;
+    while (EXI(ch, CR) & 1) ;
+}
+
+/* the same through libogc's interrupt; the calling thread sleeps meanwhile */
+static sem_t dma_over = LWP_SEM_NULL;
+static s32 dma_irq(s32 ch, s32 dev) { (void)ch; (void)dev; LWP_SemPost(dma_over); return 1; }
+static void dma_sleep(int ch, void *p, u32 n)
+{
+    if (dma_over == LWP_SEM_NULL) LWP_SemInit(&dma_over, 0, 1);
+    EXI(ch, DATA) = 0xFFFFFFFF;
+    if (EXI_Dma(ch, p, n, EXI_READ, dma_irq)) LWP_SemWait(dma_over);
+    else dma_in(ch, p, n);
+}
+#endif
+
+static u8 crc7(const u8 *p, int n)
+{
+    u8 c = 0;
+    while (n--) {
+        c ^= *p++;
+        for (int i = 0; i < 8; i++) c = c & 0x80 ? c << 1 ^ 0x12 : c << 1;
+    }
+    return c | 1;
+}
+
+static u16 crc_table[256];
+static u16 crc16(const u8 *p, int n)
+{
+    u32 c = 0;
+    if (!crc_table[1])
+        for (int i = 0; i < 256; i++) {
+            u32 v = i << 8;
+            for (int k = 0; k < 8; k++) v = v & 0x8000 ? v << 1 ^ 0x1021 : v << 1;
+            crc_table[i] = v;
+        }
+    while (n--) c = (c << 8 & 0xFFFF) ^ crc_table[(c >> 8 ^ *p++) & 0xFF];
+    return c;
+}
+
+static u32 cmd(int ch, int index, u32 arg)   /* returns the R1 answer, 0xFF without one */
+{
+    u8 b[5] = { 0x40 | index, arg >> 24, arg >> 16, arg >> 8, arg };
+    u32 r = 0xFF;
+    in(ch, 1);
+    out(ch, (u32)b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3], 4);
+    out(ch, (u32)b[4] << 24 | crc7(b, 5) << 16, 2);
+    if (index == 12) in(ch, 1);
+    for (int i = 0; i < 16 && r & 0x80; i++) r = in(ch, 1);
+    return r;
+}
+
+static int wait_for(int ch, u32 value, u32 ms)
+{
+    u32 v = in(ch, 1);
+    if (v == value) return 0;
+    for (u64 t = gettime(); ticks_to_millisecs(gettime() - t) <= ms;) {
+        for (int i = 0; i < 8; i++) if ((v = in(ch, 1)) == value) return 0;
+        if (value == 0xFE && v != 0xFF) break;       /* error token */
+    }
+    sd_error = 0x300 | v;
+    return -1;
+}
+
+int sd_start(int place)
+{
+    static int tables;
+    if (!tables++) sdgecko_initIODefault();
+    for (int i = 0; i < 3; i++) {
+        if (sdgecko_initIO(place) == 0) return 0;
+        usleep(20000);
+    }
+    return -1;
+}
+
+int sd_read(int ch, int clock, u32 sector, u32 count, void *buffer, int flags)
+{
+    u8 *p = buffer;
+    int bad = 0;
+    u32 r;
+    sd_error = 0;
+    sd_bus_us = sd_done = 0;
+    if (!count) return 0;
+    if (!EXI_LockSync(ch, 0)) { sd_error = 0x100; return -1; }
+    if (!EXI_Select(ch, 0, clock)) { EXI_Unlock(ch); sd_error = 0x101; return -1; }
+    r = cmd(ch, 18, sdgecko_getAddressingType(ch) == CARD_IO_BYTE_ADDRESSING ? sector * 512 : sector);
+    if (r) { sd_error = 0x200 | r; bad = 1; }
+    if (flags & (SD_DMA | SD_SLEEP)) DCInvalidateRange(buffer, count * 512);
+    for (u32 n = 0; n < count && !bad; n++, p += 512) {
+        if (wait_for(ch, 0xFE, 300)) { bad = 1; break; }
+        u64 t = gettime();
+        if (flags & SD_SLEEP) {
+            dma_sleep(ch, p, 512);
+        } else if (flags & SD_DMA) {
+            dma_in(ch, p, 512);
+        } else {
+            u32 *w = (u32 *)p;
+            for (int i = 0; i < 128; i++) w[i] = in(ch, 4);
+        }
+        sd_bus_us += ticks_to_microsecs(gettime() - t);
+        r = in(ch, 2);
+        if (!(flags & SD_NO_CRC) && r != crc16(p, 512)) { sd_error = 0x400; bad = 1; }
+        else sd_done++;
+        if (sd_stop && *sd_stop) break;
+    }
+    cmd(ch, 12, 0);
+    if (wait_for(ch, 0xFF, 300)) bad = 1;
+    EXI_Deselect(ch);
+    if (EXI_Select(ch, 0, clock)) { in(ch, 1); EXI_Deselect(ch); }
+    EXI_Unlock(ch);
+    return bad ? -1 : 0;
+}

@@ -33,6 +33,10 @@ u64  plat_ticks_us(void);
 void rom_read(u32 rom_offset, void *dst, u32 length);
 /* These bytes will be read soon: the cache may start loading them in the background. Never waits and may do nothing. */
 void rom_hint(u32 rom_offset, u32 length);
+/* Data worked out from this ROM file, kept on the SD card. Read: 1 = filled with what was stored, 0 = nothing there. Write: in the
+ * background, may do nothing. */
+int  rom_note_read(void *dst, u32 length);
+void rom_note_write(const void *src, u32 length);
 extern u32 rom_size;
 /* Make memory readable and writable at N64 virtual addresses outside RAM (4 KB steps, data only), e.g. the data inside game code. */
 void plat_map(u32 n64_virtual, void *memory, u32 length);

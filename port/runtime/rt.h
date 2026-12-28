@@ -38,6 +38,7 @@ typedef struct { u32 mtqueue, fullqueue; s32 count, first, size; u32 msg; } N64Q
 int  rt_poll(void);                 /* takes vertical blanks, timers and finished waits; may switch threads */
 void rt_post(u32 mq, u32 msg);      /* send without waiting, dropped when the queue is full */
 void rt_event(int event);           /* an interrupt event: its message goes to the queue of osSetEventMesg */
+extern u32 rt_n64_heap, rt_n64_hole;           /* see boot.c */
 u32  rt_thread_sp(void);            /* first N64 stack pointer of the running thread */
 void rt_threads_init(void);
 void rt_check_stacks(void);         /* stops the program when a guard is damaged */

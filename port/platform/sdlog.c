@@ -1,0 +1,65 @@
+/* Small text files on an SD card: test results and crash reports. Never touches an existing file or a memory card. */
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <fat.h>
+#include <sdcard/gcsd.h>
+#include "gc.h"
+
+int slot_id(int slot, u32 *id)
+{
+    u32 v = 0;
+    int size;
+    *id = 0;
+    for (int i = 0; EXI_ProbeEx(slot) == 0 && i < 40; i++) usleep(10000);
+    if (EXI_ProbeEx(slot) != 1) return 0;
+    if (!EXI_GetID(slot, 0, &v)) return 0;
+    *id = v;
+    size = v & 0xFC;
+    if (v == 0xFFFFFFFF) return 2;                              /* nobody drives the line: an SD adapter (or its empty holder) */
+    return !(v >> 16) && !(v & 3) && size && !(size & (size - 1)) ? 1 : 3;
+}
+
+/* libfat does not report failed writes when a file is closed, so read it back after a new mount */
+static int same(const char *path, const char *const *text, int parts)
+{
+    FILE *f = fopen(path, "rb");
+    int ok = f != 0;
+    for (int t = 0; t < parts && ok; t++)
+        for (const char *p = text[t]; *p && ok; p++) ok = fgetc(f) == (u8)*p;
+    if (ok) ok = fgetc(f) == EOF;
+    if (f) fclose(f);
+    return ok;
+}
+
+int sd_save_text(const char *prefix, const char *const *text, int parts, char *where, int n)
+{
+    static const DISC_INTERFACE *const io[3] = { &__io_gcsda, &__io_gcsdb, &__io_gcsd2 };
+    static const u8 order[3] = { 1, 2, 0 };
+    int ret = -1;
+    u32 id;
+    for (int k = 0; k < 3 && ret; k++) {
+        int p = order[k];
+        char path[32];
+        struct stat st;
+        FILE *f;
+        if (p < 2 && slot_id(p, &id) != 2) continue;
+        if (!fatMountSimple("sd", io[p])) continue;
+        for (int i = 0; i < 100; i++) {
+            snprintf(path, sizeof path, "sd:/%s%02d.TXT", prefix, i);
+            if (stat(path, &st) == 0) continue;
+            f = fopen(path, "wb");
+            if (!f) break;
+            ret = 0;
+            for (int t = 0; t < parts; t++) if (fputs(text[t], f) < 0) ret = -1;
+            if (fclose(f)) ret = -1;
+            fatUnmount("sd");
+            if (!fatMountSimple("sd", io[p])) return -1;
+            if (!same(path, text, parts)) ret = -1;
+            if (!ret) snprintf(where, n, "%s on SD in %s", path + 4, sd_place[p]);
+            break;
+        }
+        fatUnmount("sd");
+    }
+    return ret;
+}

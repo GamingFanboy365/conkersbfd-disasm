@@ -10,7 +10,7 @@ CC     := powerpc-linux-gnu-gcc
 RUN    ?= qemu-ppc-static
 CFLAGS := -std=gnu11 -O2 -g1 -mcpu=750 -fno-pie -fno-strict-aliasing -fwrapv -I../../include -I../../runtime -I. $(if $(STRICT),-DRT_STRICT) $(EXTRA)
 WARN   := -Wall -Wextra
-LDFLAGS := -static -no-pie
+LDFLAGS := -static -no-pie -Wl,--wrap=hle_osRecvMesg
 RT     := threads os lib inflate boot textures pictures
 RTOBJ  := $(RT:%=$(OUT)/rt_%.o) $(OUT)/rt_switch.o
 HOST   := $(OUT)/host.o $(OUT)/stubs.o

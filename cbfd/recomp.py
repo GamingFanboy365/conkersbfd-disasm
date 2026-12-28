@@ -2179,7 +2179,7 @@ const char *rc_name_of_pc(u32 pc, u32 *n64)
 }
 
 /* Data inside the game's code: %(islands_doc)s */
-const u8 rc_island_data[] __attribute__((aligned(32))) = { %(island)s };
+const u8 rc_island_data[] __attribute__((aligned(4096))) = { %(island)s };
 const u32 rc_island_length = sizeof rc_island_data;
 """
 

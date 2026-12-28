@@ -11,6 +11,10 @@ u32 rt_boot_vars[8] = { 1, 0, 0xB0000000, 0, 0x17D9, 0, 0x400000, 0 };
 #define GAME_DATA    0x80082B20u
 #define GAME_ROM_END 0x19EA88u
 
+/* Tests set this to 1 to compare memory with an N64: the heap then has the block for the N64's code pages, which is not needed
+ * here. It becomes the address of the block, filled with 0xBAD0C0DE. */
+u32 rt_n64_heap, rt_n64_hole;
+
 static u32 call(u32 f, u32 a0, u32 a1, u32 a2, u32 a3) { return rc_call(f, rt_thread_sp() - 0x40, a0, a1, a2, a3); }
 
 void rt_boot(void)
@@ -60,6 +64,13 @@ void hle_loader_thread_main(u32 arg)
     rom_read(rom, N64_PTR(packed), size);
     if (!hle_inflate_wrapper(packed, GAME_DATA, W32(0x8003809C))) plat_fatal("bad game data");
     call(0x80004074, packed, 0, 0, 0);                          /* heap_free */
+    if (rt_n64_heap) {                                          /* the page pool, 235 pages, and its bit map */
+        W32(rt_thread_sp() - 0x40 + 0x10) = 2;
+        rt_n64_heap = call(0x80003C6C, 0xEB000, 0xFF, 4, 1);
+        call(0x80003C40, 30, 0xFF, 0, 0);
+        rt_n64_hole = call(0x80003C40, 16, 1, 2, 0);            /* freed again in textures.c, as something on the N64 does */
+        for (u32 a = 0; a < 0xEB000; a += 4) W32(rt_n64_heap + a) = 0xBAD0C0DE;
+    }
     call(0x15007830, 0, 0, 0, 0);                               /* game_main */
     plat_fatal("game_main returned");
 }

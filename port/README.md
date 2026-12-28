@@ -10,8 +10,21 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | --- | --- |
 | Recompiler | Translates the whole game. The code for the GameCube is about 2.6 MB. Not yet compared with the original instructions function by function |
 | Runtime | The translated game runs on a [test host](tests/host/README.md) without picture and sound: logos, title, menu, the intro and the first levels, 30,000 game frames without a crash |
-| Renderer, audio, platform | In progress, not in the repository yet |
-| Real console | A small hardware test exists. The game has not run on a console or in a GameCube emulator |
+| Renderer | Draws the logos and the opening outside the pub in the Dolphin emulator. Known fault: many state commands of level scenery are lost in the recompiler |
+| Audio | Linked in and running. Nobody has compared the sound of the running game yet |
+| Platform | Disc image, controllers, saves and crash screen work in Dolphin. Reading the ROM from an SD card is tested with a simulated card only |
+| Real console | A small hardware test exists. **Nothing has run on a console yet**, and the speed is not measured |
+
+## Building
+
+You need devkitPPC and libogc, Python 3 with `requirements.txt`, and your own US ROM at `roms/us.z64`. From the root of the repository:
+
+```bash
+make -f port/Makefile -j2 iso
+```
+
+This makes `build/gc/conker.dol` and `build/gc/conker.iso`. **Both contain parts of the game. Do not share them.** `make -f port/Makefile hwtest` makes the
+hardware test, which contains nothing from the game.
 
 ## How it works
 

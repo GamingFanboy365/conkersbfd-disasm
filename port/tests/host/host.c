@@ -64,6 +64,11 @@ void host_backtrace(char *out, int size, int skip)
 
 void host_end(int code)
 {
+    if (rt_n64_heap > 1) {
+        u32 bad = 0;
+        for (u32 a = 0; a < 0xEB000; a += 4) bad += W32(rt_n64_heap + a) != 0xBAD0C0DE;
+        printf("[%u] words written in the block of the N64's page pool: %u\n", (unsigned)rt_vblanks, (unsigned)bad);
+    }
     char *t = getenv("QUIET");
     if (!t) {
         plat_log("end: %u game frames, %u audio tasks, %u pictures, %d saves", (unsigned)host_tasks[1], (unsigned)host_tasks[2],
@@ -166,6 +171,23 @@ static void *map_at(u32 at, u32 length, int fd)
 }
 void plat_map(u32 at, void *memory, u32 length) { memcpy(map_at(at, length, -1), memory, length); }
 
+/* --- frame times: DT names a file with one number per graphics task, the vertical blanks since the task before it, as logged from
+ * an N64. The game thread then takes as long for each frame, so that both can be compared frame by frame. --- */
+u32 __real_hle_osRecvMesg(u32 mq, u32 msg, u32 flag);
+u32 __wrap_hle_osRecvMesg(u32 mq, u32 msg, u32 flag)
+{
+    static FILE *f;
+    static u32 done;
+    u32 r = __real_hle_osRecvMesg(mq, msg, flag);
+    if (mq != 0x800BEA10 || r || !getenv("DT")) return r;       /* the queue of the game thread */
+    if (**(u16 **)N64_PTR(msg) != 1) return r;
+    if (!f && !(f = fopen(getenv("DT"), "r"))) plat_fatal("cannot read %s", getenv("DT"));
+    unsigned n;
+    while (done <= host_tasks[1]) { if (fscanf(f, "%u", &n) != 1) return r; done++; }
+    for (u32 k = 1; k < 2 * n; k++) { host_advance(16683 / 2); rt_poll(); }
+    return r;
+}
+
 /* --- controllers --- */
 typedef struct { u32 first, last; u16 buttons; s8 x, y; u8 pad; } Key;
 static Key *keys;
@@ -197,7 +219,8 @@ void plat_read_pads(PadState out[4])
     out[0].rumble_present = 1;
     for (int i = 0; i < key_count; i++) {
         Key *k = &keys[i];
-        if (rt_vblanks < k->first || rt_vblanks > k->last || k->pad > 3) continue;
+        u32 now = getenv("INPUT_FRAMES") ? host_tasks[1] : rt_vblanks;
+        if (now < k->first || now > k->last || k->pad > 3) continue;
         out[k->pad].present = 1;
         out[k->pad].buttons |= k->buttons;
         if (k->x | k->y) { out[k->pad].stick_x = k->x; out[k->pad].stick_y = k->y; }
@@ -239,6 +262,7 @@ int main(void)
     struct sigaction sa = { .sa_sigaction = crash, .sa_flags = SA_SIGINFO | SA_ONSTACK };
     sigaction(SIGSEGV, &sa, NULL); sigaction(SIGBUS, &sa, NULL); sigaction(SIGILL, &sa, NULL); sigaction(SIGFPE, &sa, NULL); sigaction(SIGTRAP, &sa, NULL);
 
+    rt_n64_heap = host_env("N64_HEAP", 0);
     last_vblank = host_env("VBLANKS", 600);
     status_every = host_env("STATUS", 0);
     delay_ms = host_env("ROM_DELAY", 0);
