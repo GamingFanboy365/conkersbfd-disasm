@@ -69,6 +69,13 @@ int  rom_start(void (*progress)(u32 done));    /* after src_find. 0 = ready, -2 
 typedef struct { u32 reads, bytes, wait_us, max_wait_us, late_sound, misses, sound_misses, device_us, device_kb, errors, hints; } RomStats;
 extern RomStats rom_stats;
 
+void rom_card_job(void (*job)(void));         /* runs it in the loader's thread, for other uses of the SD card */
+
+/* --- meter.c: speed meter --- */
+void meter_idle(u64 ticks);
+void meter_draw(void);                        /* at every retrace */
+void meter_buttons(u16 held);                 /* libogc button bits of pad 1 */
+
 /* --- save.c: EEPROM image on the memory card in slot A --- */
 void save_start(void);                        /* reads the save, or an empty one */
 int  save_busy(void);

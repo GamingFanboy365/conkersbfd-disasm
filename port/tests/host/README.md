@@ -17,6 +17,7 @@ Settings are environment variables:
 | `INPUT_FRAMES` | the numbers in `INPUT` are game frames instead of vertical blanks |
 | `DT` | file with the length of every game frame in vertical blanks, logged from an N64 or emulator; makes runs comparable frame by frame |
 | `N64_HEAP` | 1: allocate the block the N64 uses for code pages, so that heap addresses are the same; at the end it says whether anything wrote there |
+| `NOTE` | file for the table that `rom_note_write` stores; without it `rom_note_read` returns 0 |
 | `EEPROM` | file for the 2 KB save memory |
 | `ROM_TRACE` | file for one line per ROM read: game frame, vblank, offset, length, N64 thread, return addresses (innermost first); `hint` lines are `rom_hint` calls |
 | `ROM_DELAY` | each read takes up to this many milliseconds (random) |

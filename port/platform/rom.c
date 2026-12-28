@@ -176,6 +176,22 @@ static void save_note(void)
     free(p);
 }
 
+static void (*volatile card_job)(void);
+
+/* something else that uses the SD card, done by the loader between two reads */
+void rom_card_job(void (*job)(void))
+{
+    card_job = job;
+    LWP_SemPost(work);
+}
+
+static void do_card_job(void)
+{
+    card_job();
+    card_job = 0;
+    if (src_kind == SRC_SD && src_restart()) trouble();     /* libfat has started the card anew */
+}
+
 static void read_ahead(void)
 {
     u32 p = ahead[ahead_out % 256], n = missing_run(p, 1);
@@ -206,6 +222,7 @@ static void *loader_main(void *arg)
             if (requests[i].used == 2 && (!r || requests[i].sound > r->sound)) r = &requests[i];
         if (r) { answer(r); continue; }
         if (new_note) { save_note(); continue; }
+        if (card_job) { do_card_job(); continue; }
         LWP_SetThreadPriority(LWP_GetSelf(), 20);   /* below the game: works while that waits */
         if (urgent) LWP_SetThreadPriority(LWP_GetSelf(), 100);
         else if (ahead_out != ahead_in) read_ahead();

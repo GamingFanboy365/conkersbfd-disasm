@@ -162,6 +162,23 @@ void rom_hint(u32 at, u32 length)
     if (trace) fprintf(trace, "%u %u %x %u hint\n", (unsigned)host_tasks[1], (unsigned)rt_vblanks, (unsigned)at, (unsigned)length);
 }
 
+/* NOTE names the file for the runtime's stored table; without it nothing is stored */
+int rom_note_read(void *dst, u32 length)
+{
+    FILE *f = getenv("NOTE") ? fopen(getenv("NOTE"), "rb") : NULL;
+    int ok = f && fread(dst, 1, length, f) == length;
+    if (f) fclose(f);
+    printf("[%u] note read: %d\n", (unsigned)rt_vblanks, ok);
+    return ok;
+}
+
+void rom_note_write(const void *src, u32 length)
+{
+    FILE *f = getenv("NOTE") ? fopen(getenv("NOTE"), "wb") : NULL;
+    if (f) { fwrite(src, 1, length, f); fclose(f); }
+    printf("[%u] note write: %d\n", (unsigned)rt_vblanks, f != NULL);
+}
+
 static void *map_at(u32 at, u32 length, int fd)
 {
     void *p = mmap((void *)(uintptr_t)at, length, PROT_READ | PROT_WRITE, fd < 0 ? MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE : MAP_SHARED | MAP_FIXED_NOREPLACE,

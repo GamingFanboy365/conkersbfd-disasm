@@ -16,7 +16,12 @@ extern void audio_stop(void) __attribute__((weak));
 u64 plat_ticks_us(void) { return ticks_to_microsecs(gettime()); }
 
 /* The loader thread is below the game's priority and gets the CPU here. An answer or an interrupt is noticed within 100 us. */
-void plat_idle(void) { usleep(100); }
+void plat_idle(void)
+{
+    u64 t = gettime();
+    usleep(100);
+    meter_idle(gettime() - t);
+}
 
 static volatile int game_runs, fifty;
 static void retrace(u32 count)
@@ -28,6 +33,7 @@ static void retrace(u32 count)
         if (fifty && ++part == 5) { part = 0; rt_vblank(); }    /* the game's clock is 60 pictures a second */
     }
     scr_draw_message();
+    meter_draw();
 }
 
 /* --- reset button, or B + X + Start held for a second: end cleanly --- */
@@ -41,6 +47,7 @@ static void *watch_main(void *arg)
         PADStatus s[4];
         usleep(50000);
         PAD_Read(s);
+        if (!s[0].err) meter_buttons(s[0].button);
         u16 want = PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_START;
         held = !s[0].err && (s[0].button & want) == want ? held + 1 : 0;
         if (!reset_pressed && held < 20) continue;

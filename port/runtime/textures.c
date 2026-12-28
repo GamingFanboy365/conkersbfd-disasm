@@ -1,4 +1,5 @@
 /* Texture loading: a faster way to a texture's ROM address, and notice to the ROM cache before a model's textures are read. */
+#include <string.h>
 #include "rc.h"
 #include "rt.h"
 
@@ -30,15 +31,26 @@ u32 hle_texture_rom_address(u32 number)
 }
 
 /* The first four bytes of each stored texture are its unpacked size. The game makes 7762 small reads all over the 9 MB for
- * them; one pass in order is much faster from a disc or card and gives the ROM cache a chance to keep the textures. */
+ * them. One pass in order is much faster from a disc or card, and the table is kept for the next start. */
 #define UNPACKED_SIZES 0x800B87A0u
 #define PIECE          0x8000u
+#define NOTE_MARK      0x54535A31u          /* "TSZ1": change it when the format changes */
 
-void hle_texture_unpacked_sizes_init(void)
+typedef struct { u32 mark, sum; u16 size[TEXTURES]; } SizeNote;
+
+/* also covers the table of stored sizes, so that the note of another ROM does not fit */
+static u32 note_sum(const u16 *unpacked)
+{
+    const u16 *stored = N64_PTR(SIZE_TABLE);
+    u32 sum = NOTE_MARK;
+    for (u32 i = 0; i < TEXTURES; i++) sum = (sum ^ unpacked[i] ^ (u32)stored[i] << 16) * 0x01000193 + 1;
+    return sum;
+}
+
+static void read_unpacked_sizes(u16 *out)
 {
     static u8 piece[PIECE] __attribute__((aligned(32)));
     const u16 *size = N64_PTR(SIZE_TABLE);
-    u16 *out = N64_PTR(UNPACKED_SIZES);
     u32 at = TEXTURE_BASE, have = 0;                    /* piece holds the ROM from have to have + PIECE */
     for (u32 i = 0; i < TEXTURES; i++) {
         u32 low = 0;
@@ -50,6 +62,18 @@ void hle_texture_unpacked_sizes_init(void)
         out[i] = low;
         at += size[i];
     }
+}
+
+void hle_texture_unpacked_sizes_init(void)
+{
+    static SizeNote note __attribute__((aligned(32)));
+    if (!rom_note_read(&note, sizeof note) || note.mark != NOTE_MARK || note.sum != note_sum(note.size)) {
+        read_unpacked_sizes(note.size);
+        note.mark = NOTE_MARK;
+        note.sum = note_sum(note.size);
+        rom_note_write(&note, sizeof note);
+    }
+    memcpy(N64_PTR(UNPACKED_SIZES), note.size, sizeof note.size);
     /* the game's 16-byte buffer: taking and freeing it changes how the heap is divided */
     u32 sp = n64_sp - 0x20;
     if (rt_n64_hole) rc_call(0x80004074, sp, rt_n64_hole, 0, 0, 0);
