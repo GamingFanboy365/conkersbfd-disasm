@@ -1,0 +1,66 @@
+# GameCube hardware checklist
+
+For any homebrew project: things that work in Dolphin and fail on a real GameCube, and how to find out why. Copy this file into other projects freely (CC0).
+
+How each point is known: **[console]** seen on a real GameCube (NTSC, Action Replay disc, Swiss, SD card adapter in slot B), **[manual]** from the
+[IBM 750CX manual](https://datasheets.chipdb.org/IBM/PowerPC/750/750cx_um3-17-05.pdf), a close relative of the GameCube's processor, **[rule]** good practice, not tested here.
+
+## Before the first try on a console
+
+- [ ] **The program reports its own start.** Draw a coloured bar for each step straight to the video hardware, without a library ([`bars.h`](../port/platform/bars.h), no other file needed).
+      A photo then shows where it stopped. This found our first hang in one try. **[console]**
+- [ ] **The processor set-up follows the manual.** Turn off power management (`HID0[DPM]`) before the L2 cache is reset, have interrupts off, and put a limit on the wait. **[manual]** Our program hung with the
+      start code of libogc and ran with [our own](../port/platform/early.S). **[console]** Which detail made the difference is not proven yet
+- [ ] **Everything is written back before a jump.** `dcbf` on all code and data that was loaded or unpacked, then `sync`, `icbi`, `sync`, `isync`. Start code may empty the caches without saving them. **[manual]**
+- [ ] **L1 is emptied while it is on.** The bits `ICFI` and `DCFI` in `HID0` do nothing while the cache is off. **[manual]**
+- [ ] **No wait without a limit** for a disc, card, sound chip, graphics chip or interrupt. Show a message instead. **[rule]**
+- [ ] **A crash screen** with registers and call chain, readable from a photo, set up before anything else. **[rule]**
+- [ ] **Tested through a loader**, not only started directly by Dolphin: with junk in memory, the video already on and a strange command line. **[rule]**
+- [ ] **Tested with Dolphin's MMU and data cache emulation on.** It finds some mistakes, not all: it has no L2 cache and no cost for cache misses. **[console]**
+
+## Memory
+
+- [ ] **Whole words only through the uncached address `0xC0000000`.** Writing one byte into `11223344` gave `FFAAFFFF`; Dolphin gives the expected `11AA3344`. **[console]**
+- [ ] **Flush before writing uncached.** Old lines in the cache land on top of the new data later. **[rule]**
+- [ ] **Flush before hardware reads memory, invalidate before the CPU reads what hardware wrote.** Buffers aligned to 32 bytes, a multiple of 32 bytes long. **[rule]**
+- [ ] **No float or double from an odd address.** `lfs` and `lfd` off by one byte cause an exception; Dolphin lets them pass. `lfd` off by 4 bytes works, and so do unaligned integers. **[console]**
+- [ ] **Memory is set before use.** After Swiss nearly all of it was zero **[console]**, but other loaders may leave data.
+- [ ] **The command line is not trusted.** Swiss passed 18 zero bytes instead of a path. **[console]**
+
+## SD card adapters
+
+- [ ] **Every block is checked with its CRC.** DMA reads gave wrong data on our adapter and are fine in Dolphin. Copying by the CPU was right. **[console]**
+- [ ] **All three places are searched:** slot A, slot B and Serial Port 2 under the console. Tell the player which is which. **[console]**
+- [ ] **Reads are large and few,** and planned: 512 bytes took 1.6 ms, 4 KB 3.1 ms, 32 KB 15.7 ms, about 2.2 MB/s at best, with the CPU busy for most of it. **[console]**
+- [ ] **A slow or missing card** gives a message and another try, never half-loaded data. **[rule]**
+
+## Speed
+
+Speed in Dolphin says little about a console. Measured there: **[console]**
+
+| | Console | Dolphin |
+| --- | --- | --- |
+| Load from L1 / L2 / memory | 2 / 11 / 49 clocks | 2 clocks for all |
+| Copy memory | 141 MB/s | 707 MB/s |
+| Read memory | 313 MB/s | 2595 MB/s |
+| ARAM | 64 to 67 MB/s | 63 MB/s |
+
+- [ ] **Cache misses are counted** when the time for a frame is estimated: one costs as much as dozens of instructions.
+- [ ] **Data is kept small and together,** and read in order.
+
+## What the screen says
+
+| Screen | Meaning |
+| --- | --- |
+| Plain green | The picture in memory is all zeros. Nothing was drawn; the program stopped early or never started |
+| Bars, then nothing | It stopped in the step after the last bar |
+| Black | Something was drawn or the video is off. Look for the bars |
+
+## What to ask the tester for
+
+1. A photo of the whole screen, and the log file from the card
+2. The loader and its version, the video cable, and where the card is plugged in
+3. Whether other programs start from the same card
+4. For a hang: two versions that differ in one thing only
+
+More detail, and the full list of results: [Running on a real GameCube](../port/HARDWARE.md).

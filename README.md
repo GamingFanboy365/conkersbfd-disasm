@@ -98,6 +98,7 @@ development. Every page exists in both formats:
 - [Models](docs/models.md)
 - [Audio](docs/audio.md)
 - [Audio microcode](docs/audio-microcode.md)
+- [GameCube hardware checklist](docs/gamecube-hardware-checklist.md), for any GameCube project
 - [Text and dialogue](docs/text.md)
 - [E3 2000 reconstruction](docs/e3-2000.md)
 - [Unused and cut content](docs/unused-content.md)
