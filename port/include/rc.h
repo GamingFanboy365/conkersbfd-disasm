@@ -108,8 +108,23 @@ RC_INLINE u64 RC_DBITS(f64 x) { union { u64 w; f64 f; } u; u.f = x; return u.w; 
 #define RC_DABS(x) __builtin_fabs(x)
 
 /* Division: divw gives some value and no exception where the N64 result is undefined */
-RC_INLINE u32 rc_div_(u32 a, u32 b) { u32 q; __asm__("divw %0,%1,%2" : "=r"(q) : "r"(a), "r"(b)); return q; }
-RC_INLINE u32 rc_divu_(u32 a, u32 b) { u32 q; __asm__("divwu %0,%1,%2" : "=r"(q) : "r"(a), "r"(b)); return q; }
+/* Division by zero, and 0x80000000 / -1: both processors' manuals leave the result open. These are the values that N64
+ * emulators use; no measurement on a console was found. The game depends on them:
+ * collision_heights_at divides by the width of a triangle, which is 0 when it stands upright */
+RC_INLINE u32 rc_div_(u32 a, u32 b)
+{
+    u32 q;
+    if (__builtin_expect(b + 1 <= 1, 0)) return b ? 0 - a : (s32)a < 0 ? 1 : 0xFFFFFFFFu;
+    __asm__("divw %0,%1,%2" : "=r"(q) : "r"(a), "r"(b));
+    return q;
+}
+RC_INLINE u32 rc_divu_(u32 a, u32 b)
+{
+    u32 q;
+    if (__builtin_expect(!b, 0)) return 0xFFFFFFFFu;
+    __asm__("divwu %0,%1,%2" : "=r"(q) : "r"(a), "r"(b));
+    return q;
+}
 #define RC_DIV(a, b)  (__builtin_constant_p(b) && (b) && (b) != 0xFFFFFFFFu ? (u32)((s32)(a) / (s32)((b) ? (b) : 1)) : rc_div_(a, b))
 #define RC_DIVU(a, b) (__builtin_constant_p(b) && (b) ? (a) / ((b) ? (b) : 1) : rc_divu_(a, b))
 #ifdef PORT_STRICT
