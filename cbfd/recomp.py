@@ -220,6 +220,7 @@ class Fn:
         self.live_in = self.live_out = 0
         self.notes = []
         self.argmax = 0             # bytes of stack arguments read
+        self.dropped = []           # stores to the stack that nothing reads
         self.slots = {}
         self.taken = self.weak = False
         self.wide = False
@@ -901,15 +902,17 @@ class Recompiler:
             words += 2 if c in "ld" else 1
         return regs, max(0, 4 * words) if words > 4 else 0
 
-    def callee(self, a):
-        """(uses, kills, stack bytes read) of a direct call."""
+    def callee(self, a, f=None):
+        """(uses, kills, stack bytes read) of a direct call, by the function f. Compiled C can only pass something in the
+        argument registers; other registers that an assembly function reads hold nothing useful then."""
         if a in self.hle:
             u, n = self.hle_uses(a)
             return u, CALLER, n
         g = self.fns.get(a)
         if g is None:
             return 0, CALLER, 0
-        return g.live_in if g.done else STD_IN, g.clob if g.done else CALLER, g.argmax
+        u = g.live_in if g.done else STD_IN
+        return u & STD_IN if f and not self.special(f.addr) else u, g.clob if g.done else CALLER, g.argmax
 
     def icall_args(self, f):
         """Argument registers that can hold an argument at each indirect call: not killed by a call since they were set."""
@@ -952,7 +955,7 @@ class Recompiler:
             live = self.live_end(f, b, ret)
             for i in reversed(b.ins):
                 if i.op == "call":
-                    u, c, _ = self.callee(i.imm)
+                    u, c, _ = self.callee(i.imm, f)
                     if c & 4:
                         c |= 1 << WEAK
                     demand[i.imm] = demand.get(i.imm, 0) | live & c
@@ -1001,7 +1004,7 @@ class Recompiler:
             keep = []
             for i in reversed(b.ins):
                 if i.op == "call":
-                    u, c, _ = self.callee(i.imm)
+                    u, c, _ = self.callee(i.imm, f)
                     i.out = live & c
                     live = live & ~c | u
                 elif i.op == "icall":
@@ -1049,6 +1052,8 @@ class Recompiler:
             if (o, n) not in read and not overlap(o, n, read):
                 if not icall or o >= 0:
                     gone.update(id(i) for i in v)
+                    if o < 0:
+                        f.dropped.append((o, v[0].pc))
                 continue
             if f.codeptrs or o >= 16 or overlap(o, n, slots) or (o, n) not in read or \
                     any(i.op not in ("lw", "sw", "lwc1", "swc1", "ldc1", "sdc1") for i in v):
@@ -1091,15 +1096,28 @@ class Recompiler:
                 work += self._succ(f, f.blocks[k])
         return False
 
-    def stack_reads(self, f):
-        top = 0
-        for b in f.blocks.values():
-            for i in b.ins:
-                if i.so is not None and i.so >= 0 and i.op in LOADS:
-                    top = max(top, i.so + SIZE[i.op])
-        if any(e >= 0 for e in f.expose):
-            top = 1 << 20
-        f.argmax = top
+    def stack_reads(self):
+        """For every function: how many bytes above its entry sp it reads (argmax). Assembly functions also read the
+        arguments of their caller's caller, so what a callee reads above this function's frame counts too."""
+        fns, callers = self.fns, defaultdict(set)
+        for f in fns.values():
+            f.argread, f.argcalls = 0, []
+            for b in f.blocks.values():
+                for i in b.ins:
+                    if i.so is not None and i.so >= 0 and (i.op in LOADS or i.op in SIZE and i.so >= 16 and self.special(f.addr)):
+                        f.argread = max(f.argread, i.so + SIZE[i.op])
+                    elif i.op == "call" and i.imm in fns:
+                        callers[i.imm].add(f.addr)
+                        f.argcalls.append((i.so, i.imm))
+        work = set(fns)
+        while work:
+            f = fns[work.pop()]
+            top = max([f.argread] + [(s or 0) + fns[a].argread for s, a in f.argcalls])
+            if top > f.argread:
+                f.argread = top
+                work |= callers[f.addr]
+        for f in fns.values():      # a pointer to the arguments (varargs) can reach all of them, but not another frame
+            f.argmax = 1 << 20 if any(e >= 0 for e in f.expose) else f.argread
 
     def in_island(self, a):
         return any(x <= a < y for s in self.segs for x, y in s.islands)
@@ -1255,7 +1273,7 @@ class Recompiler:
                 k = work.pop()
                 m = done[k] = state[k]
                 for i in f.blocks[k].ins:
-                    uses = self.callee(i.imm)[0] if i.op == "call" else i.uses
+                    uses = self.callee(i.imm, f)[0] if i.op == "call" else i.uses
                     if uses >> r & 1 and m & 1:
                         if i.op != "mtc1" or m != 1:
                             ok = False
@@ -1298,10 +1316,10 @@ class Recompiler:
         for f in fns.values():
             f.done = False
         self.addresses_taken()
+        self.stack_reads()
         for a in self.sequence:
             f = fns[a]
             self.icall_args(f)
-            self.stack_reads(f)
             ret = f.clob & (STD_OUT if not self.special(a) else -1)
             for _ in range(6):
                 self.liveness(f, ret)
@@ -1311,7 +1329,6 @@ class Recompiler:
                     break
             f.live_in = f.blocks[a].live & ~bit(SP, RA, FCSR)
             f.done = True
-            self.stack_reads(f)
         for round_ in range(2):
             self.odd = Counter()
             self.fixpoint()
@@ -1495,7 +1512,7 @@ class Webs:
             for i in b.ins:
                 w = {}
                 if i.op == "call":
-                    uses = rc.callee(i.imm)[0] & FPR
+                    uses = rc.callee(i.imm, f)[0] & FPR
                 elif i.op == "icall":
                     uses = i.uses & FPR
                 else:
@@ -1682,7 +1699,7 @@ class Emit:
         r = self._ins(i)
         known = i.defs | i.uses | bit(SP, FCSR)
         if i.op == "call":
-            u, c, _ = self.rc.callee(i.imm)
+            u, c, _ = self.rc.callee(i.imm, self.f)
             known |= u | c
         elif i.op == "icall":
             known |= CALLER
@@ -1960,11 +1977,12 @@ class Emit:
             self.notes.append(f"call of {a:08X}, which is not translated")
             return f"rc_trap({i.pc:#x}u);"
         args = []
+        uses = rc.callee(a, self.f)[0]
         for r, k in h.sig:
             if r in h.fparams:
                 args.append(f"RC_FLOAT({self.u(r)})")
             elif r < 32:                # a position that the callee does not read gets any value
-                args.append("0" if not h.live_in >> r & 1 else self.g(r) if k == "L" else self.u(r))
+                args.append("0" if not uses >> r & 1 else self.g(r) if k == "L" else self.u(r))
             else:
                 args.append(self.fp(i, r, k) if i.web and r in i.web else "0.0f")
         for key, x in (i.web or {}).items():
@@ -2180,6 +2198,13 @@ class Emit:
         for n, k in self.vars.items():
             by[k].append(n)
         lines += [f"    {CTYPE[k]} {', '.join(v)};" for k, v in by.items()]
+        if self.rc.capture:
+            n, mask, v = sorted(self.rc.fns).index(f.addr), 0, []
+            for r, k in f.sig:
+                mask |= 1 << r
+                p = f"p_{GPR[r]}" if r in f.fparams or r < 32 and self.wide else GPR[r] if r < 32 else f"p_f{r - 32}"
+                v.append(f"RC_BITS({p})" if r in f.fparams else p if r < 32 else conv(p, k, "L"))
+            lines.append(f"    if (!--rc_left[{n}]) rc_enter({n}, {f.addr:#x}u, {mask:#x}ull, (const u64[]){{ {', '.join(v) or '0'} }});")
         for k, x in body:
             if k is not None:
                 if k in labels:
@@ -2368,6 +2393,14 @@ def generate(rc, out, jobs):
     names = []
     notes = [f"{rc.fns[a].name}: {n}" for a in order for n in rc.fns[a].notes]
     notes += [f"HAND: {x}" for x in rc.hand_written()]
+    for f in rc.fns.values():
+        for o, pc in f.dropped:         # it can be a stack argument: the first call after it, and what that one reads
+            i = next((i for b in f.blocks.values() for i in b.ins if i.pc >= pc and i.op == "call" and
+                      i.pc < pc + 256 and i.so is not None and 16 <= o - i.so < 128), None)
+            if i:
+                n = rc.callee(i.imm)[2]
+                notes.append(f"DROPPED: {f.name} {pc:08X}: argument sp+{o - i.so:#x} of {rc.names.get(i.imm)}, which reads " +
+                             (f"below +{n:#x}" if n else "no stack arguments"))
 
     def write(name, text):
         p = out / name
@@ -2465,6 +2498,7 @@ def main(argv=None):
     ap.add_argument("--patch", default=str(ROOT / "port" / "runtime" / "patch.def"))
     ap.add_argument("-j", "--jobs", type=int, default=2)
     ap.add_argument("--plain", action="store_true", help="do not optimise stack accesses (for tests)")
+    ap.add_argument("--capture", action="store_true", help="count the calls and allow saving the state (port/tests/recomp/capture.c)")
     o = ap.parse_args(argv)
     t = time.time()
     rom = Rom(o.rom)
@@ -2472,7 +2506,7 @@ def main(argv=None):
         sys.exit("the port needs the US ROM")
     patches = {int(k, 16): int(v, 16) for k, v in parse_defs(o.patch).items()}
     rc = Recompiler(rom, parse_defs(o.hle), patches)
-    rc.plain = o.plain
+    rc.plain, rc.capture = o.plain, o.capture
     rc.run()
     rc.registers()
     rc.signatures()
