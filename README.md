@@ -39,7 +39,7 @@ See [Functions](docs/functions.md). What this does not give is source code: the 
 ## GameCube port
 
 A port to the GameCube has been started. It translates the code of your own US ROM and replaces the N64's operating system, graphics and sound with GameCube
-versions. **It is not playable yet.** See [the port's README](port/README.md).
+versions. It runs in the Dolphin emulator; **the game has not been tried on a real console yet.** See [the port's README](port/README.md).
 
 ## Setup
 

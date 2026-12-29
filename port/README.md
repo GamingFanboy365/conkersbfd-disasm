@@ -1,6 +1,7 @@
 # GameCube port
 
-Goal: Conker's Bad Fur Day, from your own US ROM, as a GameCube program that runs at full speed. **Work in progress. Nothing here is playable yet.**
+Goal: Conker's Bad Fur Day, from your own US ROM, as a GameCube program that runs at full speed. **Work in progress.** It can be played in the Dolphin emulator. On a real console
+only the hardware test has run so far, not the game.
 
 No ROM, no game data and no code translated from the ROM is in this repository. The build translates the code of your own ROM on your computer.
 
@@ -8,28 +9,32 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 
 | Part | State |
 | --- | --- |
-| Recompiler | Translates the whole game. The code for the GameCube is about 2.6 MB. Not yet compared with the original instructions function by function |
-| Runtime | The translated game runs on a [test host](tests/host/README.md) without picture and sound: logos, title, menu, the intro and the first levels, 30,000 game frames without a crash |
-| Renderer | Draws the logos and the opening outside the pub in the Dolphin emulator. Not yet compared scene by scene with the N64 |
-| Audio | Linked in and running. Nobody has compared the sound of the running game yet |
-| Platform | Disc image, controllers, saves and crash screen work in Dolphin. Reading the ROM from an SD card is tested with a simulated card only |
-| Real console | A small hardware test exists. **Nothing has run on a console yet**, and the speed is not measured |
+| Recompiler | Translates the whole game, about 2.6 MB of code. A test that runs recorded calls through the original instructions and through the translation is in progress |
+| Runtime | All 59 real levels run in the [test host](tests/host/README.md), 1,200 game frames each with strict checks and a walking character, without a crash. In 49 of them the drawing commands equal the N64 emulator's in all six frames compared. The rest: shadows in the first frame after loading (19, 25, 41, 60), effects that depend on the clock (25, 38, 47, 49, 55), a division by zero that is fixed since (57), and one level where the emulator crashes (53) |
+| Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
+| Audio | Music, effects and speech play. The sound was listened to and found right |
+| Platform | SD card, disc image, ROM inside the disc image, controllers, saves, logs and crash screen work in Dolphin |
+| Real console | The hardware test passed 11 of 11. **The game itself has not run on a console yet** |
 
 ## Speed
 
 The game makes at most 30 pictures a second, on the N64 too. At 486 MHz that leaves about 16.2 million processor cycles for each one.
 
-PowerPC instructions of the translated game code for each picture, counted in the test host over 17,000 pictures (renderer, sound synthesis and memory waits not included):
+Estimated cycles for game code and renderer, in millions, with cache misses. The model uses the sizes of the console's caches and the memory times measured on a real one:
 
 | Scene | Average | 95% are below | Worst |
 | --- | --- | --- | --- |
-| Logos | 0.27 million | 0.40 million | 3.5 million |
-| Title and menu | 1.11 million | 1.46 million | 1.80 million |
-| Intro | 0.63 to 0.85 million | 1.07 to 1.41 million | 89 million, while loading |
-| First level, standing still | 0.94 million | 0.96 million | 0.98 million |
+| Logo scene with Conker | 2.6 | 3.3 | 4.5 |
+| Outside the pub | 2.6 | 2.8 | 3.2 |
+| Inside the pub | 6.2 | 8.0 | 38.5, once, while loading |
+| Level 25 | 3.0 | 4.6 | 4.9 |
+| Level 27 | 3.3 | 3.7 | 3.9 |
+| Level 41 | 2.9 | 3.9 | 4.7 |
+| Level 59 | 3.3 | 3.4 | 4.5 |
+| Level 64 | 3.9 | 4.0 | 4.3 |
 
-If an instruction takes 2 cycles on average, which is a guess, the game code needs about one eighth of the time. These are counts, not measurements on a console. Levels with
-many enemies and multiplayer are not counted yet.
+**Not in these numbers:** sound (0.4 to 0.8 million instructions on average), the graphics library's own work, slow floating point instructions, SD card reads and waiting for the graphics
+chip. The levels were measured from their start and without input. Multiplayer and long play are not measured. So there is room, but only a console can show full speed.
 
 ## Building
 
