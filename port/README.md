@@ -14,7 +14,7 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
 | Audio | Music, effects and speech play. The sound was listened to and found right |
 | Platform | SD card, disc image, ROM inside the disc image, controllers, saves, logs and crash screen work in Dolphin |
-| Real console | The game starts from an SD card, also as one `.gcm` file, and **runs with the right picture**. In a log of the first 45 seconds it held 30 pictures a second, except while loading and saving screenshots. Later levels, saving and multiplayer were not tried there yet |
+| Real console | The game starts from an SD card, also as one `.gcm` file, and **runs with the right picture**. In a log of the first 45 seconds it held 30 pictures a second, except while loading and saving screenshots. Saving on the SD card works. Saving on the memory card is not proven there. Later levels and multiplayer were not tried there yet |
 
 ## Speed
 
@@ -72,7 +72,9 @@ stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it i
 - **At the start** the newest undamaged save of both places is loaded.
 
 On a real console one start did not see a memory card that was in the slot. The cause is not known yet. The slot is now asked again after a
-reset of the library's memory of it, and the log says what it answered. This was only tried in Dolphin, with a card that was made to fail.
+reset of the library's memory of it, and the log says what it answered. That part was only tried in Dolphin, with a card that was made to fail.
+
+**Saving on the SD card works on a real console:** two saves made there came back complete, with the right check sums.
 
 ## Made for the GameCube controller
 

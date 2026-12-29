@@ -41,6 +41,8 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 - [ ] **There is a second way to read,** for example the library's reader, when the own one fails. **[rule]**
 - [ ] **The real program is tested, not only a test program.** Our hardware test passed because it did one step more than the game, by chance. **[console]**
 - [ ] **All three places are searched:** slot A, slot B and Serial Port 2 under the console. Tell the player which is which. **[console]**
+- [ ] **Saves have a second place.** Our game once did not see the memory card in slot A. Saving on the SD card worked: two files written in turn, each with a number
+      and a check sum, so that a power cut leaves the older one whole. **[console]**
 - [ ] **Reads are large and few,** and planned: 512 bytes took 1.6 ms, 4 KB 3.1 ms, 32 KB 15.7 ms, about 2.2 MB/s at best, with the CPU busy for most of it. **[console]**
 - [ ] **A slow or missing card** gives a message and another try, never half-loaded data. **[rule]**
 
