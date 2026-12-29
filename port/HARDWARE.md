@@ -1,7 +1,7 @@
 # Running on a real GameCube
 
-Dolphin can run programs with mistakes that crash or hang a console. These rules apply to every part of the port. The hardware test has been started on a
-real console and stops early, see [Reports from a console](#reports-from-a-console). The game has not been tried there yet. Most of this page holds for any GameCube program.
+Dolphin can run programs with mistakes that crash or hang a console. These rules apply to every part of the port. The hardware test runs on a
+real console, see [Reports from a console](#reports-from-a-console). The game has not been tried there yet. Most of this page holds for any GameCube program.
 
 ## Rules
 
@@ -68,10 +68,34 @@ GameCube, Action Replay disc, Swiss (version not known), SD card adapter in slot
 | --- | --- | --- |
 | Hardware test 2, packed | Plain green | Nothing by itself |
 | Hardware test 3, packed, with bars | Two bars (white, yellow), rest black | Swiss started it, it unpacked itself and its checksum was right. It stopped between the jump to the program and libogc's `SYS_Init`: in `PPCEarlyInit`, the command line or the BSS |
+| **Hardware test 4**, packed, with the processor set-up in [`early.S`](platform/early.S) | **Runs: 11 passed, 0 failed** | The new set-up works on the console |
 
-**Suspected, not proven:** the L2 reset with power management on, described above. Against it speaks that every program made with this libogc starts this way,
-so a wait that always hangs would have been noticed. A plain program with the same libogc (`probe1`) will show whether the start is at fault or something in our own file. Hardware test 4 does the processor set-up in IBM's order with a limit on the wait. A second version with libogc's own
-start is there to compare. Both pass in Dolphin, as did tests 2 and 3, so only the console can decide.
+Test 4 differs from test 3 in that set-up and in a flush before drawing on the screen. It switches power management off before the L2 reset and writes all of memory back first. Which of the two mattered is not
+known: the results of the comparison version with libogc's own start, and of a plain program with the same libogc, are still to come.
+
+### Measured on the console
+
+NTSC, AV cable, 60.0 pictures per second. "Dolphin" is the same test there.
+
+| | Console | Dolphin |
+| --- | --- | --- |
+| L2 reset | done after 151 looks at the busy bit | at once |
+| One load from L1 / L2 / memory | 4.1 / 23.6 / 100.2 ns, or 2 / 11 / 49 clocks | 4.1 ns for all: no cost for cache misses |
+| Copy / read memory | 141 / 313 MB/s | 707 / 2595 MB/s |
+| ARAM write / read, 2 KB | 64 / 67 MB/s, 32 us | 63 / 63 MB/s, 32 us |
+| Graphics chip | 625 million pixels, 13.1 million triangles per second | |
+| Sound clock | 32,028 and 48,042 Hz | |
+| Float from an address off by 1 (`lfs`, `lfd`) | exception | none |
+| Double from an address off by 4 (`lfd`) | works | works |
+
+SD card adapter in slot B, 1.9 GB card addressed by byte (the test's "port 2" is the socket under the console, which was empty):
+
+| Way of reading | Speed | One read of 4 KB |
+| --- | --- | --- |
+| libogc | 1259 KB/s | |
+| Ours, 16 MHz, copied by the CPU | 1341 KB/s | 4.2 ms, longest 4 |
+| **Ours, 32 MHz, copied by the CPU** | **2183 KB/s** | 3.1 ms, longest 3 |
+| Ours, DMA, 16 and 32 MHz | checksum of the data wrong (error `400`); works in Dolphin | |
 
 ## The game's own checks
 
