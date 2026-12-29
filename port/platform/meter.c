@@ -1,6 +1,7 @@
 /* Where the time of a picture goes. Always counts, one line of text per second; X + Y + Z held shows it on the screen, the
- * same again hides it and writes the last ten minutes to the SD card as CONKERnn.TXT. This is also done without being asked after
- * 2 and after 10 minutes (or at a change of level in the minute after that), when the player leaves the program, and as a part of every crash report.
+ * same again hides it and writes the last ten minutes to the SD card as CONKERnn.TXT, and what is on the screen as CONKERnn.BMP.
+ * This is also done without being asked after 45 seconds, 2 and 10 minutes (the last two at a change of level in the minute after
+ * that, if there is one; after 15 seconds only the picture), when the player leaves the program, and as a part of every crash report.
  * The functions of the other parts are timed from outside, through the linker's --wrap.
  *   game  everything of the CPU that is not one of the others (interrupts and the ROM loader's CPU time count where they happen)
  *   draw  renderer on the CPU      gx  waiting for the graphics chip      snd  sound microcode      idle  nothing to do
@@ -82,6 +83,8 @@ void meter_idle(u64 ticks) { t_idle += ticks; }
 static unsigned tenths(u64 ticks) { return frames ? (unsigned)(ticks_to_microsecs(ticks) / 100 / frames) : 0; }
 #define T(x) (x) / 10, (x) % 10
 
+static void write_picture(void);
+
 static void second(u64 t)
 {
     static RomStats old;
@@ -102,6 +105,8 @@ static void second(u64 t)
         text_at++;
     }
     seconds_played = count + 1;
+    if (seconds_played == 15) rom_card_job(write_picture);
+    if (seconds_played == 45) log_due = seconds_played;
     if (seconds_played == 120 || seconds_played == 600) log_due = seconds_played + 60;
     u32 level = IRQ_Disable();
     snprintf(now[0], sizeof now[0], "fps %u.%u  ms %u.%u max %u.%u  level %X  ", T(fps), T(ms), T(most), (unsigned)LEVEL & 0xFF);
@@ -195,12 +200,52 @@ int meter_report(const char **part, int seconds)
 const char *meter_parts[METER_PARTS];
 static volatile int by_hand;
 
+/* what the television shows now, in half size, straight from the video buffer */
+static void write_picture(void)
+{
+    const GXRModeObj *vm = scr_video_mode(0);
+    u32 w = 320, h = vm->xfbHeight / 2, stride = VIDEO_PadFramebufferWidth(vm->fbWidth) * 2, bytes = 54 + w * h * 3, xfb = (u32)VIDEO_GetCurrentFramebuffer();
+    u8 *b = xfb ? malloc(bytes) : 0, *o = b + 54;
+    if (!b) return;
+    memset(b, 0, 54);
+    b[0] = 'B'; b[1] = 'M'; b[10] = 54; b[14] = 40; b[26] = 1; b[28] = 24;
+    for (int i = 0; i < 4; i++) { b[2 + i] = bytes >> 8 * i; b[18 + i] = w >> 8 * i; b[22 + i] = h >> 8 * i; }
+    for (u32 y = 0; y < h; y++) {
+        const vu32 *row = (const vu32 *)((MEM_VIRTUAL_TO_PHYSICAL(xfb) | 0xC0000000u) + (h - 1 - y) * 2 * stride);
+        for (u32 x = 0; x < w; x++) {
+            u32 v = row[x];                         /* Y Cb Y Cr */
+            int l = 298 * ((int)(v >> 24) - 16) + 128, cb = (int)(v >> 16 & 255) - 128, cr = (int)(v & 255) - 128;
+            int c[3] = { (l + 516 * cb) >> 8, (l - 100 * cb - 208 * cr) >> 8, (l + 409 * cr) >> 8 };
+            for (int i = 0; i < 3; i++) *o++ = c[i] < 0 ? 0 : c[i] > 255 ? 255 : c[i];
+        }
+    }
+    plat_log("meter: picture %s", sd_save_bytes("CONKER", "BMP", b, bytes) ? "not saved" : "saved");
+    free(b);
+}
+
 /* runs in the ROM loader's thread: nothing else reads the card meanwhile */
 static void write_log(void)
 {
     char where[48], message[80];
+    write_picture();
     u64 t = gettime();
-    int e = sd_save_text("CONKER", meter_parts, meter_report(meter_parts, LOG_SECONDS), where, sizeof where);
+    /* a copy: the game goes on and adds lines to the log while this is written and compared */
+    int n = meter_report(meter_parts, LOG_SECONDS), e = -1;
+    u32 size = 4096, at = 0;
+    for (int i = 0; i < n; i++) size += strlen(meter_parts[i]);
+    char *copy = malloc(size);
+    if (copy) {
+        for (int i = 0; i < n; i++) {
+            u32 k = strlen(meter_parts[i]);
+            if (k >= size - at) k = size - at - 1;
+            memcpy(copy + at, meter_parts[i], k);
+            at += k;
+        }
+        copy[at] = 0;
+        const char *one = copy;
+        e = sd_save_text("CONKER", &one, 1, where, sizeof where);
+        free(copy);
+    }
 #ifdef TEST_CRASH
     for (int i = 0, n = meter_report(meter_parts, LOG_SECONDS); i < n; i++) SYS_Report("%s", meter_parts[i]);
 #endif

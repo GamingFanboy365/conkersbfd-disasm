@@ -47,6 +47,7 @@ void fb_reset(void)
         /* from now on only the chip writes here */
         DCFlushRange(small_tex, SMALL_BYTES * RING);
         DCFlushRange(snap_tex, SNAP_W * SNAP_H * 2);
+        DCFlushRange(read_buf, READ_SIZE);
     }
     reads = read_at = 0;
     snap_addr = 0; small_have = 0;

@@ -27,10 +27,18 @@ static void on_drawn(void)
     present_drawn();
 }
 
-void gfx_setup_chip(void)
+/* libogc hands out eight areas of the chip's texture memory in turn, so that textures of one draw can get the same one. Emulators
+ * do not show that. Here every texture unit has its own area. */
+static GXTexRegion region[8];
+static GXTexRegion *region_of(GXTexObj *o, u8 unit) { (void)o; return &region[unit & 7]; }
+
+/* what never changes. Sent again for every picture, so that a lost command cannot spoil more than one */
+static void setup_state(void)
 {
     Mtx m;
-    GX_SetDrawDoneCallback(on_drawn);
+    for (int i = 0; i < 8; i++) GX_InitTexCacheRegion(&region[i], GX_FALSE, i << 15, GX_TEXCACHE_32K, 0x80000 + (i << 15), GX_TEXCACHE_32K);
+    GX_SetTexRegionCallback(region_of);
+    GX_InvalidateTexAll();
     GX_SetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     GX_SetColorUpdate(GX_TRUE);
     GX_SetAlphaUpdate(GX_FALSE);
@@ -56,8 +64,15 @@ void gfx_setup_chip(void)
     GX_SetNumIndStages(0);
     GX_SetZTexture(GX_ZT_DISABLE, GX_TF_Z8, 0);
     GX_SetFog(GX_FOG_NONE, 0, 1, 0, 1, (GXColor){ 0, 0, 0, 0 });
+    GX_SetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     for (int i = 0; i < 16; i++) GX_SetTevSwapMode(i, GX_TEV_SWAP0, GX_TEV_SWAP0);
     for (int i = 0; i < 16; i++) GX_SetTevDirect(i);
+}
+
+void gfx_setup_chip(void)
+{
+    GX_SetDrawDoneCallback(on_drawn);
+    setup_state();
 }
 
 void gfx_init(void)
@@ -65,6 +80,7 @@ void gfx_init(void)
     fifo = memalign(32, FIFO_SIZE);
     if (!fifo) plat_fatal("gfx: no memory for the command buffer");
     memset(fifo, 0, FIFO_SIZE);
+    DCFlushRange(fifo, FIFO_SIZE);      /* else these zeros are written later, over the first commands */
     GX_Init(fifo, FIFO_SIZE);
     present_init();
     gfx_setup_chip();
@@ -125,6 +141,7 @@ void gfx_run_task(const N64Task *task)
     memset(g.tile, 0, sizeof g.tile);
     g.geo = 0; g.tex_on = 0; g.tex_level = 0; g.tex_tile = 0;
     g.frame++;
+    setup_state();
     GX_InvVtxCache();
     state_reset();
     comb_reset();

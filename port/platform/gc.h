@@ -40,6 +40,7 @@ int  log_tail(const char **line, int max);   /* the last lines of plat_log, olde
 
 /* --- sdlog.c --- */
 /* Writes text to a new file /<prefix>NN.TXT on the first SD card found. Fills in where. 0 = saved */
+int sd_save_bytes(const char *prefix, const char *ext, const u8 *data, u32 bytes);
 int sd_save_text(const char *prefix, const char *const *text, int parts, char *where, int where_size);
 extern const char *const sd_place[3];        /* names of SD places 0 slot A, 1 slot B, 2 serial port 2 */
 int slot_id(int slot, u32 *id);              /* memory card slot: 0 empty, 1 memory card, 2 SD adapter, 3 something else */

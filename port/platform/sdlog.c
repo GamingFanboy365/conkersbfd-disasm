@@ -34,6 +34,31 @@ static int same(const char *path, const char *const *text, int parts)
     return ok;
 }
 
+/* a new file prefixNN.ext from bytes; returns 0 when it is stored */
+int sd_save_bytes(const char *prefix, const char *ext, const u8 *data, u32 bytes)
+{
+    static const DISC_INTERFACE *const io[3] = { &__io_gcsda, &__io_gcsdb, &__io_gcsd2 };
+    static const u8 order[3] = { 1, 2, 0 };
+    int ret = -1;
+    u32 id;
+    for (int k = 0; k < 3 && ret; k++) {
+        int p = order[k];
+        char path[32];
+        if (p < 2 && slot_id(p, &id) != 2) continue;
+        if (!fatMountSimple("sd", io[p])) continue;
+        for (int i = 0; i < 100; i++) {
+            snprintf(path, sizeof path, "sd:/%s%02d.%s", prefix, i, ext);
+            int fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0666);
+            if (fd < 0) { if (errno == EEXIST) continue; break; }
+            ret = write(fd, data, bytes) == (int)bytes ? 0 : -1;
+            if (close(fd)) ret = -1;
+            break;
+        }
+        fatUnmount("sd");
+    }
+    return ret;
+}
+
 int sd_save_text(const char *prefix, const char *const *text, int parts, char *where, int n)
 {
     static const DISC_INTERFACE *const io[3] = { &__io_gcsda, &__io_gcsdb, &__io_gcsd2 };

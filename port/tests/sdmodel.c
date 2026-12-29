@@ -48,7 +48,7 @@ static u16 crc16(const u8 *p, int n)
 #define LINES 32
 static u8 cache[LINES][0x8000] __attribute__((aligned(32)));
 static u32 tag[LINES], used[LINES], tick;
-#define OVER 512
+#define OVER 8192
 static struct { u32 s; u8 *d; } over[OVER];
 static int overs;
 
