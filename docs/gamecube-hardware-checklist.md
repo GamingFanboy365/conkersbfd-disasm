@@ -42,6 +42,16 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 - [ ] **Reads are large and few,** and planned: 512 bytes took 1.6 ms, 4 KB 3.1 ms, 32 KB 15.7 ms, about 2.2 MB/s at best, with the CPU busy for most of it. **[console]**
 - [ ] **A slow or missing card** gives a message and another try, never half-loaded data. **[rule]**
 
+## Graphics
+
+- [ ] **The command buffer is flushed after it was cleared.** `memset` leaves zeros in the cache; they can be written to memory later, over drawing commands. The same holds for every buffer that only the
+      chip writes to. **[rule]**
+- [ ] **Set-up that never changes is sent again for every picture,** so that one lost command cannot spoil the rest. **[rule]**
+- [ ] **Every texture unit has its own cache area** (`GX_SetTexRegionCallback`). libogc gives out eight areas in turn, so textures of one draw can get the same one. We do not know yet whether that does harm. **[rule]**
+- [ ] **The hardware test draws what the program draws:** textures, 3D with perspective, decimal positions. Ours had only flat squares and passed, and then models and textures of the game were wrong on the
+      console. **[console]**
+- [ ] **The program saves pictures of its own video buffer** and its log to the card, early and without being asked. That says more than a description. **[rule]**
+
 ## Speed
 
 Speed in Dolphin says little about a console. Measured there: **[console]**

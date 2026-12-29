@@ -113,6 +113,10 @@ now and gives the same error with the old code.
 
 **Confirmed on the console:** with this change the game's own program reads the ROM from the same card in slot B, started from Swiss.
 
+**The game itself then started, but models and textures were drawn wrong.** The table it had made from the ROM on the console was right in all 7762 entries, so the ROM is read correctly. The cause is not known yet.
+Three things that an emulator does not show were changed: the command buffer is flushed after it is cleared, the fixed set-up is sent for every picture, and each texture unit has its own cache area. The game now
+also saves pictures of its video buffer to the card after 15 and 45 seconds (`CONKER00.BMP`), and its log after 45 seconds.
+
 At 32 MHz a read of 512 bytes takes 1.6 ms, of 4 KB 3.1 ms and of 32 KB 15.7 ms, so few large reads are much better than many small ones. The CPU is busy for most of it: 13.7 ms for 32 KB,
 or about 0.43 ms for each KB (the text of the test's log says 64 KB, which is wrong).
 
