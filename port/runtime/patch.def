@@ -93,3 +93,18 @@
 # screen_flicker_draw mixes two colours by a factor that is only set while the light flickers. When it is steady the factor is an old stack
 # word; pointers and small numbers read as almost 0 there, which gives the first colour. Now it is 0: mtc1 $zero, $f2.
 0x1517F5B4 0x44801000
+#
+# level_load_spawn_points makes one start point itself for a level that has none (level 32). It clears byte 0x15 of the record but leaves
+# 0x14, 0x16 and 0x17 as the heap had them; player_start_find uses 0x16, when it is not 0, as the number of another start point and can then
+# read far outside the table. Now all four bytes are cleared: sw $zero, 0x14 takes the place of both sb $zero, 0x15.
+0x150167CC 0xAD200014
+0x1501682C 0xAD400014
+#
+# camera_update_height keeps a flag at 0x44($sp) that chooses how fast the camera follows, and sets it only when the character is above the
+# ground at +0x17C. Otherwise the original reads what earlier calls left there: numbers in floating point in every frame measured in the
+# emulator, so never 0, which gives the fast rates. In the port the slot is a C variable and its value would depend on the compiler. Now the
+# two branches that skip the setting go to the store that writes 1: branch targets and, in the delay slots, addiu $t8, $zero, 1.
+0x1512E1FC 0x55E00016
+0x1512E200 0x24180001
+0x1512E21C 0x4502000E
+0x1512E220 0x24180001
