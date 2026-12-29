@@ -25,6 +25,8 @@ Settings are environment variables:
 | `DUMP`, `DUMP_DIR` | write the graphics tasks of these frames |
 | `POKE` | file with lines `<game frame> <address> <hex bytes>` written to N64 memory at that frame, for example to jump to a level |
 | `FILL` | byte value written into every new block of the game's heap, see below |
+| `CLOCK` | start the CPU clock this many microseconds later; effects that take random values from the clock then differ |
+| `WATCH`, `WATCH_FRAME` | address of a word in N64 memory: log which functions change it, from this frame on; needs the instrumented library described below |
 | `STATUS` | print the state every so many vertical blanks |
 | `QUIET` | fewer messages |
 
@@ -39,6 +41,8 @@ and plugins and the ROM. Nothing of the game is in these files; the output is, s
 
 - `emu/rsp.c` takes the place of the emulator's RSP plugin: logs the length of each game frame, writes memory, applies the poke script.
 - `emu/input.c` reads the same controller script as the test host. `emu/run.py` starts and stops the emulator (`LIMIT` in seconds).
+- Use `CPU=0`, the emulator's plain interpreter. The default, `CPU=2`, is faster but gives other results for a division by 0 and stops at 0x80000000 / -1.
+- `NOPICTURE=1` keeps the display lists from the video plugin: faster, and the Rice plugin crashes on some of them (level 53).
 - The host then runs with `DT` (the logged frame lengths) and `N64_HEAP=1`. In this mode it also clears the last 8 KB of memory after each inflate,
   as the original does by using them as work memory; that costs the original its shadows in some frames.
 - Two more runs with `FILL` find memory that the game never initialises. Bytes that differ between them are garbage in the original too and count as
@@ -51,4 +55,14 @@ program as `FILLGAME`:
     make -C port/tests/host OUT=<other dir> LIB=<dir>/librecomp.a
 
 `FILL` then also goes below the game thread's N64 stack pointer at every function start. A store that the recompiler left out by mistake shows up the
-same way: the value depends on the pattern. `NOFILL=1` leaves these two runs out.
+same way: the value depends on the pattern. `NOFILL=1` leaves these two runs out. `FILLGAME2` is the program of the second run, `FILLGAME` if not set.
+Values that the recompiler keeps in C variables are not covered: what an unset one holds depends on the compiler and on `OPT`, so a test at `-O1` says
+nothing about the `-O2` build.
+
+Differences that are no fault of the port, seen in walking and multiplayer runs:
+
+- Emulator runs differ in the length of single frames, so scene changes move by some frames from run to run.
+- Many effects start from the CPU clock. Two runs of the port with different `CLOCK` differ in the same places.
+- A sound that is asked for while it still plays makes no random call. The random seeds then part when a sound ends at another moment inside a frame:
+  the N64 needs several vertical blanks for a frame, the test host none. Two runs of the port with a different `ROM_DELAY` part in the same way.
+- The shadow in the first frame after loading, see the 8 KB above: the imitation is not exact.

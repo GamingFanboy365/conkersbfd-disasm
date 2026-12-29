@@ -10,7 +10,7 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Part | State |
 | --- | --- |
 | Recompiler | Translates the whole game, about 2.6 MB of code. A test that runs recorded calls through the original instructions and through the translation is in progress |
-| Runtime | All 59 real levels run in the [test host](tests/host/README.md), 1,200 game frames each with strict checks and a walking character, without a crash. In 51 of them the drawing commands equal the N64 emulator's in all six frames compared. The rest: shadows in the first frame after loading (19, 25, 41, 60) and effects or random numbers that depend on the clock (25, 38, 47, 49, 55) |
+| Runtime | All 59 real levels run in the [test host](tests/host/README.md), 1,200 game frames each with strict checks and a walking character, without a crash. In 51 of them the drawing commands equal the N64 emulator's in all six frames compared. The rest: shadows in the first frame after loading (19, 25, 41, 60) and effects or random numbers that depend on the clock (25, 38, 47, 49, 55). Multiplayer: 11 of 13 modes equal, the other two differ in when a sound ends. A new game, three saves and loading give the same as the emulator, byte for byte |
 | Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
 | Audio | Music, effects and speech play. The sound was listened to and found right |
 | Platform | SD card, disc image, ROM inside the disc image, controllers, saves, logs and crash screen work in Dolphin |
@@ -34,7 +34,16 @@ Estimated cycles for game code and renderer, in millions, with cache misses. The
 | Level 64 | 3.9 | 4.0 | 4.3 |
 
 **Not in these numbers:** sound (0.4 to 0.8 million instructions on average), the graphics library's own work, slow floating point instructions, SD card reads and waiting for the graphics
-chip. The levels were measured from their start and without input. Multiplayer and long play are not measured. So there is room, but only a console can show full speed.
+chip. The levels were measured from their start and without input. So there is room, but only a console can show full speed.
+
+Game code alone, in millions of PowerPC instructions for each picture, counted while playing with random input. Cache misses and the renderer are not included:
+
+| | Average | 95% are below | Worst |
+| --- | --- | --- | --- |
+| Heaviest multiplayer mode (7), 4 screens, 4 players and 4 bots | 2.08 | 2.60 | 2.88 |
+| Heaviest single player level (33) | 1.11 | 1.44 | not separated from loading |
+
+The renderer's share in multiplayer is not measured.
 
 ## Building
 
