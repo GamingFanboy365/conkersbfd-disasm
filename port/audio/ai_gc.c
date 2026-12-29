@@ -52,7 +52,19 @@ u32 ai_set_frequency(u32 hz)
     return real;
 }
 
-s32 ai_set_next_buffer(u32 n64_addr, u32 length) { return ring_push(N64_PHYS(n64_addr), length / 4); }
+/* Runs on the audio thread, so it can write to the log; the interrupt only counts. */
+s32 ai_set_next_buffer(u32 n64_addr, u32 length)
+{
+    static u32 seen;
+    static u64 last;
+    const u64 now = plat_ticks_us();
+    if (ring_underruns != seen) {
+        seen = ring_underruns;
+        if (seen <= 40) plat_log("audio: ran dry (%u), %u ms since the last buffer", (unsigned)seen, (unsigned)((now - last) / 1000));
+    }
+    last = now;
+    return ring_push(N64_PHYS(n64_addr), length / 4);
+}
 u32 ai_get_length(void) { return ring_frames_left() * 4; }
 int ai_is_full(void) { return ring_is_full(); }
 

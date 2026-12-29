@@ -24,10 +24,13 @@ typedef struct {
 
 /* audio_fast.c: used with AUDIO_FAST, which the GameCube build sets. Without it all results are exact. */
 #if defined(AUDIO_GC) && !defined(AUDIO_EXACT)
+#undef AUDIO_FAST
 #define AUDIO_FAST 1
+#elif defined(AUDIO_EXACT)
+#undef AUDIO_FAST
 #endif
-void ps_begin(u32 *save);
-void ps_end(const u32 *save);
+void audio_ps_begin(u32 *save);
+void audio_ps_end(const u32 *save);
 void fast_env(const s16 *s, s16 *bus, s64 left, s64 right, s32 rate_l, s32 rate_r, const EnvParam *p, const s16 *ramp);
 void fast_mix(s16 *d, const s16 *s, s32 gain);
 u32  fast_resample(s16 *out, const s16 *in, const s16 *table, u32 pos, u32 step);

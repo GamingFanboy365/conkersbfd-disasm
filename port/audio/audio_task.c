@@ -13,6 +13,7 @@
 #define WET_R   (BUF + 0x930)
 static u8 work[0x1000 + 64] __attribute__((aligned(32)));
 #define W16(a) ((s16 *)(void *)(work + ((a) & 0xFFE)))
+typedef u32 __attribute__((may_alias)) Word;
 
 /* Voice state in N64 memory, 0x50 bytes */
 typedef struct {
@@ -47,8 +48,8 @@ static void save(u32 w0, u32 w1)
 
 static void move(u32 w0, u32 w1)
 {
-    const u32 *s = (const u32 *)(void *)W16(w0 + BUF);
-    u32 *d = (u32 *)(void *)W16((w1 >> 16) + BUF);
+    const Word *s = (const Word *)(void *)W16(w0 + BUF);
+    Word *d = (Word *)(void *)W16((w1 >> 16) + BUF);
     s32 n = w1 & 0xFFFF;
     do {                                            /* in steps of 16 bytes, so an overlap behaves the same */
         u32 a = s[0], b = s[1], c = s[2], e = s[3];
@@ -60,7 +61,7 @@ static void move(u32 w0, u32 w1)
 static void interleave(void)
 {
     const u16 *l = (const u16 *)W16(DRY_L), *r = (const u16 *)W16(DRY_R);
-    u32 *o = (u32 *)(void *)W16(BUF);
+    Word *o = (Word *)(void *)W16(BUF);
     for (int i = 0; i < SUBFRAME; i++) o[i] = (u32)l[i] << 16 | r[i];
 }
 
@@ -391,7 +392,7 @@ void audio_run_task(const N64Task *task)
     tables = N64_PHYS(task->ucode_data);
 #ifdef AUDIO_FAST
     u32 ps_state[4];
-    ps_begin(ps_state);
+    audio_ps_begin(ps_state);
 #endif
     for (; c < end; c += 2) {
         u32 w0 = c[0], w1 = c[1];
@@ -415,6 +416,6 @@ void audio_run_task(const N64Task *task)
         }
     }
 #ifdef AUDIO_FAST
-    ps_end(ps_state);
+    audio_ps_end(ps_state);
 #endif
 }

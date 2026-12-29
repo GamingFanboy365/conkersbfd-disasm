@@ -97,6 +97,7 @@ development. Every page exists in both formats:
 - [Sprites and assembled images](docs/sprites.md)
 - [Models](docs/models.md)
 - [Audio](docs/audio.md)
+- [Audio microcode](docs/audio-microcode.md)
 - [Text and dialogue](docs/text.md)
 - [E3 2000 reconstruction](docs/e3-2000.md)
 - [Unused and cut content](docs/unused-content.md)

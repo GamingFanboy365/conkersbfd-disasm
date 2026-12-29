@@ -1,8 +1,9 @@
 /* Inner loops of the audio tasks with the Gekko's paired singles. C versions of the same calculations are in audio_fast.c.
  *
  * The caller sets GQR4 to signed bytes, GQR5 to 16-bit integers that loads divide by 2048, GQR6 to 16-bit integers and GQR7
- * to floats, and restores them afterwards (ps_begin, ps_end). Every pair of 16-bit values lies on a 4-byte boundary. A quantised store limits to 16 bits and
- * cuts off the fraction, so 0.5 with the sign of the value is added before.
+ * to floats, and restores them afterwards (audio_ps_begin, audio_ps_end). Every pair of 16-bit values lies on a 4-byte
+ * boundary. A quantised store limits to 16 bits and cuts off the fraction, so 0.5 with the sign of the value is added before
+ * where a value is not whole.
  *
  * Constants for all functions: half: +0.5 and -0.5. */
 #if defined(GEKKO) || defined(__gamecube__)
@@ -17,8 +18,8 @@ half:   .float 0.5, 0.5, -0.5, -0.5
 big:    .float 12582912
     .text
 
-    .globl ps_begin
-ps_begin:                       /* void ps_begin(u32 save[4]) */
+    .globl audio_ps_begin
+audio_ps_begin:                       /* void audio_ps_begin(u32 save[4]) */
     mfspr 0, 916
     stw   0, 0(3)
     mfspr 0, 917
@@ -40,8 +41,8 @@ ps_begin:                       /* void ps_begin(u32 save[4]) */
     isync
     blr
 
-    .globl ps_end
-ps_end:                         /* void ps_end(const u32 save[4]) */
+    .globl audio_ps_end
+audio_ps_end:                         /* void audio_ps_end(const u32 save[4]) */
     lwz   0, 0(3)
     mtspr 916, 0
     lwz   0, 4(3)

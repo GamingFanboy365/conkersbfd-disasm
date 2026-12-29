@@ -13,8 +13,8 @@
 
 #ifdef AUDIO_FAST
 
-void ps_begin(u32 *save);
-void ps_end(const u32 *save);
+void audio_ps_begin(u32 *save);
+void audio_ps_end(const u32 *save);
 void ps_env4(const s16 *s, s16 *bus, const f32 *k, int pairs);
 void ps_env4_flat(const s16 *s, s16 *bus, const f32 *k, int pairs);
 void ps_env2_flat(const s16 *s, s16 *bus, const f32 *k, int pairs);
@@ -25,8 +25,8 @@ void ps_window(s32 *out, const s16 *bank, const f32 *c, int rows, int bank_step,
 
 #ifndef AUDIO_GC
 /* The same in C, for tests on Linux */
-void ps_begin(u32 *save) { save[0] = 0; }
-void ps_end(const u32 *save) { (void)save; }
+void audio_ps_begin(u32 *save) { save[0] = 0; }
+void audio_ps_end(const u32 *save) { (void)save; }
 
 static s16 store16(f32 v) { v += v >= 0 ? 0.5f : -0.5f; return v >= 32767.0f ? 32767 : v <= -32768.0f ? -32768 : (s16)v; }
 
