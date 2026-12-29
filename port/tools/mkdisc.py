@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import art                                       # noqa: E402
-from cbfd.rom import BUILDS, normalise           # noqa: E402
+from cbfd.rom import BUILDS, Rom, normalise           # noqa: E402
 
 GAME_ID, MAKER = b"CBFE", b"HB"
 DISC_SIZE = 1459978240
@@ -84,7 +84,7 @@ def main():
     check_dol(dol)
     rom = b"" if a.no_rom else load_rom(a.rom)
     loader = loader.ljust(align(len(loader), 32), b"\0")
-    banner = art.banner()
+    banner = art.banner(None if a.no_rom else Rom(a.rom))
     banner_at = align(APPLOADER_AT + 0x20 + len(loader), 0x800)
     fst_at = align(banner_at + len(banner), 0x800)
     dol_at = align(fst_at + 0x200, 0x8000)

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Draw the port's own banner (96x32) and memory card icon (32x32): an acorn on a green field.
+The disc banner is made from the game's logo when a ROM is given: the logo is read from your ROM, nothing of it is kept here.
 
-art.py --bin FILE    disc banner file (opening.bnr)
+art.py --bin FILE [ROM]   disc banner file (opening.bnr)
 art.py --header FILE C arrays card_banner[] and card_icon[] in RGB5A3, for the memory card file
 """
 import math
 import struct
 import sys
+from pathlib import Path
 
 FONT = {"C": "0110100110001001 0110", "B": "11101001111010011110", "F": "11111000111010001000", "D": "11101001100110011110"}
 
@@ -55,10 +57,74 @@ def rgb5a3(rows):
     return bytes(out)
 
 
-def banner():
+# The logo stands upright, one word below the other. These outlines cut out BAD (with "Conker's"), FUR and DAY, in pixels of the logo.
+WORDS = [[(8, 0), (150, 0), (150, 60), (131, 79), (106, 78), (103, 73), (80, 67.5), (66, 66), (24, 61), (8, 45)],
+         [(24, 61), (66, 66), (80, 67.5), (103, 73), (106, 78), (131, 79), (140, 90), (140, 131), (126, 130.5), (116, 128.5), (103, 127.5),
+          (83, 125), (64, 125), (50, 120), (22, 121)],
+         [(22, 121), (50, 120), (64, 125), (83, 125), (103, 127.5), (116, 128.5), (126, 130.5), (140, 131), (145, 192), (20, 192)]]
+# for each word: the logo's x at its left edge, the logo's y at its lower edge at the left and at the right, banner x at its left edge
+PLACES = [(28, 63, 79, 2), (28, 120, 131, 32.5), (28, 191, 189, 63.5)]
+SCALE_X, SCALE_Y, BOTTOM = 0.27, 0.33, 30
+SCRIBBLE = (10, 0, 2, 0.5, 0.56, 0.32)       # "Conker's": the logo's x and y, the banner's x and y, scale across and down
+
+
+def inside(outline, x, y):
+    odd = False
+    for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            odd = not odd
+    return odd
+
+
+def logo_image(rom):
+    """The game's logo with its three words side by side, 96x32."""
+    from cbfd.sprites import grid
+    logo = grid(rom, 2412, 5, 6, (0, 3, 32, 32))                        # 192 rows of 160 RGBA pixels
+    high, wide = logo.shape[:2]
+    # "Conker's" is written over BAD and would be a smudge at this size: take it off and draw it larger on its own
+    red = {(x, y) for y in range(43) for x in range(100)
+           if y < (43 if x < 35 else 27 if x < 72 else 36) and logo[y, x, 3] > 60 and logo[y, x, 0] > 125
+           and max(int(logo[y, x, 1]), int(logo[y, x, 2])) * 2.4 < logo[y, x, 0]}
+    clean = logo.copy()
+    near = {(x + i, y + k) for x, y in red for i in (-1, 0, 1) for k in (-1, 0, 1)}
+    for x, y in near:
+        if 0 <= x < wide and 0 <= y < high:
+            clean[y, x] = 0
+            below = [v for v in range(y, y + 18) if (x, v) not in near and logo[v, x, 3] > 200 and logo[v, x, 0] > 170]
+            if x >= 36 and y >= 13 and below:                            # over a letter: the nearest clean, bright pixel below
+                clean[y, x] = logo[below[0], x]
+    clean[30:52, 122:] = 0                                              # the trademark sign is too small to read
+    words = [[[inside(w, x + 0.5, y + 0.5) for x in range(wide)] for y in range(high)] for w in WORDS]
+    sx, sy, atx, aty, across, down = SCRIBBLE
+    n, rows = 6, []                                                     # n x n samples a pixel
+    for by in range(32):
+        row = []
+        for bx in range(96):
+            back = (22, 14 + by // 4, 30 + by // 2)
+            total = [0, 0, 0]
+            for k in range(n * n):
+                px, py, c = bx + (k % n + 0.5) / n, by + (k // n + 0.5) / n, back
+                for word, (left, low0, low1, at) in zip(words, PLACES):
+                    x = (px - at) / SCALE_X + left
+                    y = low0 + (low1 - low0) * (x - left) / 105 - (BOTTOM - py) / SCALE_Y
+                    if 0 <= x < wide and 0 <= y < high and word[int(y)][int(x)]:
+                        *p, a = (int(v) for v in clean[int(y), int(x)])
+                        c = tuple((v * a + o * (255 - a)) / 255 for v, o in zip(p, c))
+                x, y = (px - atx) / across + sx, (py - aty) / down + sy
+                if x >= 0 and y >= 0 and (int(x), int(y)) in red:
+                    c = (255, 40, 24)
+                elif x >= 0 and y >= 0 and (int(x), int(y)) in near:
+                    c = tuple(v * 0.45 for v in c)                       # a dark edge
+                total = [t + v for t, v in zip(total, c)]
+            row.append(tuple(round(t / (n * n)) for t in total))
+        rows.append(row)
+    return rows
+
+
+def banner(rom=None):
     def text(s, n):
         return s.encode("latin-1")[:n - 1].ljust(n, b"\0")
-    return (b"BNR1".ljust(0x20, b"\0") + rgb5a3(image(96)) + text("CBFD port", 0x20) + text("Homebrew", 0x20)
+    return (b"BNR1".ljust(0x20, b"\0") + rgb5a3(logo_image(rom) if rom else image(96)) + text("Conker's Bad Fur Day", 0x20) + text("Homebrew", 0x20)
             + text("Conker's Bad Fur Day, GameCube port", 0x40) + text("Unofficial homebrew, needs your own ROM", 0x40)
             + text("Recompiled from the Nintendo 64 ROM\nthat this disc was built with.", 0x80))
 
@@ -73,9 +139,11 @@ def header():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("--bin", "--header"):
+    if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("--bin", "--header"):
         sys.exit(__doc__)
     if sys.argv[1] == "--bin":
-        open(sys.argv[2], "wb").write(banner())
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+        from cbfd.rom import Rom
+        open(sys.argv[2], "wb").write(banner(Rom(sys.argv[3]) if len(sys.argv) == 4 else None))
     else:
         open(sys.argv[2], "w").write(header())

@@ -62,6 +62,9 @@ hardware test, which contains nothing from the game.
 `conker.iso`, renamed to `conker.gcm`, is **the whole game in one file**, with your ROM inside. On an SD card it needs no other file: the program finds the image on the card and reads the ROM from
 inside it. On a real console `conker.dol` was started and has read the ROM out of `conker.gcm`; choosing `conker.gcm` itself in Swiss has not been tried yet. `conker.dol` also takes a plain ROM file.
 
+**Banner.** The build makes the image's banner (96x32, shown by the console's menu and loaders) from the game's logo in your ROM: `port/tools/art.py` puts its three words side by side, because the logo
+stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it is [not used](../README.md#no-twelve-tales).
+
 ## How it works
 
 1. **Recompiler** (`cbfd/recomp.py`). Translates every function of the US build from MIPS to C, using the function boundaries, jump tables and names of the
