@@ -14,7 +14,7 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
 | Audio | Music, effects and speech play. The sound was listened to and found right |
 | Platform | SD card, disc image, ROM inside the disc image, controllers, saves, logs and crash screen work in Dolphin |
-| Real console | The hardware test passed 11 of 11. **The game itself has not run on a console yet** |
+| Real console | The hardware test passed 11 of 11, and the port starts and reads the ROM from an SD card. **Whether the game itself runs there is not known yet** |
 
 ## Speed
 

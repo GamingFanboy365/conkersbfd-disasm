@@ -111,6 +111,8 @@ SD card adapter in slot B, 1.9 GB card addressed by byte (the test's "port 2" is
 test had used that reader first; the game had not. Now command 16 (block length 512) goes before every read. Our software card for Dolphin had ignored that command, which is why no test showed it; it obeys it
 now and gives the same error with the old code.
 
+**Confirmed on the console:** with this change the game's own program reads the ROM from the same card in slot B, started from Swiss.
+
 At 32 MHz a read of 512 bytes takes 1.6 ms, of 4 KB 3.1 ms and of 32 KB 15.7 ms, so few large reads are much better than many small ones. The CPU is busy for most of it: 13.7 ms for 32 KB,
 or about 0.43 ms for each KB (the text of the test's log says 64 KB, which is wrong).
 
