@@ -179,6 +179,10 @@ extern const u16 rc_hash1[];
 typedef struct { u32 key; void *fn; } RcFn;
 extern const RcFn rc_hash2[];
 #include "rc_hash.h"
+/* recomp.py --capture: function `index` has been called often enough (port/tests/recomp/capture.c) */
+extern u32 *rc_left;
+void rc_enter(u32 index, u32 address, u64 registers, const u64 *values);
+
 RC_INLINE void *rc_lookup(u32 a)
 {
     u32 k = a & 0x01FFFFFFu, h = k >> 2;

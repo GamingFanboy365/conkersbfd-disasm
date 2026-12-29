@@ -101,22 +101,30 @@ v_mat_mul:
     addi 1, 1, 48
     blr
 
-/* void v_transform(Vert *out, const void *n64, const f32 *m, u32 count)
- * m: x and y columns row by row (8 numbers), w and -w column row by row (8 numbers), near w */
+/* void v_transform(Vert *out, const void *n64, const f32 *m, u32 count, f32 near)
+ * m: matrix, row by row. Registers: rows 0-3 of x and y in 0-3, of w and -w in 4-7 */
     .global v_transform
 v_transform:
     stwu 1, -32(1)
     stfd 14, 8(1)
     mtctr 6
+    fmr 14, 1
+    psq_l 4, 12(5), 1, F32
+    psq_l 5, 28(5), 1, F32
+    psq_l 6, 44(5), 1, F32
+    psq_l 7, 60(5), 1, F32
+    ps_neg 8, 4
     psq_l 0, 0(5), 0, F32
-    psq_l 1, 8(5), 0, F32
-    psq_l 2, 16(5), 0, F32
-    psq_l 3, 24(5), 0, F32
-    psq_l 4, 32(5), 0, F32
-    psq_l 5, 40(5), 0, F32
-    psq_l 6, 48(5), 0, F32
-    psq_l 7, 56(5), 0, F32
-    lfs 14, 64(5)
+    ps_neg 9, 5
+    psq_l 1, 16(5), 0, F32
+    ps_neg 10, 6
+    psq_l 2, 32(5), 0, F32
+    ps_neg 11, 7
+    psq_l 3, 48(5), 0, F32
+    ps_merge00 4, 4, 8
+    ps_merge00 5, 5, 9
+    ps_merge00 6, 6, 10
+    ps_merge00 7, 7, 11
     lis 11, 0x4400              /* bits of the condition register that mean: outside */
     ori 11, 11, 0x0888
 1:  psq_l 8, 0(4), 0, S16
@@ -295,14 +303,123 @@ v_light:
     bdnz 1b
     LIGHT_END
 
-/* the same, times the angle between the normal and the light's direction */
-    .global v_light_dir
-v_light_dir:
-    LIGHT_START
+/* void v_light2(LightWork *k, const Light *l, const Light *l2, u32 pairs, f32 one): two point lights at once */
+    .global v_light2
+v_light2:
+    stwu 1, -112(1)
+    stfd 14, 8(1)
+    stfd 15, 16(1)
+    stfd 16, 24(1)
+    stfd 17, 32(1)
+    stfd 18, 40(1)
+    stfd 19, 48(1)
+    stfd 20, 56(1)
+    stfd 21, 64(1)
+    stfd 22, 72(1)
+    stfd 23, 80(1)
+    stfd 24, 88(1)
+    mtctr 6
+    ps_merge00 7, 1, 1          /* one one */
+    lfs 0, 16(4)
+    lfs 1, 20(4)
+    lfs 2, 24(4)
+    lfs 3, 12(4)
+    lfs 4, 0(4)
+    lfs 5, 4(4)
+    lfs 6, 8(4)
+    lfs 15, 16(5)
+    lfs 16, 20(5)
+    lfs 17, 24(5)
+    lfs 18, 12(5)
+    lfs 19, 0(5)
+    lfs 20, 4(5)
+    lfs 21, 8(5)
+    addi 7, 3, 6*ROW
+1:  psq_l 8, 0(3), 0, F32
+    psq_l 9, ROW(3), 0, F32
+    psq_l 10, 2*ROW(3), 0, F32
+    ps_sub 11, 8, 0
+    ps_sub 22, 8, 15
+    ps_sub 12, 9, 1
+    ps_sub 23, 9, 16
+    ps_mul 11, 11, 11
+    addi 3, 3, 8
+    ps_mul 22, 22, 22
+    ps_sub 13, 10, 2
+    ps_sub 24, 10, 17
+    ps_madd 11, 12, 12, 11
+    psq_l 12, 0(7), 0, F32
+    ps_madd 22, 23, 23, 22
+    ps_madd 11, 13, 13, 11      /* distances squared */
+    psq_l 13, ROW(7), 0, F32
+    ps_madd 22, 24, 24, 22
+    psq_l 14, 2*ROW(7), 0, F32
+    ps_res 11, 11
+    ps_res 22, 22
+    ps_mul 11, 11, 3
+    ps_mul 22, 22, 18
+    ps_sub 8, 7, 11
+    ps_sub 9, 7, 22
+    ps_sel 11, 8, 11, 7
+    ps_sel 22, 9, 22, 7
+    ps_madd 12, 11, 4, 12
+    ps_madd 13, 11, 5, 13
+    ps_madd 14, 11, 6, 14
+    ps_madd 12, 22, 19, 12
+    ps_madd 13, 22, 20, 13
+    ps_madd 14, 22, 21, 14
+    psq_st 12, 0(7), 0, F32
+    psq_st 13, ROW(7), 0, F32
+    psq_st 14, 2*ROW(7), 0, F32
+    addi 7, 7, 8
+    bdnz 1b
+    lfd 14, 8(1)
+    lfd 15, 16(1)
+    lfd 16, 24(1)
+    lfd 17, 32(1)
+    lfd 18, 40(1)
+    lfd 19, 48(1)
+    lfd 20, 56(1)
+    lfd 21, 64(1)
+    lfd 22, 72(1)
+    lfd 23, 80(1)
+    lfd 24, 88(1)
+    addi 1, 1, 112
+    blr
+
+/* void v_lights_dir(LightWork *k, const Light *lights, const u32 *list, u32 n, u32 pairs, f32 one)
+ * the same as v_light for each light in the list (n is not 0), times the angle between the normal and the light's direction */
+    .global v_lights_dir
+v_lights_dir:
+    stwu 1, -96(1)
+    stfd 14, 8(1)
+    stfd 15, 16(1)
+    stfd 16, 24(1)
+    stfd 17, 32(1)
+    stfd 18, 40(1)
+    stfd 19, 48(1)
+    stfd 20, 56(1)
+    ps_merge00 7, 1, 1          /* one one */
+    ps_sub 18, 7, 7
+    mr 8, 3
+    mr 9, 4
+    addi 5, 5, -4
+2:  lwzu 4, 4(5)
+    mulli 4, 4, 40
+    mtctr 7
+    add 4, 4, 9
+    mr 3, 8
+    lfs 0, 16(4)
+    lfs 1, 20(4)
+    lfs 2, 24(4)
+    lfs 3, 12(4)
+    lfs 4, 0(4)
+    lfs 5, 4(4)
+    lfs 6, 8(4)
     lfs 15, 28(4)
     lfs 16, 32(4)
     lfs 17, 36(4)
-    ps_sub 18, 7, 7
+    addi 10, 3, 6*ROW
 1:  psq_l 8, 0(3), 0, F32
     psq_l 9, ROW(3), 0, F32
     psq_l 10, 2*ROW(3), 0, F32
@@ -317,25 +434,27 @@ v_light_dir:
     psq_l 8, 5*ROW(3), 0, F32
     ps_madd 19, 20, 16, 19
     ps_madd 11, 10, 10, 11
-    psq_l 12, 0(7), 0, F32
+    psq_l 12, 0(10), 0, F32
     ps_madd 19, 8, 17, 19
     addi 3, 3, 8
     ps_res 11, 11
-    psq_l 13, ROW(7), 0, F32
+    psq_l 13, ROW(10), 0, F32
     ps_mul 11, 11, 3
     ps_sel 19, 19, 19, 18
-    psq_l 14, 2*ROW(7), 0, F32
+    psq_l 14, 2*ROW(10), 0, F32
     ps_sub 8, 7, 11
     ps_sel 11, 8, 11, 7
     ps_mul 11, 11, 19
     ps_madd 12, 11, 4, 12
     ps_madd 13, 11, 5, 13
     ps_madd 14, 11, 6, 14
-    psq_st 12, 0(7), 0, F32
-    psq_st 13, ROW(7), 0, F32
-    psq_st 14, 2*ROW(7), 0, F32
-    addi 7, 7, 8
+    psq_st 12, 0(10), 0, F32
+    psq_st 13, ROW(10), 0, F32
+    psq_st 14, 2*ROW(10), 0, F32
+    addi 10, 10, 8
     bdnz 1b
+    addic. 6, 6, -1
+    bne 2b
     LIGHT_END
 
 /* void v_colour(Vert *out, const LightWork *k, const void *n64, u32 count, const f32 *c): min(sum, 255) * vertex colour + extra.

@@ -8,6 +8,7 @@ real console, see [Reports from a console](#reports-from-a-console). The game ha
 | Trap | Rule |
 | --- | --- |
 | **Data cache.** The disc drive, ARAM, audio, graphics chip and EXI devices read and write memory behind the CPU's cache | Flush (`DCFlushRange`) before hardware reads a buffer, invalidate (`DCInvalidateRange`) before the CPU reads what hardware wrote. Buffers for hardware are aligned to 32 bytes and a multiple of 32 bytes long, and share no cache line with other data |
+| **Uncached writes** (`0xC0000000`). On the console, writing one byte into the word `11223344` gave `FFAAFFFF` instead of `11AA3344`. Dolphin writes it correctly | Write RAM through the uncached address in whole 32-bit words only, never bytes or halfwords. Better: write through the cache and flush |
 | **Texture cache of the graphics chip** | `GX_InvalidateTexAll` or a region invalidate after texture memory is written again. Wait for the copy to finish before the CPU or a texture uses an EFB copy |
 | **Alignment.** Integer loads and stores may be unaligned; floating-point, `lmw`/`stmw` and `lwarx`/`stwcx.` accesses that are not on a 4-byte boundary cause an exception ([IBM 750CX manual](https://datasheets.chipdb.org/IBM/PowerPC/750/750cx_um3-17-05.pdf)). `dcbz` causes one on uncached memory. Paired singles are treated the same way here | Never read a float through a pointer that may be off by 1 to 3 bytes. Code for N64 `lwl`/`lwr` pairs uses integer registers |
 | **Memory is not zero at power-on** | Clear or set everything before use, N64 memory included. The test build fills memory with a pattern first |
@@ -54,7 +55,8 @@ because the loader left the video on. Below 16 MB the address is written as it i
   invalidate, and waits for its end without a limit. libogc 3.1.0 had another fault in the same place: it set the wrong bit and
   [kept old cache contents](https://github.com/KakarottoCake/Riftwii/pull/87).
 - **Resetting the L1 caches.** The flash invalidate bits of `HID0` (`ICFI`, `DCFI`) only work while the cache is on (same manual, table 2-4). Set them in the write that turns the caches on.
-- **Empty BSS.** A DOL whose BSS size is 0 may meet a loader with a loop that cannot do 0. Give it a small, harmless area.
+- **Memory after Swiss.** Nearly all of it was zero when our program started, so a green screen after Swiss only means that nothing was drawn. The command line had the right form, but its text was
+  zeros too (18 empty words), so do not rely on the program's path.
 - **Uncached drawing.** Flush a buffer before writing to it through `0xC0000000`, or zeros still in the cache land on top of the picture later.
 - **No endless waits.** Every wait for hardware at the start gets a limit and a message.
 
@@ -66,16 +68,16 @@ GameCube, Action Replay disc, Swiss (version not known), SD card adapter in slot
 
 | Program | Result | What it shows |
 | --- | --- | --- |
-| Hardware test 2, packed | Plain green | Nothing by itself |
+| Hardware test 2, packed | Plain green | It stopped before it drew anything |
 | Hardware test 3, packed, with bars | Two bars (white, yellow), rest black | Swiss started it, it unpacked itself and its checksum was right. It stopped between the jump to the program and libogc's `SYS_Init`: in `PPCEarlyInit`, the command line or the BSS |
 | **Hardware test 4**, packed, with the processor set-up in [`early.S`](platform/early.S) | **Runs: 11 passed, 0 failed** | The new set-up works on the console |
 
 Test 4 differs from test 3 in that set-up and in a flush before drawing on the screen. It switches power management off before the L2 reset and writes all of memory back first. Which of the two mattered is not
-known: the results of the comparison version with libogc's own start, and of a plain program with the same libogc, are still to come.
+known: the results of the comparison version with libogc's own start, and of a plain program with the same libogc, are still to come. The command line is not the reason: test 4 got the same kind and ran.
 
 ### Measured on the console
 
-NTSC, AV cable, 60.0 pictures per second. "Dolphin" is the same test there.
+NTSC, AV cable, 60.0 pictures per second, processor version (`PVR`) `00083410`, 486 MHz, bus 162 MHz, disc drive dated 2002-08-23. "Dolphin" is the same test there.
 
 | | Console | Dolphin |
 | --- | --- | --- |
@@ -93,9 +95,11 @@ SD card adapter in slot B, 1.9 GB card addressed by byte (the test's "port 2" is
 | Way of reading | Speed | One read of 4 KB |
 | --- | --- | --- |
 | libogc | 1259 KB/s | |
-| Ours, 16 MHz, copied by the CPU | 1341 KB/s | 4.2 ms, longest 4 |
-| **Ours, 32 MHz, copied by the CPU** | **2183 KB/s** | 3.1 ms, longest 3 |
+| Ours, 16 MHz, copied by the CPU | 1341 KB/s | 4.3 ms, longest 4.6 |
+| **Ours, 32 MHz, copied by the CPU** | **2183 KB/s** | 3.1 ms, longest 3.4 |
 | Ours, DMA, 16 and 32 MHz | checksum of the data wrong (error `400`); works in Dolphin | |
+
+At 32 MHz a read of 512 bytes takes 1.6 ms, of 4 KB 3.1 ms and of 32 KB 15.7 ms, so few large reads are much better than many small ones. The CPU is busy for most of it: 13.7 ms for 64 KB.
 
 ## The game's own checks
 

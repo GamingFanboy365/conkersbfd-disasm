@@ -1,19 +1,19 @@
 /* The vertex loops of gfx_ps.S in plain C: used on other machines, and in the strict build to check the fast ones */
 #include "gfx_int.h"
 
-void c_transform(Vert *o, const void *n64, const f32 *m, u32 count)
+void c_transform(Vert *o, const void *n64, const f32 *m, u32 count, f32 near)
 {
     const u8 *p = n64;
     for (u32 i = 0; i < count; i++, p += 16, o++) {
         const s16 *v = (const s16 *)p;
         f32 x = v[0], y = v[1], z = v[2], cx, cy, w;
-        cx = x * m[0] + y * m[2] + z * m[4] + m[6];
-        cy = x * m[1] + y * m[3] + z * m[5] + m[7];
-        w = x * m[8] + y * m[10] + z * m[12] + m[14];
+        cx = x * m[0] + y * m[4] + z * m[8] + m[12];
+        cy = x * m[1] + y * m[5] + z * m[9] + m[13];
+        w = x * m[3] + y * m[7] + z * m[11] + m[15];
         o->x = cx; o->y = cy; o->z = -w; o->w = w;
         o->rgba = *(const u32 *)(p + 12);
         o->st = *(const u32 *)(p + 8);
-        o->clip = (cx > w) | (cy > w) << 1 | (cx < -w) << 2 | (cy < -w) << 3 | (w < m[16]) << 4;
+        o->clip = (cx > w) | (cy > w) << 1 | (cx < -w) << 2 | (cy < -w) << 3 | (w < near) << 4;
     }
 }
 
@@ -58,7 +58,12 @@ static void lights(LightWork *k, const Light *l, u32 pairs, int dir)
     }
 }
 void c_light(LightWork *k, const Light *l, u32 pairs, f32 one) { (void)one; lights(k, l, pairs, 0); }
-void c_light_dir(LightWork *k, const Light *l, u32 pairs, f32 one) { (void)one; lights(k, l, pairs, 1); }
+void c_light2(LightWork *k, const Light *l, const Light *l2, u32 pairs, f32 one) { (void)one; lights(k, l, pairs, 0); lights(k, l2, pairs, 0); }
+void c_lights_dir(LightWork *k, const Light *l, const u32 *list, u32 n, u32 pairs, f32 one)
+{
+    (void)one;
+    while (n--) lights(k, &l[*list++], pairs, 1);
+}
 
 static u32 clamp255(f32 v) { return v <= 0 ? 0 : v >= 255 ? 255 : (u32)v; }
 
@@ -96,11 +101,12 @@ void c_mat_mul(f32 *out, const f32 *a, const f32 *b)
 }
 
 #if !defined(__gamecube__) || defined(GFX_PLAIN_C)
-void v_transform(Vert *o, const void *n64, const f32 *m, u32 count) { c_transform(o, n64, m, count); }
+void v_transform(Vert *o, const void *n64, const f32 *m, u32 count, f32 near) { c_transform(o, n64, m, count, near); }
 void v_eye(LightWork *k, const void *n64, const f32 *m, u32 count, const s8 *normals) { c_eye(k, n64, m, count, normals); }
 void v_base(LightWork *k, const f32 *a, const Light *l, u32 pairs) { c_base(k, a, l, pairs); }
 void v_light(LightWork *k, const Light *l, u32 pairs, f32 one) { c_light(k, l, pairs, one); }
-void v_light_dir(LightWork *k, const Light *l, u32 pairs, f32 one) { c_light_dir(k, l, pairs, one); }
+void v_light2(LightWork *k, const Light *l, const Light *l2, u32 pairs, f32 one) { c_light2(k, l, l2, pairs, one); }
+void v_lights_dir(LightWork *k, const Light *l, const u32 *list, u32 n, u32 pairs, f32 one) { c_lights_dir(k, l, list, n, pairs, one); }
 void v_colour(Vert *o, const LightWork *k, const void *n64, u32 count, const f32 *c) { c_colour(o, k, n64, count, c); }
 void v_mat_read(f32 *out, const void *n64) { c_mat_read(out, n64); }
 void v_mat_mul(f32 *out, const f32 *a, const f32 *b) { c_mat_mul(out, a, b); }

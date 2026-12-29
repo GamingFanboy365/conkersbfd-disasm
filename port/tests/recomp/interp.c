@@ -9,7 +9,7 @@ u32 itext_base[2], itext_end[2], steps, max_steps, *cover_new, cover_n;
 Undo *journal;
 u32 journal_n;
 jmp_buf fault_jmp;
-u32 junk, island[2];
+u32 junk, island[2], lowest_sp;
 int trace;
 int fault_kind, fault_size;
 u32 fault_org, fault_pc, fault_addr;
@@ -31,7 +31,7 @@ static u8 *at(u32 a, int n, int write)
     u32 p = a & 0xDFFFFFFFu;
     if (p >= 0x80000300u && p <= 0x80400000u - n)
         return im + (p & 0x3FFFFF);
-    if (!write && a >= island[0] && a + n <= island[1])
+    if (!write && a >= island[0] && a <= island[1] - n)
         return itext[1] + (a - itext_base[1]);
     return 0;
 }
@@ -65,10 +65,14 @@ void im_write(u32 a, u32 v, int n)
     }
 }
 
+static u32 below[16], below_n;      /* assembly functions store under the stack pointer first and then lower it */
+
 /* Checked effective address. base 0: a constant address, never the test's fault. */
 static u32 ea(u32 base, s32 off, int n, int align, int write)
 {
     u32 a = (u32)C->r[base] + off, p = a & 0xDFFFFFFFu;
+    if (write && base == 29 && off < 0)
+        below[below_n++ & 15] = a & ~3u;
     if (a & (align - 1))
         fault(FAULT_ALIGN, C->org[base], C->size[base], a);
     if (!at(a, n, write) || (p < 0x80003100u && !(p >= 0x80000300u && p < 0x80000320u) && p >= 0x80000000u))
@@ -393,8 +397,16 @@ static void step(u32 w)
     case 7: case 23: branch(w, s > 0, w >> 26 == 23); return;
     case 8: case 9:
         if (RT == 29 && RS == 29 && IMM < 0 && IMM > -0x4000)   /* a new stack frame: nothing in it is set yet */
-            for (a = (u32)s + IMM; a != (u32)s; a += 4)
-                im_write(a, junk, 4);
+            for (a = (u32)s + IMM; a != (u32)s; a += 4) {
+                int i;
+                for (i = 0; i < 16 && below[i] != a; i++) ;
+                if (i == 16)
+                    im_write(a, junk, 4);
+            }
+        if (RT == 29)
+            memset(below, 0, sizeof below);
+        if (RT == 29 && RS == 29 && (u32)s + (u32)IMM < lowest_sp)
+            lowest_sp = (u32)s + (u32)IMM;
         SETO(RT, W32((u32)s + (u32)IMM), c->org[RS], c->size[RS]); break;
     case 10: SET(RT, s < (s64)IMM); break;
     case 11: SET(RT, (u64)s < (u64)(s64)IMM); break;
@@ -441,6 +453,7 @@ static void step(u32 w)
 
 void interp(Cpu *c, u32 pc)
 {
+    memset(below, 0, sizeof below);
     c->pc = pc;
     while (c->pc != RETURN_PC) {
         u32 w = fetch(c->pc), at = c->pc;

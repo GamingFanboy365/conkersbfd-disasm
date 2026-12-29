@@ -2,8 +2,8 @@
 #define TEST_H
 #include "interp.h"
 /* in, out, wide: registers that go in, come out, and come out with 64 bits (bits 0-31 general, 32-63 floating point).
- * weak: v0 is only returned because a caller through a pointer might want it */
-typedef struct { u32 addr; const char *name; void (*run)(const Cpu *in, Cpu *out); u64 in, out, wide; u32 weak; } TestFn;
+ * wide_in: registers that go in with 64 bits. weak: v0 is only returned because a caller through a pointer might want it */
+typedef struct { u32 addr; const char *name; void (*run)(const Cpu *in, Cpu *out); u64 in, out, wide, wide_in; u32 weak; } TestFn;
 typedef struct { u32 addr; const char *name, *ret, *args; } TestHle;
 extern const TestFn test_fns[];
 extern const TestHle test_hles[];

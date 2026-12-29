@@ -34,6 +34,8 @@ void scr_attach(void *xfb, GXRModeObj *m)
     fb = MEM_K0_TO_K1(xfb);
     stride = VIDEO_PadFramebufferWidth(m->fbWidth) / 2;
     lines = m->xfbHeight;
+    /* the picture is drawn past the cache: lines still in it (zeros from the program's start) would overwrite it later */
+    DCFlushRange(xfb, stride * lines * 4);
     left = (m->fbWidth - SCR_COLS * 12) / 2 & ~1;
     top = (lines - SCR_ROWS * 16) / 2;
     back = SCR_BLACK;

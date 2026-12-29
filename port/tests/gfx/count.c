@@ -29,6 +29,7 @@ void __wrap_vtx_load(u32 phys, u32 first, u32 count)
 {
     __real_vtx_load(phys, first, count);
     if (!print) return;
+    vtx_settle();
     printf("V %06X %u\n", phys, count);
     for (u32 i = first; i < first + count; i++) {
         const Vert *v = &vtx_slot[i];

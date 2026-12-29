@@ -2,10 +2,12 @@
  *   block 0  banner and icon, never written again
  *   blocks 1 and 2: comment, then a copy of the EEPROM with number and check sum. They are written in turn, so that a card
  *                   pulled out or a power cut in the middle of a write leaves the older copy intact
+ * Nothing is written to a card without our file until the player says yes to it; the game works without that.
  * Slot B is never touched: the SD card adapter is there. Without a card the game runs without saving. */
 #include <stdio.h>
 #include <string.h>
 #include <malloc.h>
+#include <ogc/lwp_watchdog.h>
 #include "gc.h"
 #include "../include/port.h"
 #include "card_art.h"               /* card_banner, card_icon: made by tools/art.py */
@@ -22,6 +24,8 @@ static u8 *work, *buffer;
 static volatile int wanted, running, gone;
 static sem_t wake = LWP_SEM_NULL;
 static lwp_t thread = LWP_THREAD_NULL;
+static volatile int agreed;
+static volatile u64 asked;     /* a new file on the card is made only after the player's yes */
 static u32 number;
 static u8 written[2048];
 
@@ -101,6 +105,7 @@ static s32 create(card_file *f, const u8 *data)
     return e;
 }
 
+#define ASK 100
 static s32 save(const u8 *data)
 {
     static u8 on_card[2048];
@@ -108,6 +113,7 @@ static s32 save(const u8 *data)
     s32 e = mount();
     if (e) { if (e != CARD_ERROR_NOCARD) CARD_Unmount(SLOT); return e; }
     e = CARD_Open(SLOT, FILE_NAME, &f);
+    if (e == CARD_ERROR_NOFILE && !agreed) { CARD_Unmount(SLOT); return ASK; }
     if (e == CARD_ERROR_NOFILE) e = create(&f, data);
     else if (!e) { number = newest(&f, on_card); e = write_copy(&f, data); }
     if (!e) {
@@ -131,13 +137,25 @@ static void *save_main(void *arg)
         IRQ_Restore(level);
         if (memcmp(data, written, sizeof data)) {
             s32 e = save(data);
-            if (e) e = save(data);
-            if (e) { plat_log("save: error %d", (int)e); scr_message(why(e), 5); }
-            else { plat_log("save: number %u written", (unsigned)number); memcpy(written, data, sizeof data); }
+            if (e && e != ASK) e = save(data);
+            if (e != ASK) agreed = 0;       /* another card later: ask again */
+            if (e == ASK) { asked = gettime(); plat_log("save: asks for a new file"); scr_message("Save on card A (3 blocks)? X+Y+pad up: yes", 20); }
+            else if (e) { plat_log("save: error %d", (int)e); scr_message(why(e), 5); }
+            else { plat_log("save: number %u written", (unsigned)number); memcpy(written, data, sizeof data); scr_message("Saved on memory card A", 2); }
         }
         running = 0;
     }
     return arg;
+}
+
+void save_buttons(u16 held)
+{
+    u16 yes = PAD_BUTTON_X | PAD_BUTTON_Y | PAD_BUTTON_UP;
+    if (!asked || (held & yes) != yes) return;
+    if (ticks_to_millisecs(gettime() - asked) > 20000) { asked = 0; return; }      /* the question is gone; the next save asks again */
+    asked = 0;
+    agreed = 1;
+    plat_save_eeprom();
 }
 
 int save_busy(void) { return wanted || running; }

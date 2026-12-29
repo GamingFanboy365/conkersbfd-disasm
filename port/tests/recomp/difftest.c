@@ -1,7 +1,12 @@
 /* Differential test of the recompiled code: every function runs in the interpreter (interp.c) and as generated C, from the
  * same memory and registers. Memory, results, the stack pointer and the calls of runtime functions must be equal.
  *
- *   difftest <dir with text0.bin, text1.bin> <memory image, 4 MB> [-n tests per function] [-s seed] [-m k/n] [-v] [name...]
+ *   difftest <dir with text0.bin, text1.bin> <memory image, 4 MB> [-n tests per function] [-s seed] [-m k/n] [-c nested tests per function] [-x steps] [-v] [name...]
+ *
+ *   difftest <dir> -r <file of capture.c> [-m k/n] [-v] [name...]       the states of the running game
+ *
+ *   -k file: add the instructions that passed tests executed to this file (one byte for each), and name the test that gets
+ *   to a function first
  *
  * Arguments and a scratch area are random. When the interpreter faults, the value that led to the bad address is known
  * (interp.c follows it back to its memory cell or register), so it is replaced and the test starts again; this way the
@@ -9,6 +14,8 @@
 #define _GNU_SOURCE
 #include "test.h"
 #include "rc.h"
+#include "capture.h"
+#include <fcntl.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -17,13 +24,15 @@
 #include <sys/mman.h>
 #include <sys/time.h>
 #include <sys/wait.h>
+#include <ucontext.h>
 #include <unistd.h>
 
 #define RAM_SIZE 0x400000u
 #define IM(a) (*(u32 *)(im + ((a) & 0x3FFFFC)))
-#define SCRATCH 0x80200000u
+/* The N64 keeps game code at 0x802CC000-0x803B6000, which nothing else reads: free for scratch data and the stack */
+#define SCRATCH 0x80300000u
 #define SCRATCH_SIZE 0x10000u
-#define STACK_TOP 0x80230000u
+#define STACK_TOP 0x80330000u
 #define FIRST_SP (STACK_TOP - 0x400)
 #define TASK_RUN 0x150ADAF0u
 #define TASK_EXIT 0x150AE280u
@@ -55,6 +64,50 @@ static void log_call(int side, u32 id, const u32 *w, u32 n)
 static u8 get(u32 a, int in) { return in ? im_read(a, 1) : *(u8 *)a; }
 static void put(u32 a, u8 v, int in) { if (in) im_write(a, v, 1); else *(u8 *)a = v; }
 
+/* What a cartridge read gives: the real data, when the ROM is there (ROM=<file>, default roms/us.z64). */
+static const u8 *cart;
+static u32 cart_size;
+static void cart_dma(u32 from, u32 to, u32 size, int in)
+{
+    from &= 0x0FFFFFFE;
+    to = (to & 0x3FFFFF) | 0x80000000u;
+    size = (size + 1) & ~1u;
+    for (; cart && size && size <= RAM_SIZE; from += 4, to += 4, size -= size < 4 ? size : 4)
+        if (in && !(to & 3) && size >= 4) {
+            u32 v = 0;                  /* after the end: 0 */
+            if (from + 4 <= cart_size) memcpy(&v, cart + from, 4);
+            im_write(to, v, 4);
+        } else {
+            u32 i;
+            for (i = 0; i < 4 && i < size; i++) put(to + i, from + i < cart_size ? cart[from + i] : 0, in);
+        }
+}
+
+static u32 get32(u32 a, int in) { return in ? im_read(a, 4) : *(u32 *)a; }
+static void put32(u32 a, u32 v, int in) { if (in) im_write(a, v, 4); else *(u32 *)a = v; }
+
+/* Message queues without threads: words 2-5 of a queue are count, first, size and the messages. */
+static u32 send(u32 q, u32 msg, int in)
+{
+    u32 n = get32(q + 8, in), size = get32(q + 16, in);
+    if (n >= size || size > 1024) return -1;
+    put32(get32(q + 20, in) + 4 * ((get32(q + 12, in) + n) % size), msg, in);
+    put32(q + 8, n + 1, in);
+    return 0;
+}
+static u32 receive(u32 q, u32 to, u32 wait, int in)
+{
+    u32 n = get32(q + 8, in), i = get32(q + 12, in), size = get32(q + 16, in);
+    if (!n || n > size || size > 1024) {
+        if (to && wait) put32(to, 0, in);       /* a thread would wait */
+        return wait ? 0 : -1;
+    }
+    if (to) put32(to, get32(get32(q + 20, in) + 4 * i, in), in);
+    put32(q + 12, (i + 1) % size, in);
+    put32(q + 8, n - 1, in);
+    return 0;
+}
+
 u64 test_hle(u32 index, const u32 *w, u32 n, int in)
 {
     const char *s = test_hles[index].name;
@@ -71,6 +124,17 @@ u64 test_hle(u32 index, const u32 *w, u32 n, int in)
             else for (i = w[2]; i--;) put(d + i, get(f + i, in), in);
         }
         return d;
+    } else if (same(s, "osPiStartDma")) {
+        if (!w[2]) cart_dma(w[3], w[4], w[5], in);
+        return send(w[6], w[0], in);
+    } else if (same(s, "osSendMesg")) {
+        return send(w[0], w[1], in);
+    } else if (same(s, "osRecvMesg")) {
+        return receive(w[0], w[1], w[2], in);
+    } else if (same(s, "osPiRawStartDma")) {
+        if (!w[0]) cart_dma(w[1], w[2], w[3], in);
+    } else if (same(s, "cart_read_small")) {
+        cart_dma(w[0], w[1], w[2], in);
     } else if (same(s, "strlen")) {
         for (i = 0; get(w[0] + i, in); i++) ;
         return i;
@@ -91,6 +155,7 @@ void test_hook(u32 a, const u32 *w) { log_call(0, a, w, 4); }
 /* ---- the generated code, protected against bad accesses and endless loops */
 static sigjmp_buf escape;
 static char trouble[300];
+static int in_child;
 
 void plat_fatal(const char *f, ...)
 {
@@ -103,29 +168,40 @@ void plat_fatal(const char *f, ...)
 
 static void on_signal(int s, siginfo_t *i, void *u)
 {
-    (void)u;
-    snprintf(trouble, sizeof trouble, s == SIGALRM ? "endless loop" : "signal %d, address %p", s, i->si_addr);
+    if (!in_child) {
+        fprintf(stderr, "the test itself: signal %d at %08lX\n", s, ((ucontext_t *)u)->uc_mcontext.regs->nip);
+        _exit(3);
+    }
+    snprintf(trouble, sizeof trouble, s == SIGALRM ? "endless loop" : "signal %d, address %p, at %08lX", s, i->si_addr,
+        ((ucontext_t *)u)->uc_mcontext.regs->nip);
     siglongjmp(escape, 1);
 }
 
 /* In a child process: wrong code can also overwrite the test's own data. `ram` and `shared` are seen by both. */
 static struct { Cpu out; int ok; char trouble[300]; u32 ncalls; Call calls[LOG_MAX]; } *shared;
 
+/* NOFORK=1: no child process, and a call of this after each run, so that an instruction counter can be used (qemu plugin). */
+void __attribute__((noinline)) run_done(void) { __asm__ volatile(""); }
+
 static int run_compiled(const TestFn *f, const Cpu *in, Cpu *out)
 {
+    static int nofork = -1;
     int status;
     pid_t child;
+    if (nofork < 0)
+        nofork = getenv("NOFORK") != 0;
     memcpy(rt_boot_vars, im + 0x300, 32);
     shared->ok = 0;
     strcpy(shared->trouble, "the process ended");
     fflush(stdout);
-    child = fork();
+    child = nofork ? 0 : fork();
     if (child < 0) {
         perror("fork");
         exit(1);
     }
     if (!child) {
         struct itimerval t = { { 0, 0 }, { 2, 0 } };
+        in_child = 1;
         ncalls[0] = 0;
         shared->out = *in;
         if (!sigsetjmp(escape, 1)) {
@@ -136,9 +212,14 @@ static int run_compiled(const TestFn *f, const Cpu *in, Cpu *out)
             strcpy(shared->trouble, trouble);
         shared->ncalls = ncalls[0];
         memcpy(shared->calls, calls[0], ncalls[0] * sizeof(Call));
-        _exit(0);
+        if (!nofork)
+            _exit(0);
+        in_child = 0;
+        t.it_value.tv_sec = 0;
+        setitimer(ITIMER_REAL, &t, 0);
+        run_done();
     }
-    while (waitpid(child, &status, 0) < 0) ;
+    while (!nofork && waitpid(child, &status, 0) < 0) ;
     *out = shared->out;
     strcpy(trouble, shared->trouble);
     ncalls[0] = shared->ncalls;
@@ -163,6 +244,7 @@ static void undo(u32 to)
         synced = to;
 }
 
+#define JUNK 0x57ACCE00u                /* what the test puts where nothing was set */
 typedef struct { u32 addr, value; } Change;
 typedef struct {
     const TestFn *f;
@@ -175,12 +257,17 @@ typedef struct {
     u32 nlog;
 } Check;
 
+static u32 stack_low = STACK_TOP - 0x10000, stack_high = STACK_TOP;     /* the frames of the test */
+static int replay;                      /* 1: a state from the running game */
 static u32 passed_nested, failures, weak_results;
 static u32 *fn_failed;
 
+static int quiet;                       /* do not report */
 static void report(const TestFn *f, const char *what, ...)
 {
     va_list v;
+    if (quiet)
+        return;
     failures++;
     if (fn_failed[f - test_fns]++ < 2 || verbose) {
         printf("FAIL %08X %s: ", f->addr, f->name);
@@ -202,6 +289,8 @@ static void before(Check *k, const TestFn *f, const Cpu *c)
     k->sp = (u32)c->r[29];
     k->calls = ncalls[1];
     k->out = *c;
+    for (p = replay ? stack_low : k->sp - 0x4000; p < k->sp; p += 4)    /* new frames hold junk */
+        *(u32 *)p = JUNK;
     k->ok = run_compiled(f, c, &k->out);
     for (p = 0; p < RAM_SIZE; p += 4096)
         if (memcmp(ram + p, im + p, 4096))
@@ -236,13 +325,12 @@ static void add(u32 *bad, const char *f, ...)
 static const char *call_name(const Call *c) { return c->id < test_hle_count ? test_hles[c->id].name : "hook"; }
 
 /* Results that depend on values that the N64 code never set: found by running the interpreter twice with other junk */
-#define JUNK 0x57ACCE00u
 static u8 undefined[RAM_SIZE / 4];
 static u64 undefined_regs;
 static u8 undefined_args[LOG_MAX];      /* one bit per argument of each call */
 
-/* Frames can have other places in the generated code, so any two stack addresses are taken as equal. */
-static int on_stack(u32 a) { return a >= STACK_TOP - 0x10000 && a < STACK_TOP; }
+/* Frames can have other places in the generated code, so any two addresses in them are taken as equal. */
+static int on_stack(u32 a) { return a >= stack_low && a < stack_high; }
 static int same_call(const Call *x, const Call *y, u32 n)
 {
     u32 i;
@@ -250,6 +338,18 @@ static int same_call(const Call *x, const Call *y, u32 n)
         if (x->w[i] != y->w[i] && !(on_stack(x->w[i]) && on_stack(y->w[i])) && !(undefined_args[n] >> i & 1))
             return 0;
     return x->id == y->id;
+}
+
+/* Saved return addresses are not in the generated code: 0xDEAD0000 from the test, or the place after a jal. */
+static int return_address(u32 a, u32 v)
+{
+    u32 i;
+    if (v == 0xDEAD0000)
+        return 1;
+    for (i = 0; i < 2; i++)
+        if (!(v & 3) && v >= itext_base[i] + 8 && v < itext_end[i])
+            return *(u32 *)(itext[i] + (v - 8 - itext_base[i])) >> 26 == 3 && a > stack_low && a < stack_high + 0x1000;
+    return 0;
 }
 
 /* The interpreter is done with the same call: compare. */
@@ -266,23 +366,27 @@ static int after(Check *k, const Cpu *c)
     textn = 0;
     for (i = journal_n; i-- > k->journal;)
         first[(journal[i].addr & 0x3FFFFF) >> 2] = 1 + i;
-#define DEAD(a) ((a) >= k->sp - 0x8000 && (a) < k->sp + 16)     /* below the caller's frame, and its argument slots */
+#define DEAD(a) ((a) >= stack_low && (a) < k->sp + 16)     /* below the caller's frame, and its argument slots */
     for (i = 0; i < k->changes; i++) {
         u32 a = k->change[i].addr;
         if (IM(a) != k->change[i].value && !(on_stack(IM(a)) && on_stack(k->change[i].value)) && !DEAD(a) && !undefined[(a & 0x3FFFFF) >> 2])
-            add(&bad, " [%08X] %08X not %08X", a, k->change[i].value, IM(a));
+            if (!return_address(a, IM(a)))
+                add(&bad, " [%08X] %08X not %08X", a, k->change[i].value, IM(a));
         first[(a & 0x3FFFFF) >> 2] = 0;
     }
     for (i = k->journal; i < journal_n; i++) {      /* words that only the interpreter changed */
         u32 a = journal[i].addr, *o = &first[(a & 0x3FFFFF) >> 2];
         if (*o && journal[*o - 1].old != IM(a) && !DEAD(a) && !undefined[(a & 0x3FFFFF) >> 2])
-            add(&bad, " [%08X] kept %08X, not %08X", a, journal[*o - 1].old, IM(a));
+            if (!return_address(a, IM(a)))
+                add(&bad, " [%08X] kept %08X, not %08X", a, journal[*o - 1].old, IM(a));
         *o = 0;
     }
     for (r = 0; r < 64; r++)
         if (f->out >> r & 1 && !(undefined_regs >> r & 1)) {
             u64 a = r < 32 ? (u64)k->out.r[r] : k->out.f[r - 32], b = r < 32 ? (u64)c->r[r] : c->f[r - 32];
             if (!(f->wide >> r & 1)) {
+                if (r < 32 && (s64)b != (s32)b)
+                    add(&bad, " r%u is cut from %llX", r, b);
                 a = (u32)a;
                 b = (u32)b;
             }
@@ -376,7 +480,8 @@ static int do_hle(Cpu *c, u32 a)
 }
 
 static u32 nested_max, *nested_count, task_depth;
-static u32 canon(u32 a) { return a >> 24 == 0x10 ? a + 0x70000000u : a; }
+/* boot code is at 0x80000000 and 0x10000000; a jal from there to the game code goes to 0x15000000 */
+static u32 canon(u32 a) { return a >> 24 == 0x10 ? a + 0x70000000u : a >> 24 == 0x85 ? a - 0x70000000u : a; }
 
 u32 interp_enter(Cpu *c, u32 a)
 {
@@ -409,6 +514,8 @@ int interp_call(Cpu *c, u32 a)
     Check k;
     s64 ra;
     a = canon(a);
+    if (a == 0x150AC1C4)                /* character_collide_walls_start returns through t0 */
+        return 0;
     if (!nested_max || task_depth || a == TASK_RUN || (n = find_fn(a)) < 0 || nested_count[n] >= nested_max)
         return 0;
     nested_count[n]++;
@@ -472,7 +579,7 @@ static int repair(Cpu *first)
     else if (o <= 64)
         first->f[o - 33] = v;
     else {
-        if (o >= FIRST_SP - 0x8000 && o < FIRST_SP + 16)
+        if (o >= (replay ? lowest_sp : FIRST_SP - 0x8000) && o < (replay ? (u32)first->r[29] : FIRST_SP) + 16)
             return 0;                   /* a local variable that was never set */
         for (q = 0; q < npokes && pokes[q].addr != o; q++) ;
         if (q == 256)
@@ -508,7 +615,7 @@ static int run_interp(const TestFn *f, Cpu *first, Cpu *c, u32 base, u32 value)
     steps = task_depth = ncalls[1] = 0;
     set_junk(f, first, value);
     *c = *first;
-    trace = verbose > 2 && value == JUNK;
+    trace = verbose > 2;
     if (setjmp(fault_jmp))
         return 0;
     for (i = 0; i < npokes; i++)
@@ -546,12 +653,16 @@ static void load_state(const State *s, u32 base)
         IM(s->log[i].addr) = s->now[i];
 }
 
-/* 1: equal, -1: different, 0: the interpreter did not get to the end, 2: what it does depends on undefined values */
-static int test_one(int n, u32 seed)
+static const char *cover_file;
+static void uncover(u32 n) { while (cover_n > n) cover[cover_new[--cover_n]] = 0; }
+
+/* 1: equal, -1: different, 0: the interpreter did not get to the end, 2: what it does depends on undefined values.
+ * given: registers and stack pointer of a captured state, or 0 for random ones. */
+static int test_one(int n, u32 seed, const Cpu *given)
 {
     const TestFn *f = &test_fns[n];
     static Cpu c, c2, first;
-    static u32 tries, base, covered, nsteps, j, spent;
+    static u32 path, tries, base, covered, nsteps, j, spent;
     static int result;
     static Check k;
     u32 i;
@@ -562,24 +673,39 @@ static int test_one(int n, u32 seed)
     if (!rng)
         rng = 1;
     memset(&first, 0, sizeof first);
+    if (given) {
+        first = *given;
+        stack_low = (u32)first.r[29] - 0x2000;      /* for the nested calls; exact after the first run */
+        stack_high = (u32)first.r[29];
+        for (i = 0; i < 32; i++) {
+            first.org[i] = f->in >> i & 1 ? 1 + i : 0;
+            first.size[i] = 4;
+            first.forg[i] = f->in >> (32 + i) & 1 ? 33 + i : 0;
+        }
+    }
     for (i = 1; i < 32; i++) {
-        if (f->in >> i & 1) {
+        if (!given && f->in >> i & 1) {
             u32 r = rnd() % 100;
             first.r[i] = (s32)(r < 55 ? rnd() & 7 : r < 65 ? rnd() & 0xFF : r < 70 ? rnd() : r < 75 ? small_float() : pointer());
+            if (f->wide_in >> i & 1 && rnd() & 1)
+                first.r[i] = (s64)((u64)rnd() << 32 | rnd());
             first.org[i] = 1 + i;
             first.size[i] = 4;
         }
     }
     for (i = 0; i < 32; i++) {
-        if (f->in >> (32 + i) & 1) {
+        if (!given && f->in >> (32 + i) & 1) {
             first.f[i] = small_float();
+            if (f->wide_in >> (32 + i) & 1)
+                first.f[i] = (u64)(0x3FF00000 | (rnd() & 0x803FFFFF)) << 32 | rnd();
             first.forg[i] = 33 + i;
         }
     }
-    first.r[29] = (s32)FIRST_SP;
+    if (!given)
+        first.r[29] = (s32)FIRST_SP;
     first.r[31] = (s32)RETURN_PC;
     first.fcsr = 0x01000800;
-    if (!setjmp(fault_jmp)) {
+    if (!given && !setjmp(fault_jmp)) {
         for (i = 0; i < SCRATCH_SIZE; i += 4)
             im_write(SCRATCH + i, random_word(), 4);
         for (i = 16; i < 0x40; i += 4)
@@ -587,6 +713,8 @@ static int test_one(int n, u32 seed)
     }
     base = journal_n;
     for (tries = 0; ; tries++) {
+        lowest_sp = (u32)first.r[29];
+        uncover(covered);
         if (run_interp(f, &first, &c, base, JUNK))
             break;
         if (verbose > 1)
@@ -595,12 +723,24 @@ static int test_one(int n, u32 seed)
             goto end;
     }
     save_state(&k1, base);
+    if (given) {
+        stack_low = lowest_sp;
+        stack_high = (u32)first.r[29];
+    }
     nsteps = steps;
     trace = 0;
     /* again with other junk: what differs depends on undefined values */
-    result = 2;
-    if (!run_interp(f, &first, &c2, base, ~JUNK) || ncalls[1] != k1.ncalls || steps != nsteps)
-        goto end;
+    path = cover_n;                     /* the compiled code sees the first junk, only that way counts */
+    if (!run_interp(f, &first, &c2, base, ~JUNK) || ncalls[1] != k1.ncalls || steps != nsteps) {
+        if (verbose > 1)
+            printf("  %u steps, %u with other junk (fault %d at %08X)\n", nsteps, steps, fault_kind, fault_pc);
+        uncover(path);
+        quiet = 1;                  /* the way through the code depends on them: equal only if both see the same junk */
+        k2.n = 0;
+        undo(base);
+        goto compare;
+    }
+    uncover(path);
     undefined_regs = 0;
     for (i = 0; i < 32; i++)
         undefined_regs |= (u64)(c.r[i] != c2.r[i]) << i | (u64)(c.f[i] != c2.f[i]) << (32 + i);
@@ -617,12 +757,11 @@ static int test_one(int n, u32 seed)
     for (i = 0; i < k2.n; i++) seen2[(k2.log[i].addr & 0x3FFFFF) >> 2] = 1;
     for (i = 0; i < k1.n; i++) { u32 a = (k1.log[i].addr & 0x3FFFFF) >> 2; undefined[a] = !seen2[a] || state1[a] != state2[a]; }
     for (i = 0; i < k2.n; i++) { u32 a = (k2.log[i].addr & 0x3FFFFF) >> 2; undefined[a] = !seen1[a] || state1[a] != state2[a]; }
+compare:
     /* now the generated code from the same start, then back to the interpreter's end state, and compare */
     if (!setjmp(fault_jmp)) {
         for (i = 0; i < npokes; i++)
             im_write(pokes[i].addr, pokes[i].value, pokes[i].size);
-        for (i = 0; i < 0x4000; i += 4)
-            im_write(FIRST_SP - 0x4000 + i, JUNK, 4);
     }
     set_junk(f, &first, JUNK);
     before(&k, f, &first);
@@ -630,7 +769,8 @@ static int test_one(int n, u32 seed)
     load_state(&k1, base);
     k.journal = base + npokes;
     k.calls = 0;
-    result = after(&k, &c) ? 1 : -1;
+    result = after(&k, &c) ? 1 : quiet ? 2 : -1;
+    quiet = 0;
     drop(&k);
     if (result < 0 && fn_failed[n] < 3)
         printf("     seed %u, %u repairs, %u steps\n", seed, tries, nsteps);
@@ -640,10 +780,66 @@ static int test_one(int n, u32 seed)
     memset(undefined_args, 0, k1.ncalls);
 end:
     if (result != 1)
-        while (cover_n > covered)
-            cover[cover_new[--cover_n]] = 0;
+        uncover(covered);
+    if (cover_file && result == 1)      /* the first passed test that gets to a function */
+        for (i = covered; i < cover_n; i++) {
+            u32 k0 = (itext_end[0] - itext_base[0]) >> 2, o = cover_new[i], m;
+            m = find_fn(o < k0 ? itext_base[0] + 4 * o : itext_base[1] + 4 * (o - k0));
+            if ((int)m >= 0)
+                printf("REACH %s through %s call %u\n", test_fns[m].name, f->name, seed);
+        }
     undo(0);
     return result;
+}
+
+/* The states of a capture file, one after the other. Memory stays at the state between tests. */
+static void replay_file(const char *name, u32 part, u32 parts, char **names, u32 named)
+{
+    static u8 page[4096];
+    static u32 pages[RAM_SIZE / 4096];
+    static u64 value[64];
+    static Cpu c;
+    CaptureHead h;
+    u32 i, j, k;
+    FILE *f = fopen(name, "rb");
+    if (!f) {
+        perror(name);
+        exit(1);
+    }
+    replay = 1;
+    while (fread(&h, sizeof h, 1, f) == 1 && h.magic == CAPTURE_MAGIC) {
+        int n = find_fn(h.address), hit = !named, r;
+        if (fread(value, 8, h.args, f) != h.args || fread(pages, 4, h.pages, f) != h.pages)
+            break;
+        for (i = 0; i < h.pages; i++) {
+            if (fread(page, 4096, 1, f) != 1)
+                return;
+            memcpy(im + 4096 * pages[i], page, 4096);
+            memcpy(ram + 4096 * pages[i], page, 4096);
+        }
+        for (k = 0; k < named; k++)
+            hit |= n >= 0 && same(names[k], test_fns[n].name);
+        if (n < 0 || n % parts != part || !hit)
+            continue;
+        memcpy(im + 0x300, h.boot, 32);
+        memcpy(ram + 0x300, h.boot, 32);
+        memset(&c, 0, sizeof c);
+        for (i = j = 0; i < 64; i++)
+            if (h.registers >> i & 1) {
+                if (i < 32)
+                    c.r[i] = test_fns[n].wide_in >> i & 1 ? (s64)value[j++] : (s32)value[j++];
+                else
+                    c.f[i - 32] = value[j++];
+            }
+        c.r[29] = (s32)h.sp;
+        r = test_one(n, h.call, &c);
+        total[r == 1 ? 0 : r < 0 ? 1 : r == 2 ? 3 : 2]++;
+        fn_passed[n] |= r == 1;
+        if (verbose)
+            printf("%s call %u: %s, %u steps\n", test_fns[n].name, h.call,
+                r == 1 ? "same" : r == 2 ? "undefined values" : r < 0 ? "DIFFERENT" : "not run to the end", steps);
+    }
+    fclose(f);
 }
 
 static void map_at(u32 a, u32 n, int file)
@@ -661,11 +857,17 @@ int main(int argc, char **argv)
     u32 tests = 4, seed = 1, part = 0, parts = 1, i, k, named = 0, p = 0, q = 0, x = 0, words;
     stack_t ss = { .ss_sp = stack, .ss_size = sizeof stack };
     struct sigaction sa;
-    char path[500];
+    char path[500], **names = calloc(argc, sizeof *names);
     FILE *f;
     if (argc < 3)
         return 2;
     im = mmap(0, RAM_SIZE, 3, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    k = open(getenv("ROM") ? getenv("ROM") : "roms/us.z64", O_RDONLY);
+    if ((int)k >= 0) {
+        cart_size = lseek(k, 0, SEEK_END);
+        cart = mmap(0, cart_size, PROT_READ, MAP_PRIVATE, k, 0);
+        if (cart == MAP_FAILED) cart = 0;
+    }
     shared = mmap(0, sizeof *shared, 3, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     k = memfd_create("ram", 0);
     if (ftruncate(k, RAM_SIZE))
@@ -688,13 +890,15 @@ int main(int argc, char **argv)
             return 1;
         fclose(f);
     }
-    f = fopen(argv[2], "rb");
-    if (!f || fread(im, 1, RAM_SIZE, f) != RAM_SIZE) {
-        perror(argv[2]);
-        return 1;
+    if (!same(argv[2], "-r")) {
+        f = fopen(argv[2], "rb");
+        if (!f || fread(im, 1, RAM_SIZE, f) != RAM_SIZE) {
+            perror(argv[2]);
+            return 1;
+        }
+        fclose(f);
+        memcpy(ram, im, RAM_SIZE);
     }
-    fclose(f);
-    memcpy(ram, im, RAM_SIZE);
     journal = malloc(sizeof(Undo) * JOURNAL_MAX);
     words = (itext_end[0] - itext_base[0] + itext_end[1] - itext_base[1]) / 4;
     cover = calloc(words, 1);
@@ -710,22 +914,30 @@ int main(int argc, char **argv)
     for (i = 0; i < sizeof signals / sizeof *signals; i++)
         sigaction(signals[i], &sa, 0);
     setvbuf(stdout, 0, _IOLBF, 0);
-    for (i = 3; i < (u32)argc; i++) {
+    for (i = same(argv[2], "-r") ? 4 : 3; i < (u32)argc; i++) {
         if (same(argv[i], "-n")) tests = atoi(argv[++i]);
         else if (same(argv[i], "-s")) seed = atoi(argv[++i]);
         else if (same(argv[i], "-c")) nested_max = atoi(argv[++i]);
         else if (same(argv[i], "-m")) sscanf(argv[++i], "%u/%u", &part, &parts);
+        else if (same(argv[i], "-x")) max_steps = atoi(argv[++i]);
         else if (same(argv[i], "-v")) verbose++;
-        else argv[3 + named++] = argv[i];
+        else if (same(argv[i], "-k")) cover_file = argv[++i];
+        else names[named++] = argv[i];
     }
-    for (i = 0; i < test_fn_count; i++) {
+    if (cover_file && (f = fopen(cover_file, "rb"))) {
+        if (fread(cover, 1, words, f) != words) return 1;
+        fclose(f);
+    }
+    if (same(argv[2], "-r"))
+        replay_file(argv[3], part, parts, names, named);
+    for (i = 0; i < test_fn_count && !replay; i++) {
         int hit = !named;
         for (k = 0; k < named; k++)
-            hit |= same(argv[3 + k], test_fns[i].name);
+            hit |= same(names[k], test_fns[i].name);
         if (!hit || i % parts != part || test_fns[i].addr == TASK_EXIT)
             continue;
         for (k = 0; k < tests; k++) {
-            int r = test_one(i, seed + k);
+            int r = test_one(i, seed + k, 0);
             total[r == 1 ? 0 : r < 0 ? 1 : r == 2 ? 3 : 2]++;
             fn_passed[i] |= r == 1;
             if (verbose)
@@ -743,6 +955,10 @@ int main(int argc, char **argv)
     printf("%u results in v0 differ that no known caller uses\n", weak_results);
     if (nested_max)
         printf("calls inside them: %u the same\n", passed_nested);
+    if (cover_file && (f = fopen(cover_file, "wb"))) {
+        fwrite(cover, 1, words, f);
+        fclose(f);
+    }
     printf("functions: %u with a passed test, %u with a difference; %u instructions covered by passed tests\n", p, q, x);
     return failures != 0;
 }

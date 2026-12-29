@@ -33,6 +33,7 @@ extern u32 journal_n;
 extern u32 junk;                /* what unset registers and new stack frames hold */
 extern u32 island[2];           /* the only part of the game segment that is data */
 
+extern u32 lowest_sp;           /* lowest stack pointer so far */
 extern int trace;               /* print each instruction with its result */
 extern jmp_buf fault_jmp;
 extern int fault_kind, fault_size;

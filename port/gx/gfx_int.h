@@ -15,7 +15,9 @@
 #define SIDE_H 64
 #define SCALE_X ((f32)EFB_W / PIC_W)
 #define SCALE_Y ((f32)EFB_H / PIC_H)
+#ifndef FIFO_SIZE
 #define FIFO_SIZE (256 * 1024)
+#endif
 #ifndef TEX_POOL_SIZE
 #define TEX_POOL_SIZE (1536 * 1024)
 #endif
@@ -110,6 +112,7 @@ void vtx_reset(void);
 void vtx_matrix(u32 w0, u32 phys);
 void vtx_pop(u32 count);
 void vtx_light_count(u32 bytes);
+void vtx_settle(void);                  /* before something changes that colours of loaded vertices depend on */
 void vtx_lights_changed(void);
 void vtx_light_load(u32 offset, u32 phys, u32 bytes);
 void vtx_eye_word(u32 offset, u32 value);
@@ -123,11 +126,12 @@ typedef struct { f32 a[12][68]; } __attribute__((aligned(32))) LightWork;
 void gfx_ps_begin(u32 save[4]);
 void gfx_ps_end(const u32 save[4]);
 #define VTX_LOOPS(p) \
-    void p##transform(Vert *o, const void *n64, const f32 *m, u32 count); \
+    void p##transform(Vert *o, const void *n64, const f32 *m, u32 count, f32 near); \
     void p##eye(LightWork *k, const void *n64, const f32 *m, u32 count, const s8 *normals); \
     void p##base(LightWork *k, const f32 *ambient, const Light *directional, u32 pairs); \
     void p##light(LightWork *k, const Light *l, u32 pairs, f32 one); \
-    void p##light_dir(LightWork *k, const Light *l, u32 pairs, f32 one); \
+    void p##light2(LightWork *k, const Light *l, const Light *l2, u32 pairs, f32 one); \
+    void p##lights_dir(LightWork *k, const Light *l, const u32 *list, u32 lights, u32 pairs, f32 one); \
     void p##colour(Vert *o, const LightWork *k, const void *n64, u32 count, const f32 *c); \
     void p##mat_read(f32 *out, const void *n64); \
     void p##mat_mul(f32 *out, const f32 *a, const f32 *b);

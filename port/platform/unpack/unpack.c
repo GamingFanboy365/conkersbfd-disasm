@@ -1,6 +1,7 @@
 /* First stage of the packed DOL. Sits at the usual start address 0x80003100 with the deflate-compressed program behind it,
  * so that simple loaders can start it; unpacks the program to 0x80400000 and up, checks it and jumps to it.
  * Needs nothing from the loader but RAM at 0x80000000 and a running CPU. */
+#include "../bars.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
@@ -28,7 +29,7 @@ static u8 command[1024] __attribute__((aligned(32)));
 
 static void fail(void)
 {
-    *(volatile u32 *)0xCC003024 = 0;        /* reset: the file was damaged on its way here */
+    bars(16);                               /* a bar far below the others: the file was damaged on its way here */
     for (;;) ;
 }
 
@@ -95,6 +96,12 @@ __attribute__((noreturn, used)) void unpack(void)
 {
     static const u8 order[19] = { 16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15 };
     extern u8 bss_start[], bss_end[];
+    /* caches on, if the loader left them off */
+    u32 hid0;
+    __asm__ volatile("mfspr %0,1008" : "=r"(hid0));
+    if (!(hid0 & 0x8000)) __asm__ volatile("isync; mtspr 1008,%0; mtspr 1008,%1; isync" ::"r"(hid0 | 0x8800), "r"(hid0 | 0x8000));
+    if (!(hid0 & 0x4000)) __asm__ volatile("sync; mtspr 1008,%0; mtspr 1008,%1; sync" ::"r"(hid0 | 0xC400), "r"(hid0 | 0xC000));
+    bars(1);
     for (volatile u8 *p = bss_start; p < bss_end; p++) *p = 0;
     for (u32 i = 0; i < 256; i++) { u32 c = i; for (int k = 0; k < 8; k++) c = c & 1 ? c >> 1 ^ 0xEDB88320u : c >> 1; crc_tab[i] = c; }
     /* the command line may lie where the program goes */
@@ -144,6 +151,7 @@ __attribute__((noreturn, used)) void unpack(void)
         for (u32 a = payload.part[i].address & ~31u; a < payload.part[i].address + payload.part[i].length; a += 32)
             __asm__ volatile("dcbf 0,%0; sync; icbi 0,%0" ::"r"(a));
     __asm__ volatile("sync; isync");
+    bars(2);
     ((void (*)(void))payload.entry)();
     for (;;) ;
 }

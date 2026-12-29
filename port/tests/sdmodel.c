@@ -172,7 +172,23 @@ void model_dma(void *p, u32 n)
 
 #define WRAP(r, name, args, call, mine) r __real_##name args; r __wrap_##name args { if (chn != MODEL_CHANNEL) return __real_##name call; find(); mine }
 WRAP(s32, EXI_ProbeEx, (s32 chn), (chn), return model_absent ? 0 : 1;)
-WRAP(s32, EXI_GetID, (s32 chn, s32 dev, u32 *id), (chn, dev, id), *id = 0xFFFFFFFF; return 1;)
+/* running time once a minute: shows how long a test really was, whatever the speed of the emulator */
+static void minute(syswd_t w, void *arg)
+{
+    static int n;
+    (void)w, (void)arg;
+    SYS_Report("model: %d min\n", ++n);
+}
+static s32 get_id(u32 *id)
+{
+    static syswd_t alarm;
+    static struct timespec t = {60, 0};
+    static int on;
+    if (!on++ && SYS_CreateAlarm(&alarm) == 0) SYS_SetPeriodicAlarm(alarm, &t, &t, minute, NULL);
+    *id = 0xFFFFFFFF;
+    return 1;
+}
+WRAP(s32, EXI_GetID, (s32 chn, s32 dev, u32 *id), (chn, dev, id), return get_id(id);)
 WRAP(s32, EXI_Lock, (s32 chn, s32 dev, EXICallback cb), (chn, dev, cb), return 1;)
 WRAP(s32, EXI_LockSync, (s32 chn, s32 dev), (chn, dev), return 1;)
 WRAP(s32, EXI_Unlock, (s32 chn), (chn), return 1;)

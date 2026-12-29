@@ -22,6 +22,8 @@ def pack(dol, stub):
         sys.exit(f"the packed program is {len(body)} bytes, {BASE + len(body) - LIMIT} too many")
     head = [0] * 64
     head[0], head[18], head[36], head[56] = 0x100, BASE, len(body), BASE
+    # A loader may clear this area with a loop that cannot do 0 bytes, so never leave it empty. Nothing is there yet.
+    head[54], head[55] = LIMIT, 0x100
     return struct.pack(">64I", *head) + body, len(data)
 
 

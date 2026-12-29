@@ -10,6 +10,10 @@ static inline void bars(unsigned step)          /* 1... */
     volatile unsigned *fb = (volatile unsigned *)(0xC0000000u + BARS_AT);
     volatile unsigned short *vi = (volatile unsigned short *)0xCC002000u;
     unsigned line = 1440 / 4;                   /* bars are counted in bytes, so the width of the mode does not matter */
+    if (step == 1) {                            /* what the loader left in the cache must not land on the picture later */
+        for (unsigned a = 0x80000000u + BARS_AT; a < 0x80000000u + BARS_AT + 576 * 1440; a += 32) __asm__ volatile("dcbf 0,%0" ::"r"(a));
+        __asm__ volatile("sync");
+    }
     if (step == 1) for (unsigned i = 0; i < 576 * line; i++) fb[i] = 0x10801080u;
     for (unsigned i = (step * 24 - 8) * line; i < (step * 24 + 8) * line; i++) fb[i] = colour[(step - 1) & 7];
     vi[0x1C / 2] = BARS_AT >> 16; vi[0x1E / 2] = BARS_AT & 0xFFFF;      /* top and bottom field: the same picture */
@@ -18,11 +22,11 @@ static inline void bars(unsigned step)          /* 1... */
     if (step == STOP_AT) for (;;) ;
 #endif
 }
-/* step 3. Without the unpacker (plain DOL) nobody has made the first two bars and the empty picture yet */
-static inline void bars_program(void)
+/* step 3 or 4, called by early.S. Without the unpacker (plain DOL) nobody has made the first two bars and the empty picture yet */
+static inline void bars_program(unsigned step)
 {
     volatile unsigned *fb = (volatile unsigned *)(0xC0000000u + BARS_AT);
     if (fb[16 * 360] != 0xEB80EB80u || fb[40 * 360] != 0xD210D292u) { bars(1); bars(2); }
-    bars(3);
+    bars(step);
 }
 #endif

@@ -1047,13 +1047,16 @@ class Recompiler:
             if saves and (o, n) not in read and not overlap(o, n, read):
                 gone.update(id(i) for i in v)
                 continue
+            # above the function's own frame: assembly helpers work in the frame of their caller; compiled code only has its
+            # own argument slots there, which its callers do not look at
+            if o >= 0 and (o >= 16 or self.special(f.addr)):
+                continue
             if self.plain or self.exposed(f, o, n) or any(s is None and m or s is not None and s <= o + n and o < s + m for s, m in calls):
                 continue
             if (o, n) not in read and not overlap(o, n, read):
                 if not icall or o >= 0:
                     gone.update(id(i) for i in v)
-                    if o < 0:
-                        f.dropped.append((o, v[0].pc))
+                    f.dropped.append((o, v[0].pc))
                 continue
             if f.codeptrs or o >= 16 or overlap(o, n, slots) or (o, n) not in read or \
                     any(i.op not in ("lw", "sw", "lwc1", "swc1", "ldc1", "sdc1") for i in v):
@@ -1100,14 +1103,17 @@ class Recompiler:
         """For every function: how many bytes above its entry sp it reads (argmax). Assembly functions also read the
         arguments of their caller's caller, so what a callee reads above this function's frame counts too."""
         fns, callers = self.fns, defaultdict(set)
+        self.from_asm = set()       # compiled functions that assembly code calls
         for f in fns.values():
             f.argread, f.argcalls = 0, []
             for b in f.blocks.values():
                 for i in b.ins:
-                    if i.so is not None and i.so >= 0 and (i.op in LOADS or i.op in SIZE and i.so >= 16 and self.special(f.addr)):
+                    if i.so is not None and i.so >= 0 and (i.op in LOADS or i.op in SIZE and self.special(f.addr)):
                         f.argread = max(f.argread, i.so + SIZE[i.op])
                     elif i.op == "call" and i.imm in fns:
                         callers[i.imm].add(f.addr)
+                        if self.special(f.addr) and not self.special(i.imm):
+                            self.from_asm.add(i.imm)
                         f.argcalls.append((i.so, i.imm))
         work = set(fns)
         while work:
@@ -1471,7 +1477,7 @@ class Recompiler:
 
 
 # Hand-written code: other registers than those of the usual calling convention may carry values
-HAND = [(0x15018000, 0x150186D0), (0x150A3000, 0x150AE2A0), (0x151F8870, 0x151F8CEC)]
+HAND = [(0x80006240, 0x800077C0), (0x15018000, 0x150186D0), (0x150A3000, 0x150AE2A0), (0x151F8870, 0x151F8CEC)]
 
 
 # -- 4. C -----------------------------------------------------------------------------------------------------------
@@ -2110,7 +2116,7 @@ class Emit:
                     calls = True
                     if i.op == "call" and self.rc.callee(i.imm)[2]:
                         uses_sp = True
-                    if i.op == "call" and self.rc.callee(i.imm)[2] and f.addr not in self.rc.hle:
+                    if self.rc.special(f.addr) and (i.op == "icall" or not self.rc.special(i.imm)):
                         uses_sp = True
                 elif i.d != SP and (i.uses >> SP & 1 or i.op in SIZE and (i.s == SP or i.so is not None)):
                     uses_sp = True
@@ -2118,6 +2124,10 @@ class Emit:
                         known = False
                 elif i.d == SP and i.spo is None:
                     known = False
+        # Compiled code always leaves its callees 16 bytes for their arguments, so a frame that only holds saved registers
+        # can go. Assembly code does not: there the frame of the first compiled function has to stay.
+        if calls and (f.taken or f.addr in self.rc.from_asm):
+            uses_sp = True
         self.leaf = not uses_sp or not calls and known
         if not self.leaf:
             self.balance()
@@ -2394,10 +2404,13 @@ def generate(rc, out, jobs):
     notes = [f"{rc.fns[a].name}: {n}" for a in order for n in rc.fns[a].notes]
     notes += [f"HAND: {x}" for x in rc.hand_written()]
     for f in rc.fns.values():
+        home = [pc for o, pc in f.dropped if o >= 0]
+        if home:
+            notes.append(f"HOME: {f.name} does not store its register arguments to 0-0xF(sp): " + " ".join(f"{x:08X}" for x in home))
         for o, pc in f.dropped:         # it can be a stack argument: the first call after it, and what that one reads
             i = next((i for b in f.blocks.values() for i in b.ins if i.pc >= pc and i.op == "call" and
                       i.pc < pc + 256 and i.so is not None and 16 <= o - i.so < 128), None)
-            if i:
+            if i and o < 0:
                 n = rc.callee(i.imm)[2]
                 notes.append(f"DROPPED: {f.name} {pc:08X}: argument sp+{o - i.so:#x} of {rc.names.get(i.imm)}, which reads " +
                              (f"below +{n:#x}" if n else "no stack arguments"))

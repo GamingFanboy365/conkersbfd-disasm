@@ -6,8 +6,8 @@
 The directory holds ref_<frame>.bin (4 MB of memory and the 64-byte task, from emu/rsp.c) and task_<frame>.bin (4 MB and the address of
 the task, from the test host). The heap is not laid out in exactly the same way, so pointers count as equal when both point into memory.
 
-fill/task_<frame>.bin, if there, is the port once more with FILL: bytes that differ between the two runs hold (or were computed from)
-heap memory that the game never initialised. They are garbage in the original too and count as equal.
+fill/ and fill2/, if there, hold the same frames of the port with two FILL patterns: bytes that differ between the runs hold (or were
+computed from) memory that the game never initialised. They are garbage in the original too and count as equal.
 
 Per frame: display lists command by command, with their matrices, vertices, lights and textures; both random seeds; the records of all
 characters, objects, cameras, attached props, effects and lights. For numbers the largest difference is shown. DIFFERS marks everything
@@ -40,9 +40,9 @@ def matrix(d): return [a + b / 65536 for a, b in zip(struct.unpack('>16h', d[:32
 def vertices(d): return [v for i in range(0, len(d), 16) for v in struct.unpack('>6h', d[i:i + 12]) + tuple(d[i + 12:i + 16])]
 NUMBERS = {'matrices': matrix, 'vertices': vertices, 'lights': lambda d: d[:3] + d[4:7] + bytes((v + 128) & 255 for v in d[8:])}
 
-def known(x, y, z):
-    """x with the bytes of y where y and z differ: those are not initialised"""
-    return bytes(t if t != u else s for s, t, u in zip(x, y, z))
+def known(x, y, more):
+    """x with the bytes of y where the runs differ: those are not initialised"""
+    return bytes(t if any(m[i] != t for m in more) else s for i, (s, t) in enumerate(zip(x, y)))
 
 class Result:
     def __init__(self, f): self.f = f; self.garbage = 0; self.commands = 0; self.same = {}; self.bad = []; self.largest = {}; self.over = {}
@@ -51,7 +51,7 @@ class Result:
         x, y = a.ram[p:p + size], b.ram[q:q + size]
         if x == y: return
         if self.f:
-            x = known(x, y, self.f.ram[q:q + size])
+            x = known(x, y, [m.ram[q:q + size] for m in self.f])
             if x == y: self.garbage += 1; return
         n[1] += 1
         far = None
@@ -123,7 +123,7 @@ def compare_records(a, b, fill):
                 x, y = a.word(p + o), b.word(q + o)
                 if x == y or pointer(x) and pointer(y): continue
                 if fill:
-                    x = int.from_bytes(known(*(m.ram[c & 0x3FFFFF:(c & 0x3FFFFF) + 4] for m, c in ((a, p + o), (b, q + o), (fill, q + o)))), 'big')
+                    x = int.from_bytes(known(x.to_bytes(4, 'big'), y.to_bytes(4, 'big'), [m.word(q + o).to_bytes(4, 'big') for m in fill]), 'big')
                     if x == y or pointer(x) and pointer(y): continue
                 f, g = number(x), number(y)
                 if f is not None and g is not None and abs(f - g) <= FLOAT_LIMIT * max(1, abs(f)): small = max(small, abs(f - g)); continue
@@ -139,8 +139,7 @@ def main():
         ours = f'{where}/task_{frame}.bin'
         if not os.path.exists(ours): print(f'frame {frame}: no task_{frame}.bin'); continue
         a, b = Memory(path, True), Memory(ours, False)
-        f = f'{where}/fill/task_{frame}.bin'
-        f = Memory(f, False) if os.path.exists(f) else None
+        f = [Memory(p, False) for p in glob.glob(f'{where}/fill*/task_{frame}.bin')]
         r, rec = lists(a, b, f), compare_records(a, b, f)
         seeds = all(a.ram[s & 0x3FFFFF:][:n] == b.ram[s & 0x3FFFFF:][:n] for s, n in SEEDS)
         commands = sum(x[0] == 'command' for x in r.bad)
@@ -150,7 +149,13 @@ def main():
             far = f' by up to {r.largest[k]:.4g}' if k in r.largest else ''
             text.append(f'{n[1]} of {n[0]} {k}{far}' + (f' ({r.over[k]} DIFFER)' if k in r.over else ''))
             bad = bad or k in r.over
-        if r.garbage: text.append(f'{r.garbage} with bytes that the game never sets')
+        if len(f) > 1:          # what the pattern changes in the lists themselves; anything but a few vertex bytes needs a look
+            for m in f: m.segment = [0] * 16
+            g = lists(f[0], f[1])
+            hit = {k: n[1] for k, n in g.same.items() if n[1]}
+            if any(x[0] == 'command' for x in g.bad): hit['commands'] = sum(x[0] == 'command' for x in g.bad)
+            if hit: text.append('never set by the game: ' + ', '.join(f'{n} {k}' for k, n in hit.items()))
+            bad = bad or any(k != 'vertices' for k in hit)
         if not seeds: text.append('seeds DIFFER')
         for k, (n, n2, words, small) in rec.items():
             if n != n2: text.append(f'{k} DIFFER in number: {n} {n2}')

@@ -201,7 +201,7 @@ u32 __wrap_hle_osRecvMesg(u32 mq, u32 msg, u32 flag)
     if (mq != 0x800BEA10 || r || !getenv("DT")) return r;       /* the queue of the game thread */
     if (**(u16 **)N64_PTR(msg) != 1) return r;
     if (!f && !(f = fopen(getenv("DT"), "r"))) plat_fatal("cannot read %s", getenv("DT"));
-    unsigned n;
+    unsigned n = 0;                                                 /* a second message in the same frame takes no more time */
     while (done <= host_tasks[1]) { if (fscanf(f, "%u", &n) != 1) return r; done++; }
     for (u32 k = 1; k < 2 * n; k++) { host_advance(16683 / 2); rt_poll(); }
     return r;
@@ -212,11 +212,13 @@ u32 __wrap_hle_osRecvMesg(u32 mq, u32 msg, u32 flag)
    what still holds it was never written, by the game or because the recompiler left a store out. Only the game thread's stack. */
 #define GAME_STACK 0x8002D8B0u
 #define GAME_STACK_TOP 0x800318B0u
+extern char N_anim_decode_frame[], N_anim_angles_sin_cos[];         /* anim_make_matrices keeps its tables for them below $sp */
 void __cyg_profile_func_enter(void *f, void *caller)
 {
     register u32 sp __asm__("r14");
     static int fill = -2;
-    (void)f; (void)caller;
+    (void)caller;
+    if (f == N_anim_decode_frame || f == N_anim_angles_sin_cos) return;
     if (fill == -2) fill = getenv("FILL") ? (int)host_env("FILL", 0) : -1;
     if (fill < 0 || sp <= GAME_STACK || sp > GAME_STACK_TOP) return;
     u32 size = sp - GAME_STACK < 0x800 ? sp - GAME_STACK : 0x800;

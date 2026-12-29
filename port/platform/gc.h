@@ -30,6 +30,8 @@ void mmu_init(void);        /* 0xA0000000 = cached mirror of RAM; page table for
 /* --- crash.c --- */
 #include <tuxedo/ppc/exception.h>
 void crash_init(void);      /* fatal exceptions show a report */
+struct KThread;
+void crash_hang(struct KThread *t);           /* shows where thread t is */
 /* A test may take an exception: returns nonzero when it changed the context to go on somewhere else */
 extern int (*crash_filter)(unsigned exception, PPCContext *context);
 extern const char *const exception_names[20];
@@ -69,16 +71,26 @@ int  rom_start(void (*progress)(u32 done));    /* after src_find. 0 = ready, -2 
 typedef struct { u32 reads, bytes, wait_us, max_wait_us, late_sound, misses, sound_misses, device_us, device_kb, errors, hints; } RomStats;
 extern RomStats rom_stats;
 
+int  rom_stop(void);                          /* after a crash: 0 = the loader leaves the card alone from now on */
+int  rom_reading(void);                       /* nonzero while a read waits for the loader */
+extern int rom_waits;                         /* nonzero while the card is missing */
 void rom_card_job(void (*job)(void));         /* runs it in the loader's thread, for other uses of the SD card */
 
 /* --- meter.c: speed meter --- */
+extern const char build_id[];
+extern volatile u32 meter_pictures;           /* pictures the game has shown */
 void meter_idle(u64 ticks);
 void meter_draw(void);                        /* at every retrace */
 void meter_buttons(u16 held);                 /* libogc button bits of pad 1 */
 
+/* --- pads.c --- */
+void pads_stop(void);                         /* all motors off */
+u16  pads_held(void);                         /* libogc button bits of pad 1 */
+
 /* --- save.c: EEPROM image on the memory card in slot A --- */
 void save_start(void);                        /* reads the save, or an empty one */
 int  save_busy(void);
+void save_buttons(u16 held);                  /* the player's yes to a new file on the memory card */
 
 /* --- sha1.c --- */
 typedef struct { u32 h[5]; u32 count; u8 rest[64]; } Sha1;

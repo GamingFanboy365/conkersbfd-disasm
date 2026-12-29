@@ -7,6 +7,7 @@
  *
  * OSThread and OSMesgQueue stay in N64 memory in their own layout (cart_read looks into the running thread). A thread has
  * two stacks: the N64 one in N64 memory for the values the recompiled code keeps there, and a native one from here. */
+#include <stdio.h>
 #include <string.h>
 #include "rt.h"
 
@@ -72,6 +73,17 @@ void rt_stack_report(void)
         while (n < threads[i].size / 4 && g[n] == GUARD) n++;
         plat_log("stack of thread %u: %u of %u bytes used", (unsigned)N64T(threads[i].n64)->id,
                  (unsigned)(threads[i].size - n * 4), (unsigned)threads[i].size);
+        if (&threads[i] == cur || !threads[i].sp) continue;
+        const u32 *frame = (const u32 *)(uintptr_t)threads[i].sp;       /* a waiting thread: its call chain */
+        char text[160];
+        int at = 0;
+        for (int k = 0; k < 14; k++) {
+            frame = (const u32 *)(uintptr_t)frame[0];
+            if (frame < g || frame >= g + threads[i].size / 4) break;
+            at += snprintf(text + at, sizeof text - at, " %x", (unsigned)frame[1]);
+        }
+        text[at] = 0;
+        plat_log("  waits at%s", text);
     }
 }
 

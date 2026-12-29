@@ -1,6 +1,8 @@
 /* Small text files on an SD card: test results and crash reports. Never touches an existing file or a memory card. */
 #include <stdio.h>
 #include <string.h>
+#include <errno.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <fat.h>
 #include <sdcard/gcsd.h>
@@ -48,8 +50,11 @@ int sd_save_text(const char *prefix, const char *const *text, int parts, char *w
         for (int i = 0; i < 100; i++) {
             snprintf(path, sizeof path, "sd:/%s%02d.TXT", prefix, i);
             if (stat(path, &st) == 0) continue;
-            f = fopen(path, "wb");
-            if (!f) break;
+            /* EXCL: an existing file stays as it is even if stat could not see it because of a read error */
+            int fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0666);
+            if (fd < 0) { if (errno == EEXIST) continue; break; }
+            f = fdopen(fd, "wb");
+            if (!f) { close(fd); break; }
             ret = 0;
             for (int t = 0; t < parts; t++) if (fputs(text[t], f) < 0) ret = -1;
             if (fclose(f)) ret = -1;

@@ -23,5 +23,32 @@ Settings are environment variables:
 | `ROM_DELAY` | each read takes up to this many milliseconds (random) |
 | `SEED` | start value of the random delays |
 | `DUMP`, `DUMP_DIR` | write the graphics tasks of these frames |
+| `POKE` | file with lines `<game frame> <address> <hex bytes>` written to N64 memory at that frame, for example to jump to a level |
+| `FILL` | byte value written into every new block of the game's heap, see below |
 | `STATUS` | print the state every so many vertical blanks |
 | `QUIET` | fewer messages |
+
+## Comparing with the original game
+
+    DISPLAY=:1 ./compare.sh <directory> <frames to run> <frames to compare, 60,200,400> [input script] [poke script]
+
+runs the original in mupen64plus and the port with the same input, takes the 4 MB of memory at the start of the same graphics tasks from both, and
+compares them with `compare.py`: display lists command by command with their matrices, vertices, lights and textures, both random seeds, and the
+records of characters, objects, cameras, props, effects and lights. `VERBOSE=-v` lists the single places. It needs gcc, mupen64plus with its headers
+and plugins and the ROM. Nothing of the game is in these files; the output is, so it belongs in a directory that git ignores.
+
+- `emu/rsp.c` takes the place of the emulator's RSP plugin: logs the length of each game frame, writes memory, applies the poke script.
+- `emu/input.c` reads the same controller script as the test host. `emu/run.py` starts and stops the emulator (`LIMIT` in seconds).
+- The host then runs with `DT` (the logged frame lengths) and `N64_HEAP=1`. In this mode it also clears the last 8 KB of memory after each inflate,
+  as the original does by using them as work memory; that costs the original its shadows in some frames.
+- Two more runs with `FILL` find memory that the game never initialises. Bytes that differ between them are garbage in the original too and count as
+  equal; `never set by the game` names what of it reaches the display lists.
+
+The heap pattern alone does not cover values that a function leaves unset on the N64 stack. For these, compile the game a second time and pass the
+program as `FILLGAME`:
+
+    make -f port/gen.mk HOST=ppc-linux OBJ=<dir> OPT="-O1 -finstrument-functions -finstrument-functions-exclude-file-list=rc.h,port.h" <dir>/librecomp.a
+    make -C port/tests/host OUT=<other dir> LIB=<dir>/librecomp.a
+
+`FILL` then also goes below the game thread's N64 stack pointer at every function start. A store that the recompiler left out by mistake shows up the
+same way: the value depends on the pattern. `NOFILL=1` leaves these two runs out.

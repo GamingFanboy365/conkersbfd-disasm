@@ -130,7 +130,7 @@ int sd_read(int ch, int clock, u32 sector, u32 count, void *buffer, int flags)
     if (r) { sd_error = 0x200 | r; bad = 1; }
     if (flags & (SD_DMA | SD_SLEEP)) DCInvalidateRange(buffer, count * 512);
     for (u32 n = 0; n < count && !bad; n++, p += 512) {
-        if (wait_for(ch, 0xFE, 300)) { bad = 1; break; }
+        if (wait_for(ch, 0xFE, 600)) { bad = 1; break; }
         u64 t = gettime();
         if (flags & SD_SLEEP) {
             dma_sleep(ch, p, 512);
@@ -147,7 +147,7 @@ int sd_read(int ch, int clock, u32 sector, u32 count, void *buffer, int flags)
         if (sd_stop && *sd_stop) break;
     }
     cmd(ch, 12, 0);
-    if (wait_for(ch, 0xFF, 300)) bad = 1;
+    if (wait_for(ch, 0xFF, 600)) bad = 1;
     EXI_Deselect(ch);
     if (EXI_Select(ch, 0, clock)) { in(ch, 1); EXI_Deselect(ch); }
     EXI_Unlock(ch);

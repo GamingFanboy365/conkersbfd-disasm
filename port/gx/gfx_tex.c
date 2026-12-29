@@ -53,6 +53,7 @@ void tex_reset(void)
     tex_begin();
 }
 
+static void make_room(void);
 void tex_begin(void)
 {
     load_next = 0;
@@ -62,6 +63,7 @@ void tex_begin(void)
     memset(mtx_now, 0, sizeof mtx_now);
     obj_now[0] = obj_now[1] = 0; share_now = 0;
     frame++;
+    make_room();
 }
 
 void tex_changed(void) { cache_old = 1; obj_now[0] = obj_now[1] = 0; share_now = 0; memset(bound, 0, sizeof bound); }
@@ -161,6 +163,18 @@ static void make_free(void)
         frame++;
     }
     drop_oldest();
+}
+
+/* At the start of a frame the last one is drawn, so nothing has to be waited for: keep free room ahead in the pool. A texture that
+ * is still wanted is converted again and is then among the newest. */
+#define ROOM (TEX_POOL_SIZE / 8 < 256 * 1024 ? TEX_POOL_SIZE / 8 : 256 * 1024)
+static void make_room(void)
+{
+    while (entry_oldest != entry_next) {
+        u32 at = entry[entry_oldest].offset;
+        if ((at >= pool_next ? at : at + TEX_POOL_SIZE) - pool_next >= ROOM) break;
+        drop_oldest();
+    }
 }
 
 static Entry *new_entry(u32 bytes)
@@ -284,6 +298,7 @@ void tex_bind(int unit, int tile, int levels)
     axis(t->cms, t->masks, tw, &w, &fs, &ms, &ws);
     axis(t->cmt, t->maskt, th, &h, &ft, &mt, &wt);
     if (t->siz < 2 && tlut & 2) fmt = 2;
+    else if (t->siz < 2 && fmt != 3) fmt = 4;           /* without a palette small texels are brightness */
     if (fmt == 2) {
         pal = pal_addr[t->siz ? 0 : t->pal];
         pal_bytes = t->siz ? 512 : 32;

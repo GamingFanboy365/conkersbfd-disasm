@@ -108,18 +108,24 @@ static int fetch(u32 off, u8 *dst, u32 n)
 }
 
 /* --- loader --- */
+extern int rom_waits;
+static volatile int halt, halted;
+
 static void trouble(void)
 {
     u64 t = gettime();
     volatile int *stop = sd_stop;
     rom_stats.errors++;
+    rom_waits = 1;
     sd_stop = 0;
     plat_log("rom: source lost, waiting");
     while (src_restart()) {
+        if (halt) for (;;) { halted = 1; usleep(1000000); }
         if (ticks_to_millisecs(gettime() - t) > 1500)
             scr_message(src_kind == SRC_SD ? "SD card? Put the same card back to go on." : "The disc cannot be read. Please check it.", 2);
         usleep(200000);
     }
+    rom_waits = 0;
     sd_stop = stop;
     scr_message("", 0);
     plat_log("rom: source is back");
@@ -214,9 +220,32 @@ static void fill(void)
     } else plat_log("rom: background loading done, %u KB in %u ms", rom_stats.device_kb, rom_stats.device_us / 1000);
 }
 
+int rom_reading(void)
+{
+    for (int i = 0; i < REQUESTS; i++) if (requests[i].used == 2 && !requests[i].done) return 1;
+    return 0;
+}
+
+/* after a crash: the loader ends its read and leaves the card alone. 0 = done */
+int rom_stop(void)
+{
+    if (loader == LWP_THREAD_NULL) return 0;
+    if (LWP_GetSelf() == loader) return -1;
+    halt = 1;
+    sd_stop = &halt;
+    LWP_SetThreadPriority(loader, 100);
+    LWP_SemPost(work);
+    for (int i = 0; i < 200 && !halted; i++) usleep(10000);
+    return halted ? 0 : -1;
+}
+
+/* nonzero while the loader waits for the card to come back */
+int rom_waits;
+
 static void *loader_main(void *arg)
 {
     for (;;) {
+        while (halt) { halted = 1; usleep(1000000); }
         Request *r = 0;
         for (int i = 0; i < REQUESTS; i++)
             if (requests[i].used == 2 && (!r || requests[i].sound > r->sound)) r = &requests[i];

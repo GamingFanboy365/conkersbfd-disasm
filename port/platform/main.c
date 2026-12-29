@@ -5,20 +5,30 @@
 #include <malloc.h>
 #include <ogc/lwp_watchdog.h>
 #include "gc.h"
+#include "bars.h"
 #include "../include/port.h"
 
+#include <tuxedo/thread.h>
 #ifndef BUILD_ID
 #define BUILD_ID "?"
 #endif
-extern void pads_stop(void);
+const char build_id[] = BUILD_ID;
+static KThread *main_thread;
 extern void audio_stop(void) __attribute__((weak));
 
 u64 plat_ticks_us(void) { return ticks_to_microsecs(gettime()); }
+
+#ifdef TEST_CRASH
+static volatile int test_hang;
+#endif
 
 /* The loader thread is below the game's priority and gets the CPU here. An answer or an interrupt is noticed within 100 us. */
 void plat_idle(void)
 {
     u64 t = gettime();
+#ifdef TEST_CRASH
+    while (test_hang) ;
+#endif
     usleep(100);
     meter_idle(gettime() - t);
 }
@@ -40,17 +50,44 @@ static void retrace(u32 count)
 static volatile int reset_pressed;
 static void reset_irq(u32 irq, void *context) { (void)irq; (void)context; reset_pressed = 1; }
 
+/* Called 20 times a second. The game counts as stopped after 20 s without a new picture (60 s before the first one).
+ * Time in which it waits for the ROM does not count, however slow the card is, nor the time while the card is out.
+ * One read that gets no answer for 120 s means that the loader itself has stopped. */
+static void look_for_hang(void)
+{
+    static u32 pictures, reads;
+    static int quiet, stuck;
+    if (!game_runs || rom_waits || pictures != meter_pictures) { pictures = meter_pictures; quiet = stuck = 0; return; }
+    if (reads != rom_stats.misses) { reads = rom_stats.misses; stuck = 0; }
+    if (rom_reading()) stuck++; else { stuck = 0; quiet++; }
+    if (quiet > (pictures ? 20 : 60) * 20 || stuck > 120 * 20) crash_hang(main_thread);
+}
+
 static void *watch_main(void *arg)
 {
     int held = 0;
     for (;;) {
-        PADStatus s[4];
         usleep(50000);
-        PAD_Read(s);
-        if (!s[0].err) meter_buttons(s[0].button);
+        u16 buttons = pads_held();
+        meter_buttons(buttons);
+        save_buttons(buttons);
+#ifdef TEST_CRASH       /* L + R + pad down: crash, L + R + pad up: hang; tests the reports */
+        if ((buttons & 0x64) == 0x64) *(volatile u32 *)0x50000000 = 1;
+        if ((buttons & 0x68) == 0x68) test_hang = 1;
+#ifdef SD_MODEL         /* L + R + pad left: a very slow card, 0.4 s per command; L + R + pad right: the card is out for 40 s */
+        extern u32 model_access_us;
+        extern int model_gone;
+        static int out;
+        if ((buttons & 0x61) == 0x61 && model_access_us != 400000) { model_access_us = 400000; plat_log("test: slow card"); }
+        if ((buttons & 0x62) == 0x62 && !out) { out = model_gone = 1; plat_log("test: card out"); }
+        if (out && out < 800 && ++out == 800) { model_gone = 0; plat_log("test: card back"); }
+#endif
+#endif
+        look_for_hang();
         u16 want = PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_START;
-        held = !s[0].err && (s[0].button & want) == want ? held + 1 : 0;
+        held = (buttons & want) == want ? held + 1 : 0;
         if (!reset_pressed && held < 20) continue;
+        plat_log("main: reset");
         for (int i = 0; save_busy() && i < 60; i++) usleep(50000);  /* a save under way: at most 3 s */
         game_runs = 0;
         pads_stop();
@@ -123,15 +160,30 @@ static void prepare_memory(void)
 #endif
 }
 
+/* called by libogc at the start of SYS_Init, before it touches any hardware */
+void __SYS_PreInit(void) { bars(5); }
+void early_bar(unsigned step) { bars_program(step); }        /* 3 and 4: before and after the processor's set-up, early.S */
+
+extern u32 early_l2;     /* 0: the wait for the L2 cache never ended, ~0: libogc's own start */
+static volatile int start_retraces;
+static void count_retrace(u32 n) { (void)n; start_retraces++; }
+
 int main(void)
 {
     static lwp_t watcher;
     char how[48];
     int e, ask;
-    prepare_memory();
-    VIDEO_Init();
-    PAD_Init();
+    main_thread = KThreadGetSelf();
+    bars(6);
     crash_init();
+    prepare_memory();
+    bars(7);
+    VIDEO_Init();
+    VIDEO_SetPostRetraceCallback(count_retrace);
+    bars(8);
+    for (u64 t = gettime(); ticks_to_millisecs(gettime() - t) < 200; ) ;
+    if (!start_retraces) { bars(9); for (;;) ; }        /* libogc shows a picture from its interrupt only */
+    PAD_Init();
     mmu_init();
     /* the pads need a few pictures before they answer. B: progressive, X: 60 Hz, Y: 50 Hz (PAL consoles) */
     for (int i = 0; i < 8; i++) { VIDEO_WaitVSync(); PAD_ScanPads(); }
@@ -141,6 +193,7 @@ int main(void)
     fifty = scr_video_mode(0) == &TVPal576IntDfScale;
     title("Looking for the ROM...");
     SYS_SetResetCallback(reset_irq);
+    plat_log("main: start %s", early_l2 == ~0u ? "by libogc" : early_l2 ? "ok, L2 cache on" : "ok, L2 cache off: its reset did not end");
     plat_log("main: build " BUILD_ID ", %d Hz, %u KB free", fifty ? 50 : 60, (unsigned)(SYS_GetArena1Size() >> 10));
     for (;;) {
         while (src_find()) no_rom(0);

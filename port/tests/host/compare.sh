@@ -16,9 +16,12 @@ done
 awk '{print $2}' "$out/frames.txt" > "$out/dt.txt"
 run() {
     ROM=$rom N64_HEAP=1 INPUT_FRAMES=1 DT=$out/dt.txt DUMP=$list DUMP_DIR=$1 STATUS=600 \
-        VBLANKS=$(awk '{n += $1} END {print n + 600}' "$out/dt.txt") ${RUN:-qemu-ppc-static} "$game" > "$1/host.log" || echo "host: see $1/host.log"
+        VBLANKS=$(awk '{n += $1} END {print n + 600}' "$out/dt.txt") ${RUN:-qemu-ppc-static} "$2" > "$1/host.log" || echo "host: see $1/host.log"
 }
-mkdir -p "$out/fill"; rm -f "$out"/fill/task_*.bin
-run "$out"
-[ -n "$NOFILL" ] || FILL=165 run "$out/fill"      # finds memory that the game never initialises, see compare.py
+mkdir -p "$out/fill" "$out/fill2"; rm -f "$out"/fill/task_*.bin "$out"/fill2/task_*.bin
+run "$out" "$game"
+if [ -z "$NOFILL" ]; then     # finds memory that the game never initialises, see compare.py and README.md (FILLGAME)
+    FILL=165 run "$out/fill" "${FILLGAME:-$game}"
+    FILL=90 run "$out/fill2" "${FILLGAME2:-${FILLGAME:-$game}}"
+fi
 python3 "$here/compare.py" $VERBOSE "$out"

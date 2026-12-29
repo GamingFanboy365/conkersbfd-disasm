@@ -26,7 +26,7 @@ rows = []
 
 def reg(r, k, fl):
     if r < 32:
-        return f"RC_FLOAT((u32)i->r[{r}])" if r in fl else f"(u32)i->r[{r}]"
+        return f"i->r[{r}]" if k == "L" else f"RC_FLOAT((u32)i->r[{r}])" if r in fl else f"(u32)i->r[{r}]"
     v = f"i->f[{r - 32}]"
     return {"F": f"RC_FLOAT((u32){v})", "W": f"(u32){v}", "D": f"RC_DOUBLE({v})", "L": v}[k]
 
@@ -37,7 +37,7 @@ for a, name, sig, fl, ret, rtype, weak in abi["functions"]:
     b = f"static void R_{name}(const Cpu *i, Cpu *o) {{ u32 old = SP; SP = (u32)i->r[29]; "
     b += f"{rtype + ' r = ' if ret else ''}N_{name}({args}); o->r[29] = SP; SP = old; "
     if ret:
-        if ret[0][0] == 2 and len(ret) > 1 and ret[1][0] == 3:
+        if [tuple(x) for x in ret[:2]] == [(2, "W"), (3, "W")]:
             b += "o->r[2] = (u32)(r >> 32); o->r[3] = (u32)r; "
             rest = ret[2:]
         else:
@@ -49,7 +49,8 @@ for a, name, sig, fl, ret, rtype, weak in abi["functions"]:
     o.append(b + "}")
     live, retm = sum(1 << r for r, _ in sig), sum(1 << r for r, _ in ret)
     wide = sum(1 << r for r, k in ret if k in "DL")
-    rows.append(f'{{{a:#x}, "{name}", R_{name}, {live:#x}ull, {retm:#x}ull, {wide:#x}ull}}')
+    wide_in = sum(1 << r for r, k in sig if k in "DL")
+    rows.append(f'{{{a:#x}, "{name}", R_{name}, {live:#x}ull, {retm:#x}ull, {wide:#x}ull, {wide_in:#x}ull, {weak}}}')
 o.append("const TestFn test_fns[] = {\n    " + ",\n    ".join(rows) + f"\n}};\nconst u32 test_fn_count = {len(rows)};")
 hle = []
 for n, (a, name, sig) in enumerate(abi["hle"]):

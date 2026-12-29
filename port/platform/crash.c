@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ogc/lwp_watchdog.h>
+#include <tuxedo/thread.h>
 #include "gc.h"
 
 int (*crash_filter)(unsigned exception, PPCContext *context);
@@ -15,6 +16,7 @@ const char *const exception_names[20] = { "0", "reset", "machine check", "bad ad
 typedef struct { u32 address; const char *name; } Name;
 extern const Name crash_names[] __attribute__((weak));
 extern const u32 crash_name_count __attribute__((weak));
+extern int rom_stop(void) __attribute__((weak));       /* not in the hardware test */
 extern u8 __bss_end[], __Arena1Hi[];
 
 #define RING 4096
@@ -84,11 +86,14 @@ static void put(int row, int colour, const char *fmt, ...)
     SYS_Report("%s\n", s);
 }
 
+#define HANGS 99
 static PPCContext saved;
 static u32 saved_id, saved_dar, saved_dsisr, stack_at;
 static int from_thread;
 static char message[160];
 static u8 report_stack[0x4000] __attribute__((aligned(32)));
+
+const char build_id[] __attribute__((weak)) = "?";
 
 __attribute__((noreturn)) static void report(void)
 {
@@ -104,15 +109,16 @@ __attribute__((noreturn)) static void report(void)
     DCFlushRange(MEM_K1_TO_K0(xfb), 640 * 576 * 2);
     scr_open(MEM_K1_TO_K0(xfb), scr_video_mode(0), SCR_BLUE);
     put(row++, C_YELLOW, "THE PORT STOPPED - please take a photo");
+    put(row++, C_GREY, "build %s", build_id);
     if (saved_id) {
-        put(row++, C_WHITE, "%s  at %08X lr %08X", exception_names[saved_id < 20 ? saved_id : 0], saved.pc, saved.lr);
+        put(row++, C_WHITE, "%s  at %08X lr %08X", saved_id == HANGS ? "no new picture" : exception_names[saved_id < 20 ? saved_id : 0], saved.pc, saved.lr);
         put(row++, C_WHITE, "address %08X cause %08X msr %08X", saved_dar, saved_dsisr, saved.msr);
         for (int i = 0; i < 32; i += 4)
             put(row++, C_GREY, "r%-2d %08X %08X %08X %08X", i, saved.gpr[i], saved.gpr[i + 1], saved.gpr[i + 2], saved.gpr[i + 3]);
         put(row++, C_GREY, "ctr %08X cr %08X xer %08X", saved.ctr, saved.cr, saved.xer);
     } else {
         size_t len = strlen(message);
-        for (size_t i = 0; i < len && row < 5; i += SCR_COLS) put(row++, C_WHITE, "%.*s", SCR_COLS, message + i);
+        for (size_t i = 0; i < len && row < 6; i += SCR_COLS) put(row++, C_WHITE, "%.*s", SCR_COLS, message + i);
     }
     /* call chain */
     u32 chain[10], c = 0, sp = stack_at;
@@ -135,15 +141,21 @@ __attribute__((noreturn)) static void report(void)
     if (from_thread) {
         int k = 0;
         scr_text(0, SCR_ROWS - 1, C_YELLOW, "saving to SD...");
+        if (&rom_stop && rom_stop()) goto no_save;      /* the ROM loader itself stopped in the middle of a read */
         parts[k++] = report_text;
         parts[k++] = "\r\nlog:\r\n";
         n = log_tail(lines, 4);
         for (int i = 0; i < n; i++) { parts[k++] = lines[i]; parts[k++] = "\r\n"; }
-        if (sd_save_text("CONKER", parts, k, where, sizeof where) == 0) scr_printf(0, SCR_ROWS - 1, C_YELLOW, "%-45s", where);
-        else scr_text(0, SCR_ROWS - 1, C_YELLOW, "RESET button: restart      ");
+        if (sd_save_text("CONKER", parts, k, where, sizeof where) == 0) {
+            scr_printf(0, SCR_ROWS - 1, C_YELLOW, "%-45s", where);
+            SYS_Report("report saved: %s\n", where);
+        } else {
+no_save:    scr_printf(0, SCR_ROWS - 1, C_YELLOW, "%-45s", "not saved. RESET button: restart");
+            SYS_Report("report not saved\n");
+        }
     } else scr_text(0, SCR_ROWS - 1, C_YELLOW, "RESET button: restart");
-    SYS_Report("report done\n");
     scr_wait_frames(60);
+    SYS_Report("report done\n");
     while (!SYS_ResetButtonDown()) scr_wait_frames(1);
     SYS_ResetSystem(SYS_HOTRESET, 0, 0);
     for (;;) ;
@@ -175,6 +187,16 @@ void plat_fatal(const char *fmt, ...)
     u32 level = IRQ_Disable();
     IRQ_Restore(level);
     from_thread = level != 0;
+    report();
+}
+
+/* called by another thread when thread t does not get on */
+void crash_hang(KThread *t)
+{
+    for (u32 i = 0; i < offsetof(PPCContext, fpscr) / 4; i++) ((u32 *)&saved)[i] = ((u32 *)&t->ctx)[i];
+    saved_id = HANGS;
+    stack_at = saved.gpr[1];
+    from_thread = 1;
     report();
 }
 

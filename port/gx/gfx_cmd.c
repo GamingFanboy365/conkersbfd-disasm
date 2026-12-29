@@ -19,7 +19,7 @@ static void move_word(u32 w0, u32 w1)
     case 0x02: vtx_light_count(w1 & 0xFFFF); break;
     case 0x04: break;                                   /* clip ratio: the chip clips by itself */
     case 0x06: g.seg[off >> 2 & 15] = w1 & 0xFFFFFF; break;
-    case 0x08: vtx_fog_mul = (s16)(w1 >> 16); vtx_fog_add = (s16)w1; break;
+    case 0x08: vtx_settle(); vtx_fog_mul = (s16)(w1 >> 16); vtx_fog_add = (s16)w1; break;
     case 0x0E: break;                                   /* perspective scale: only matters for the N64's fixed point */
     case 0x10: vtx_eye_word(off, w1); break;
     default: gfx_log_once(0xDB00 | (w0 >> 16 & 0xFF), "gfx: move word %08X %08X", w0, w1);
@@ -87,6 +87,7 @@ void gfx_walk(u32 list)
             if (c) goto end_list;
             break; }
         case 0xD7:
+            if (g.geo & GEO_TEXGEN) vtx_settle();
             g.tex_on = w0 >> 1 & 0x7F; g.tex_tile = w0 >> 8 & 7; g.tex_level = w0 >> 11 & 7;
             g.tex_s = w1 >> 16; g.tex_t = w1;
             g.dirty |= D_TEX;
@@ -96,7 +97,7 @@ void gfx_walk(u32 list)
             u32 v = (g.geo & w0) | w1;
             v &= 0xFFFFFF;
             if (v != g.geo) {
-                if ((v ^ g.geo) & (GEO_TEXGEN | GEO_LIGHT_DIR)) vtx_lights_changed();
+                if ((v ^ g.geo) & (GEO_TEXGEN | GEO_TEXGEN_LINEAR | GEO_LIGHT | GEO_LIGHT_DIR | GEO_FOG)) vtx_lights_changed();
                 g.geo = v; g.dirty |= D_GEO | D_MODE; }
             break; }
         case 0xDA: vtx_matrix(w0, seg_addr(w1)); break;

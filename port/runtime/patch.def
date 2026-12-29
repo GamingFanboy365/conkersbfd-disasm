@@ -43,3 +43,53 @@
 # slot holds anything, a texture could be marked wrongly and be unpacked again from nowhere. Now the argument is 0.
 0x150A694C 0xAFA00020
 0x150A6950 0xAFA00014
+#
+# character_sky_beam_update: when the character the beam points at is gone, the function clears its pointer and then reads the position
+# from address 0x14. By the code the original stops there: tlb_miss_handler treats low addresses as a fault. Not seen in a run.
+# Now it goes on where a beam without a character goes, which uses the beam's own position.
+0x150FD56C 0x10000004
+#
+# camera_push_from_walls passes character_collide a character record on its stack without setting the flags at +0xF8. Bit 0x200 there
+# means "do not collide with solid characters". On the N64 old stack contents lie there, with the bit clear in nearly every frame (measured
+# in the emulator); the port leaves other things on the stack and has the bit set in one frame of five. debris_move_by_flags clears the word
+# itself. Now the camera does too: sw $zero, 0x16C($sp) takes the place of a move, and the branch after it tests the source of the move.
+0x1512BE0C 0xAFA0016C
+0x1512BE10 0x04420006
+#
+# soft_sprite_draw keeps the cycle bits of its render mode (0 or 0x100000) in a local that it only sets when the combine mode changes. For the
+# next sprite of the same kind it reads the old stack contents: on the N64 usually still the right value, in the port sometimes something else,
+# and the sprite is drawn with a random mode. Now the bits are always made from the kind (1 or 2): srl $t7, $a1, 1 ... sll $t7, $t7, 20.
+0x1516D7F0 0x00057842
+0x1516D874 0x000F7D00
+#
+# ground_decal_draw has the same fault with both words of its render mode, which it sets only when the kind of decal (1 to 4) changes. The
+# setup is rewritten in place: first the commands for a new kind as before, then for every decal the cycle bits (0x100000 for the kinds 3
+# and 4) and the blend word (upper half 0x0050 or 0x0C18, lower half 0x4DD8 or 0x4B50 for odd and even kinds).
+0x151721E8 0x11030012
+0x1517220C 0xAFA0008C
+0x15172210 0x3C0FE200
+0x15172214 0x35EF1E01
+0x15172218 0xAE0F0000
+0x1517221C 0xAE000004
+0x15172220 0x3C0CD9EE
+0x15172224 0x358CFFFF
+0x15172228 0xAE0C0008
+0x1517222C 0xAE00000C
+0x15172230 0x26100010
+0x15172234 0x246D0001
+0x15172238 0x31AD0004
+0x1517223C 0x11A00002
+0x15172240 0x3C0E0050
+0x15172244 0x3C0E0C18
+0x15172248 0x000D6C80
+0x1517224C 0x30790001
+0x15172250 0x17200002
+0x15172254 0x35D84DD8
+0x15172258 0x35D84B50
+0x1517225C 0xAFAD0084
+0x15172260 0x10000016
+0x15172264 0xAFB80080
+#
+# screen_flicker_draw mixes two colours by a factor that is only set while the light flickers. When it is steady the factor is an old stack
+# word; pointers and small numbers read as almost 0 there, which gives the first colour. Now it is 0: mtc1 $zero, $f2.
+0x1517F5B4 0x44801000

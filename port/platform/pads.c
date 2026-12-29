@@ -1,5 +1,6 @@
 /* GameCube controllers as N64 controllers.
  *   A, B, Start, D-pad: the same     L or R trigger: Z     Z: R     Y or X: L     C-stick: the four C buttons */
+#include <ogc/lwp_watchdog.h>
 #include "gc.h"
 #include "../include/port.h"
 
@@ -9,6 +10,8 @@ enum { N_A = 0x8000, N_B = 0x4000, N_Z = 0x2000, N_START = 0x1000, N_UP = 0x800,
 static PadState last[4];
 static u8 wants_rumble[4], failed[4];
 static u32 motors;
+static volatile u16 pad1_buttons;
+static volatile u64 pad1_time;
 
 /* Both sticks move in an octagon: corners at (straight, 0) and (corner, corner). A point in it keeps its place relative to
  * the corners. The GameCube values are a little less than most controllers reach, so that the full N64 range is always reached. */
@@ -45,6 +48,7 @@ void plat_read_pads(PadState out[4])
     PADStatus s[4];
     u32 reset = 0;
     motors = PAD_Read(s);
+    if (s[0].err != PAD_ERR_TRANSFER) { pad1_buttons = s[0].err ? 0 : s[0].button; pad1_time = gettime(); }
     for (int i = 0; i < 4; i++) {
         PadState *p = &last[i];
         if (s[i].err == PAD_ERR_NO_CONTROLLER) {
@@ -84,3 +88,14 @@ void plat_rumble(int pad, int on)
 }
 
 void pads_stop(void) { for (int i = 0; i < 4; i++) PAD_ControlMotor(i, PAD_MOTOR_STOP_HARD); }
+
+/* Buttons of pad 1 for the reset and meter combinations. Reading twice takes new states away from the game, so this
+ * reads itself only when the game has not done so for a while. */
+u16 pads_held(void)
+{
+    PADStatus p[4];
+    if (ticks_to_millisecs(gettime() - pad1_time) < 200) return pad1_buttons;
+    PAD_Read(p);
+    if (p[0].err != PAD_ERR_TRANSFER) pad1_buttons = p[0].err ? 0 : p[0].button;
+    return pad1_buttons;
+}

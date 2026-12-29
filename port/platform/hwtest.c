@@ -10,6 +10,7 @@
 #include <sdcard/card_io.h>
 #include <tuxedo/thread.h>
 #include "gc.h"
+#include "bars.h"
 #include "../include/port.h"
 
 #ifndef BUILD_ID
@@ -586,21 +587,53 @@ static void f_hang(void) { for (;;) ; }
 static void f_stuck(void) { usleep(100000000); }
 #endif
 
+/* the port's own sound output: 1 s of a low tone on the left, 1 s of a higher one on the right, then both */
+extern void audio_hwtest(void);
+static void t_tones(void)
+{
+    u64 t = gettime();
+    audio_hwtest();
+    u32 ms = ticks_to_millisecs(gettime() - t);
+    show(0, ms > 2700 && ms < 3800 ? C_GREEN : C_RED, "%u ms (about 3200): left low, right high, both", (unsigned)ms);
+    verdict(ms > 2700 && ms < 3800);
+}
+
+/* called by libogc at the start of SYS_Init, before it touches any hardware */
+void __SYS_PreInit(void)
+{
+    bars(5);
+}
+extern s32 early_l2;                        /* early.S: looks left in the wait for the L2 cache; 0 = it never ended, -1 = libogc's start */
+void early_bar(unsigned step) { bars_program(step); }
+
 int main(int argc, char **argv)
 {
+    bars(6);
+    crash_filter = filter;
+    crash_init();
     static u32 xfb[640 * 576 / 2] __attribute__((aligned(32)));
     for (u32 a = 0x80003100; a < 0x80400000; a += 4)         /* before anything else: what the loader left */
         if (*(vu32 *)a) { leftover[a >> 21 & 1] |= 0x80000000u >> (a >> 16 & 31); a |= 0xFFFC; }
     arena_hi = (u32)SYS_GetArena1Hi();
     for (u32 a = ((u32)SYS_GetArena1Lo() + 0x1FFFF) & ~0xFFFFu; a < 0x81800000; a += 4)
         if (*(vu32 *)a) { u32 b = (a - 0x80400000) >> 19; leftover[2 + b / 32] |= 0x80000000u >> (b & 31); a |= 0x7FFFC; }
+    bars(7);
     VIDEO_Init();
+    bars(8);
     VIDEO_SetPostRetraceCallback(retrace_cb);
-    crash_filter = filter;
-    crash_init();
     scr_open(xfb, scr_video_mode(0), SCR_BLACK);
-    scr_text(0, 0, C_YELLOW, "PORT HARDWARE TEST " BUILD_ID);
-    note("PORT HARDWARE TEST " BUILD_ID);
+    u32 before = retraces;
+    for (u64 t = gettime(); gettime() - t < 200 * (u64)TB_TIMER_CLOCK; ) ;
+    int no_interrupts = retraces == before;
+    if (no_interrupts) {                                    /* libogc shows a picture from its interrupt only */
+        bars(9);
+        for (;;) ;
+    }
+    char l2[32];
+    if (early_l2 < 0) strcpy(l2, "libogc's start");
+    else if (early_l2) snprintf(l2, sizeof l2, "L2 ok, %d looks", (int)(0x100000 - early_l2)); else strcpy(l2, "L2 OFF: no end");
+    scr_printf(0, 0, C_YELLOW, "PORT HARDWARE TEST " BUILD_ID "   %s", l2);
+    note("PORT HARDWARE TEST " BUILD_ID "   %s", l2);
     note("argc %d, argv %s", argc, argc > 0 && argv && argv[0] ? argv[0] : "none");
     PAD_Init();
     work = memalign(32, 0x40000);
@@ -622,6 +655,7 @@ int main(int argc, char **argv)
     run("ARAM", 1, 8, t_aram);
     run("graphics", 1, 10, t_gx);
     run("sound", 1, 6, t_audio);
+    run("tones", 1, 12, t_tones);
     run("disc", 1, 40, t_disc);
     static const char *const names[3] = { "slot B", "port 2", "slot A" };
     for (sd_next = 0; sd_next < 3; sd_next++) {

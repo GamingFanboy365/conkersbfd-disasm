@@ -18,6 +18,9 @@ int main(void)
         plat_save_eeprom();
         usleep(100000);
         while (save_busy()) usleep(10000);
+        /* the first time without a file it asks: wait for X + Y + up */
+        for (int k = 0; k < 100 && !i; k++) { usleep(50000); save_buttons(pads_held()); }
+        while (save_busy()) usleep(10000);
     }
     plat_log("SAVES DONE");
     for (int f = 0; f < 900; f++) {
