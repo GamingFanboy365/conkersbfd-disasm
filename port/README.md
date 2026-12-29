@@ -36,8 +36,8 @@ Estimated cycles for game code and renderer, in millions, with cache misses. The
 **Not in these numbers:** sound (0.4 to 0.8 million instructions on average), the graphics library's own work, slow floating point instructions, SD card reads and waiting for the graphics
 chip. The levels were measured from their start and without input. So there is room, but only a console can show full speed.
 
-**On a real console,** first 45 seconds (logos and the start of the title sequence): 30 pictures a second, processor idle for 19 to 31 of every 33 ms. The depth
-buffer was not cleared in that version and most of the picture was missing, so the graphics chip's share (2 to 9 ms) is too low.
+**On a real console,** first 45 seconds (logos and the start of the title sequence), with the right picture: 30 pictures a second in every second without loading or a screenshot. The processor is
+idle for 19 to 30 of every 33 ms, the graphics chip works for 2.4 to 9.4 ms. Loading the first scene at the pub made one picture take 135 ms.
 
 Game code alone, in millions of PowerPC instructions for each picture, counted while playing with random input. Cache misses and the renderer are not included:
 
