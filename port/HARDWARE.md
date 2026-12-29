@@ -56,6 +56,8 @@ because the loader left the video on. Below 16 MB the address is written as it i
   [turns power management off first](https://android-kvm.googlesource.com/linux/+/df448cdfc01ffc117702a494ef302e7fb76df78a/arch/powerpc/kernel/l2cr_6xx.S) because of a processor bug. The libogc used here sets `HID0[DPM]`, then does the
   invalidate, and waits for its end without a limit. libogc 3.1.0 had another fault in the same place: it set the wrong bit and
   [kept old cache contents](https://github.com/KakarottoCake/Riftwii/pull/87).
+- **What a retail game does.** The start code of one retail game from 2001 was read for comparison. It turns each cache on only if it is off, and leaves a running L2 as it is. Only when the L2 is off
+  does it reset it, with interrupts disabled. It never turns the L1 caches off and empties them, as libogc does. So the start on which our program hung does much more to the caches than a retail game.
 - **Resetting the L1 caches.** The flash invalidate bits of `HID0` (`ICFI`, `DCFI`) only work while the cache is on (same manual, table 2-4). Set them in the write that turns the caches on.
 - **Memory after Swiss.** Nearly all of it was zero when our program started, so a green screen after Swiss only means that nothing was drawn. The command line had the right form, but its text was
   zeros too (18 empty words), so do not rely on the program's path.

@@ -11,6 +11,7 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
       A photo then shows where it stopped. This found our first hang in one try. **[console]**
 - [ ] **The processor set-up follows the manual.** Turn off power management (`HID0[DPM]`) before the L2 cache is reset, have interrupts off, and put a limit on the wait. **[manual]** Our program hung with the
       start code of libogc and ran with [our own](../port/platform/early.S). **[console]** Which detail made the difference is not proven yet
+- [ ] **Running caches are left alone** where possible. A retail game from 2001 that was read for comparison only turns on what is off, and resets the L2 only if it was off.
 - [ ] **Everything is written back before a jump.** `dcbf` on all code and data that was loaded or unpacked, then `sync`, `icbi`, `sync`, `isync`. Start code may empty the caches without saving them. **[manual]**
 - [ ] **L1 is emptied while it is on.** The bits `ICFI` and `DCFI` in `HID0` do nothing while the cache is off. **[manual]**
 - [ ] **No wait without a limit** for a disc, card, sound chip, graphics chip or interrupt. Show a message instead. **[rule]**
