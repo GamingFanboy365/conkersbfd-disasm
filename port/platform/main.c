@@ -88,7 +88,7 @@ static void *watch_main(void *arg)
         held = (buttons & want) == want ? held + 1 : 0;
         if (!reset_pressed && held < 20) continue;
         plat_log("main: reset");
-        for (int i = 0; save_busy() && i < 60; i++) usleep(50000);  /* a save under way: at most 3 s */
+        for (int i = 0; save_busy() && i < 160; i++) usleep(50000); /* a save under way: at most 8 s */
         if (!reset_pressed) meter_save();
         for (int i = 0; rom_card_busy() && i < 60; i++) usleep(50000);
         game_runs = 0;

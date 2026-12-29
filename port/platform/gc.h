@@ -42,6 +42,9 @@ int  log_tail(const char **line, int max);   /* the last lines of plat_log, olde
 /* Writes text to a new file /<prefix>NN.TXT on the first SD card found. Fills in where. 0 = saved */
 int sd_save_bytes(const char *prefix, const char *ext, const u8 *data, u32 bytes);
 int sd_save_text(const char *prefix, const char *const *text, int parts, char *where, int where_size);
+int sd_found(void);                          /* nonzero: there is an SD card to save on */
+int sd_file_read(const char *name, void *data, u32 size);          /* 0 = all of it */
+int sd_file_write(const char *name, const void *data, u32 size);   /* writes over a file of the same size, or makes it; 0 = done and read back */
 extern const char *const sd_place[3];        /* names of SD places 0 slot A, 1 slot B, 2 serial port 2 */
 int slot_id(int slot, u32 *id);              /* memory card slot: 0 empty, 1 memory card, 2 SD adapter, 3 something else */
 
@@ -101,7 +104,7 @@ void meter_buttons(u16 held);                 /* libogc button bits of pad 1 */
 void pads_stop(void);                         /* all motors off */
 u16  pads_held(void);                         /* libogc button bits of pad 1 */
 
-/* --- save.c: EEPROM image on the memory card in slot A --- */
+/* --- save.c: EEPROM image on the memory card in slot A, or on the SD card --- */
 void save_start(void);                        /* reads the save, or an empty one */
 int  save_busy(void);
 void save_buttons(u16 held);                  /* the player's yes to a new file on the memory card */

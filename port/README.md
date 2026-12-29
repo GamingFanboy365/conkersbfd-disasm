@@ -65,6 +65,15 @@ inside it. **This works on a real console:** Swiss shows the banner, starts `con
 **Banner.** The build makes the image's banner (96x32, shown by the console's menu and loaders) from the game's logo in your ROM: `port/tools/art.py` puts its three words side by side, because the logo
 stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it is [not used](../README.md#no-twelve-tales-reconstruction).
 
+## Saved games
+
+- **Memory card in slot A:** one file of 3 blocks. The game asks once before it makes the file (X + Y + control pad up: yes).
+- **SD card:** used when the memory card is missing, does not answer or has no file yet. The files are `CONKERA.SAV` and `CONKERB.SAV`, written in turn.
+- **At the start** the newest undamaged save of both places is loaded.
+
+On a real console one start did not see a memory card that was in the slot. The cause is not known yet. The slot is now asked again after a
+reset of the library's memory of it, and the log says what it answered. This was only tried in Dolphin, with a card that was made to fail.
+
 ## Made for the GameCube controller
 
 | GameCube | Does what the N64's ... did |

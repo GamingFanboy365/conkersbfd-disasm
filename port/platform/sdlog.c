@@ -1,6 +1,7 @@
 /* Small text files on an SD card: test results and crash reports. Never touches an existing file or a memory card. */
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -92,4 +93,68 @@ int sd_save_text(const char *prefix, const char *const *text, int parts, char *w
         fatUnmount("sd");
     }
     return ret;
+}
+
+/* Small files of a fixed size: the saved game. On the card the ROM is on, else on the first SD card found. */
+static const DISC_INTERFACE *mount_sd(void)
+{
+    static const DISC_INTERFACE *const io[3] = { &__io_gcsda, &__io_gcsdb, &__io_gcsd2 };
+    static const u8 order[3] = { 1, 2, 0 };
+    u32 id;
+    if (src_kind == SRC_SD) return fatMountSimple("sd", io[src_place]) ? io[src_place] : 0;
+    for (int k = 0; k < 3; k++) {
+        int p = order[k];
+        if ((p == 2 || slot_id(p, &id) == 2) && fatMountSimple("sd", io[p])) return io[p];
+    }
+    return 0;
+}
+
+static int read_all(const char *path, void *data, u32 size)
+{
+    int fd = open(path, O_RDONLY), ok = fd >= 0 && read(fd, data, size) == (int)size;
+    if (fd >= 0) close(fd);
+    return ok ? 0 : -1;
+}
+
+int sd_found(void)
+{
+    if (!mount_sd()) return 0;
+    fatUnmount("sd");
+    return 1;
+}
+
+int sd_file_read(const char *name, void *data, u32 size)
+{
+    char path[32];
+    if (!mount_sd()) return -1;
+    snprintf(path, sizeof path, "sd:/%s", name);
+    int e = read_all(path, data, size);
+    fatUnmount("sd");
+    return e;
+}
+
+int sd_file_write(const char *name, const void *data, u32 size)
+{
+    char path[32];
+    struct stat st;
+    const DISC_INTERFACE *io = mount_sd();
+    int e = -1;
+    if (!io) return -1;
+    snprintf(path, sizeof path, "sd:/%s", name);
+    int old = stat(path, &st) == 0;
+    if (!old || st.st_size <= (off_t)size) {                /* a longer file of this name is not ours */
+        int fd = open(path, O_WRONLY | O_CREAT, 0666);
+        if (fd >= 0) {
+            e = write(fd, data, size) == (int)size ? 0 : -1;
+            if (close(fd)) e = -1;
+        }
+    }
+    fatUnmount("sd");
+    if (!e) {                                               /* a new mount, so that it comes from the card */
+        u8 *back = malloc(size);
+        if (!back || !fatMountSimple("sd", io)) e = -1;
+        else { if (read_all(path, back, size) || memcmp(back, data, size)) e = -1; fatUnmount("sd"); }
+        free(back);
+    }
+    return e;
 }

@@ -22,7 +22,7 @@ For other projects there is a short [checklist](../docs/gamecube-hardware-checkl
 | **Interrupts** | Handlers are short, use no floating point unless they save it, and never wait |
 | **Stacks** | Every thread's stack has a guard pattern that is checked. Sizes come from measurements, with room to spare |
 | **Slow and failing drives** | Every disc or SD read can fail or take seconds. It is tried again, then a message appears. The game waits and never uses half-loaded data |
-| **Memory card** can be missing, full, wrong or pulled out | The game goes on without saving and says so |
+| **Memory card** can be missing, full, wrong or pulled out | A card that does not answer is asked again up to four times. If it stays that way, the game is saved on the SD card (`CONKERA.SAV`, `CONKERB.SAV`) and says so. The log `CONKERnn.TXT` has what the slot answered |
 | **Loaders** need memory of their own while they load the program | Our disc loader sits at `0x81200000`, so loaded sections end below that address. The limits of other loaders are not known yet. It is also not known whether loaders that replace the disc drive with an SD card do so for homebrew, so the ROM can be read straight from an SD card too |
 
 ## A program that shows nothing

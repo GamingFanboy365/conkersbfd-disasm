@@ -185,21 +185,26 @@ static void save_note(void)
     free(p);
 }
 
-static void (*volatile card_job)(void);
+static void (*volatile card_jobs[4])(void);
+static volatile u32 jobs_in, jobs_out;
 
 /* something else that uses the SD card, done by the loader between two reads */
 void rom_card_job(void (*job)(void))
 {
-    card_job = job;
+    u32 level = IRQ_Disable();
+    int waits = 0;
+    for (u32 i = jobs_out; i != jobs_in; i++) waits |= card_jobs[i % 4] == job;
+    if (!waits && jobs_in - jobs_out < 4) card_jobs[jobs_in++ % 4] = job;
+    IRQ_Restore(level);
     LWP_SemPost(work);
 }
 
-int rom_card_busy(void) { return card_job != 0; }
+int rom_card_busy(void) { return jobs_in != jobs_out; }
 
 static void do_card_job(void)
 {
-    card_job();
-    card_job = 0;
+    card_jobs[jobs_out % 4]();
+    jobs_out++;
     if (src_kind == SRC_SD && src_restart()) trouble();     /* libfat has started the card anew */
 }
 
@@ -259,7 +264,7 @@ static void *loader_main(void *arg)
             if (requests[i].used == 2 && (!r || requests[i].sound > r->sound)) r = &requests[i];
         if (r) { answer(r); continue; }
         if (new_note) { save_note(); continue; }
-        if (card_job) { do_card_job(); continue; }
+        if (rom_card_busy()) { do_card_job(); continue; }
         LWP_SetThreadPriority(LWP_GetSelf(), 20);   /* below the game: works while that waits */
         if (urgent) LWP_SetThreadPriority(LWP_GetSelf(), 100);
         else if (ahead_out != ahead_in) read_ahead();

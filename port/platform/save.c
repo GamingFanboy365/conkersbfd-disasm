@@ -3,7 +3,8 @@
  *   blocks 1 and 2: comment, then a copy of the EEPROM with number and check sum. They are written in turn, so that a card
  *                   pulled out or a power cut in the middle of a write leaves the older copy intact
  * Nothing is written to a card without our file until the player says yes to it; the game works without that.
- * Slot B is never touched: the SD card adapter is there. Without a card the game runs without saving. */
+ * When the memory card is missing, does not answer or has no file of ours, the game is saved on the SD card: CONKERA.SAV and CONKERB.SAV,
+ * the same copies, also in turn. At the start the newest good copy of all is taken. */
 #include <stdio.h>
 #include <string.h>
 #include <malloc.h>
@@ -30,6 +31,13 @@ static u32 number;
 static u8 written[2048];
 
 static u32 sum_of(const u8 *p) { u32 s = 0x5EED; for (int i = 0; i < 2048; i++) s = s * 31 + p[i]; return s; }
+static void say(const char *text, int seconds) { plat_log("save: shown: %s", text); scr_message(text, seconds); }
+
+/* Slot A as the hardware shows it, for the log. A wrong answer to the first question for the ID stays in libogc's memory until the next
+ * EXI_ProbeReset, so a card that is there but was not understood is asked again after one. */
+#define EXI_STATUS (*(volatile u32 *)0xCC006800)
+#define EXI_HERE   0x1000
+
 static void detached(s32 chn, s32 result) { (void)chn; (void)result; gone = 1; }
 
 static const char *why(s32 e)
@@ -43,16 +51,36 @@ static const char *why(s32 e)
     }
 }
 
-static s32 mount(void)
+static s32 mount_once(void)
 {
     s32 size, sector, e;
-    u32 id;
-    if (slot_id(SLOT, &id) != 1) return CARD_ERROR_NOCARD;
+    u32 id, status = EXI_STATUS;
+    int kind = slot_id(SLOT, &id);
+    if (kind != 1) {
+        plat_log("save: slot A %08X, kind %d, id %08X", (unsigned)status, kind, (unsigned)id);
+        return kind == 2 ? CARD_ERROR_WRONGDEVICE : CARD_ERROR_NOCARD;
+    }
     for (int i = 0; (e = CARD_ProbeEx(SLOT, &size, &sector)) == CARD_ERROR_BUSY && i < 100; i++) usleep(10000);
-    if (e) return e;
-    if (sector != BLOCK) return CARD_ERROR_WRONGDEVICE;
+    if (!e && sector != BLOCK) return CARD_ERROR_WRONGDEVICE;
     gone = 0;
-    return CARD_Mount(SLOT, work, detached);
+    if (!e) e = CARD_Mount(SLOT, work, detached);
+    if (e) plat_log("save: slot A %08X, id %08X: error %d", (unsigned)EXI_STATUS, (unsigned)id, (int)e);
+    return e;
+}
+
+static s32 mount(void)
+{
+    s32 e = CARD_ERROR_NOCARD;
+    for (int i = 0; i < 4; i++) {
+        if (!(e = mount_once()) || (e != CARD_ERROR_NOCARD && e != CARD_ERROR_IOERROR && e != CARD_ERROR_BUSY)) break;
+        CARD_Unmount(SLOT);
+        if (i && !(EXI_STATUS & EXI_HERE)) break;           /* the slot is empty */
+        usleep(200000);
+        u32 level = IRQ_Disable();      /* it resets slot B too, for an instant: not in the middle of a read from the SD card there */
+        EXI_ProbeReset();
+        IRQ_Restore(level);
+    }
+    return e;
 }
 
 /* finds the newest good copy in the open file; its number, or 0 */
@@ -90,7 +118,6 @@ static s32 create(card_file *f, const u8 *data)
     if (e) return e;
     memcpy(buffer, card_banner, 96 * 32 * 2);
     memcpy(buffer + 96 * 32 * 2, card_icon, 32 * 32 * 2);
-    number = 0;
     if (!(e = CARD_Write(f, buffer, BLOCK, 0)) && !(e = write_copy(f, data)) && !(e = write_copy(f, data)) &&
         !(e = CARD_GetStatus(SLOT, f->filenum, &st))) {
         st.banner_fmt = CARD_BANNER_RGB;
@@ -105,6 +132,49 @@ static s32 create(card_file *f, const u8 *data)
     return e;
 }
 
+/* --- on the SD card; both run in the ROM loader's thread, between two reads --- */
+static const char *const sd_name[2] = { "CONKERA.SAV", "CONKERB.SAV" };
+static Copy sd_copy __attribute__((aligned(32)));
+static volatile int sd_result;          /* 1 = not done yet */
+static int sd_there;
+
+static void sd_load(void)
+{
+    u32 best = 0;
+    sd_there = sd_found();
+    for (int i = 0; i < 2 && sd_there; i++) {
+        if (sd_file_read(sd_name[i], &sd_copy, sizeof sd_copy)) continue;
+        if (memcmp(sd_copy.magic, "CBFDSAVE", 8) || sd_copy.sum != sum_of(sd_copy.data) || sd_copy.number <= best) continue;
+        best = sd_copy.number;
+        if (best > number) { number = best; memcpy(plat_eeprom, sd_copy.data, sizeof plat_eeprom); }
+    }
+    if (best) plat_log("save: SD card number %u", (unsigned)best);
+    sd_result = 0;
+}
+static void sd_store(void) { sd_result = sd_file_write(sd_name[sd_copy.number & 1], &sd_copy, sizeof sd_copy); }
+
+static int sd_do(void (*job)(void))
+{
+    sd_result = 1;
+    rom_card_job(job);
+    for (int i = 0; sd_result == 1 && i < 2000; i++) usleep(10000);         /* the SD card may be out: 20 s */
+    return sd_result;
+}
+
+static int sd_save(const u8 *data)
+{
+    if (sd_result == 1) return -1;                          /* the last one still waits for the card */
+    memset(&sd_copy, 0, sizeof sd_copy);
+    memcpy(sd_copy.comment, comment, sizeof comment);
+    memcpy(sd_copy.magic, "CBFDSAVE", 8);
+    sd_copy.number = number + 1;
+    sd_copy.sum = sum_of(data);
+    memcpy(sd_copy.data, data, 2048);
+    if (sd_do(sd_store)) return -1;
+    number++;
+    return 0;
+}
+
 #define ASK 100
 static s32 save(const u8 *data)
 {
@@ -115,7 +185,7 @@ static s32 save(const u8 *data)
     e = CARD_Open(SLOT, FILE_NAME, &f);
     if (e == CARD_ERROR_NOFILE && !agreed) { CARD_Unmount(SLOT); return ASK; }
     if (e == CARD_ERROR_NOFILE) e = create(&f, data);
-    else if (!e) { number = newest(&f, on_card); e = write_copy(&f, data); }
+    else if (!e) { u32 n = newest(&f, on_card); if (n > number) number = n; e = write_copy(&f, data); }
     if (!e) {
         if (!newest(&f, on_card) || memcmp(on_card, data, 2048)) e = CARD_ERROR_IOERROR;     /* read it back */
         CARD_Close(&f);
@@ -135,13 +205,22 @@ static void *save_main(void *arg)
         u32 level = IRQ_Disable();
         memcpy(data, plat_eeprom, sizeof data);
         IRQ_Restore(level);
-        if (memcmp(data, written, sizeof data)) {
+        if (memcmp(data, written, sizeof data) || agreed) {
+            static int asked_once;
             s32 e = save(data);
             if (e && e != ASK) e = save(data);
+            int sd = e ? sd_save(data) : -1;
             if (e != ASK) agreed = 0;       /* another card later: ask again */
-            if (e == ASK) { asked = gettime(); plat_log("save: asks for a new file"); scr_message("Save on card A (3 blocks)? X+Y+pad up: yes", 20); }
-            else if (e) { plat_log("save: error %d", (int)e); scr_message(why(e), 5); }
-            else { plat_log("save: number %u written", (unsigned)number); memcpy(written, data, sizeof data); scr_message("Saved on memory card A", 2); }
+            if (!e || !sd) memcpy(written, data, sizeof data);
+            if (e == ASK) {
+                plat_log("save: no file on the memory card, SD card %s", sd ? "not written either" : "written");
+                if (!asked_once || sd) { asked = gettime(); say("Save on card A (3 blocks)? X+Y+pad up: yes", 20); }
+                else say("Saved on SD card", 2);
+                asked_once = 1;
+            } else if (e) {
+                plat_log("save: error %d, SD card %s", (int)e, sd ? "not written either" : "written");
+                say(sd ? why(e) : e == CARD_ERROR_NOCARD ? "No memory card in slot A: saved on SD card" : "Memory card error: saved on SD card", 5);
+            } else { plat_log("save: number %u written", (unsigned)number); say("Saved on memory card A", 2); }
         }
         running = 0;
     }
@@ -185,8 +264,13 @@ void save_start(void)
         }
     }
     if (e != CARD_ERROR_NOCARD) CARD_Unmount(SLOT);
+    sd_do(sd_load);
     if (e == CARD_ERROR_NOFILE) plat_log("save: no file yet");
-    else if (e) { plat_log("save: error %d", (int)e); scr_message(e == CARD_ERROR_NOCARD ? "No memory card in slot A: playing without saves" : why(e), 8); }
+    else if (e) {
+        plat_log("save: error %d", (int)e);
+        if (sd_there) say(e == CARD_ERROR_NOCARD ? "No memory card in slot A: saving on SD card" : "Memory card error: saving on SD card", 8);
+        else say(e == CARD_ERROR_NOCARD ? "No memory card in slot A: playing without saves" : why(e), 8);
+    }
     memcpy(written, plat_eeprom, sizeof written);
     LWP_SemInit(&wake, 0, 100);
     LWP_CreateThread(&thread, save_main, NULL, NULL, 16 * 1024, 80);
