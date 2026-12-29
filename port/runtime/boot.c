@@ -6,9 +6,9 @@
 /* osTvType NTSC, osRomType cartridge, osRomBase, osResetType cold, osCicId, osVersion, osMemSize 4 MB, NMI buffer */
 u32 rt_boot_vars[8] = { 1, 0, 0xB0000000, 0, 0x17D9, 0, 0x400000, 0 };
 
-/* game segment: page table of compressed 4 KB pages, then the compressed data */
-#define PAGE_TABLE   0x42450u
+/* the compressed data of the game segment */
 #define GAME_DATA    0x80082B20u
+#define GAME_ROM     0x188328u
 #define GAME_ROM_END 0x19EA88u
 
 /* Tests set this to 1 to compare memory with an N64: the heap then has the block for the N64's code pages, which is not needed
@@ -57,11 +57,9 @@ void hle_loader_thread_main(u32 arg)
     W32(rt_thread_sp() - 0x40 + 0x10) = 0;
     W32(0x8002AAEC) = call(0x80003C6C, 0x1ECC0, 0xFF, 3, 1);
 
-    static u32 first[8] __attribute__((aligned(32)));
-    rom_read(PAGE_TABLE, first, 4);
-    u32 rom = PAGE_TABLE + first[0], size = GAME_ROM_END - rom;
+    u32 size = GAME_ROM_END - GAME_ROM;
     u32 packed = call(0x80003C40, size, 1, 2, 0);               /* heap_alloc_tagged */
-    rom_read(rom, N64_PTR(packed), size);
+    rom_read(GAME_ROM, N64_PTR(packed), size);
     if (!hle_inflate_wrapper(packed, GAME_DATA, W32(0x8003809C))) plat_fatal("bad game data");
     call(0x80004074, packed, 0, 0, 0);                          /* heap_free */
     if (rt_n64_heap) {                                          /* the page pool, 235 pages, and its bit map */

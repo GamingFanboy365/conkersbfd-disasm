@@ -293,13 +293,15 @@ static void read_plain(u32 off, void *dst, u32 n)
     if (off >= rom_size) { memset(dst, 0, n); return; }
     if (n > rom_size - off) { memset(d + (rom_size - off), 0, n - (rom_size - off)); n = rom_size - off; }
     if (!n) return;
-    u32 last = (off + n - 1) / PAGE;
+    u32 last = (off + n - 1) / PAGE, from = off, end = off + n;
     while (n) {
         u32 k = PAGE - off % PAGE;
         if (k > 1024) k = 1024;
         if (k > n) k = n;
         if (fetch(off, d, k)) { off += k; d += k; n -= k; continue; }
         /* not in the cache: ask the loader for this page and the rest of the read */
+        static int told;
+        if (!src_has(from, end - from) && told < 8) { told++; plat_log("rom: %07X is in no file of the disc", (unsigned)from); }
         Request *r = 0;
         u64 t = gettime();
         while (!r) {
@@ -388,13 +390,14 @@ int rom_start(void (*progress)(u32))
         sha1_init(&s);
         for (u32 p = 0; p < PAGES; p += UNIT) {
             if (!(p & 63) && progress) progress(p * PAGE);
+            if (!src_has(p * PAGE, UNIT * PAGE)) continue;
             while (src_read(p * PAGE, UNIT * PAGE, buffer)) trouble();
             sha1_add(&s, buffer, UNIT * PAGE);
             DCFlushRange(buffer, UNIT * PAGE);
             for (u32 i = 0; i < UNIT; i++) if (pinned(p + i)) store(p + i, buffer + i * PAGE, 0);
         }
         sha1_end(&s, out);
-        if (memcmp(out, good_sha1, 20)) {
+        if (memcmp(out, src_sha1() ? src_sha1() : good_sha1, 20)) {
             plat_log("rom: SHA-1 %08X %08X %08X %08X %08X is wrong", (unsigned)out[0], (unsigned)out[1], (unsigned)out[2], (unsigned)out[3], (unsigned)out[4]);
             return -2;
         }

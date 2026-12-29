@@ -1,8 +1,10 @@
-/* Finds the user's ROM file on an SD card (slot B, serial port 2, slot A) or on our own disc, and reads from it.
+/* Finds the game's data and reads from it: our own disc image or the user's ROM file on an SD card (slot B, serial port 2, slot A), or our
+ * own disc in the drive.
  * Own read-only FAT16, FAT32 and exFAT code: it makes a list of the pieces of the file once, so that a read later is one
  * multi-block command without any table lookups. The file is never written. .v64 and .n64 byte orders are turned while reading. */
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <stdlib.h>
 #include <malloc.h>
 #include <sys/stat.h>
@@ -23,7 +25,6 @@ typedef struct { u32 at, sector, count; } Piece;    /* file position and card po
 static Piece *piece;
 static int pieces;
 static int turn;                /* byte order of the file: 0 .z64, 1 .v64, 2 .n64 */
-static u32 disc_at;             /* ROM position on the disc */
 static u32 file_cluster, file_date, header_sum;
 static u8 sec[512] __attribute__((aligned(32)));
 static u32 sec_at = ~0u;
@@ -211,42 +212,131 @@ static int check_header(u8 *b, const char *name)
     return 1;
 }
 
-/* --- our own disc image (conker.gcm or .iso) as a file on the card: the ROM is read from inside it --- */
+/* --- the game's data as files of our own disc image, on the card (conker.gcm or .iso) or in the drive ---
+ * data/layout.bin, made by port/tools/gcfiles.py, lists the files and the ROM positions that each one holds. The files are found by name
+ * in the disc's file table, so they may lie anywhere on the disc. */
+#define FILES 64
+typedef struct { u32 at, size, pos; } File;         /* ROM position, size, place in the image; in order of at */
+static File file[FILES];
+static int files;                                   /* 0: the source is a ROM file */
+static u32 files_sha1[5], layout_at, layout_size;
+static int in_drive;
+#define SHA_BLOCK 0x8000u
+
 static u8 *file_sector(u32 n)
 {
     for (int i = 0; i < pieces; i++) if (n - piece[i].at < piece[i].count) return sector(piece[i].sector + n - piece[i].at);
     return 0;
 }
 
-/* the file is mapped; leaves only the ROM's part of the map. 0 = done */
-static int inside_image(void)
+static int image_bytes(u32 pos, u32 n, void *dst)
 {
-    u8 *b = file_sector(0);
-    if (!b || memcmp(b, "CBFEHB", 6) || *(u32 *)(b + 0x1C) != 0xC2339F3D || !(b = file_sector(2))) return 1;
-    u32 fst = *(u32 *)(b + 0x24), rom = 0, count = 2;
-    for (u32 i = 1; i < count && i < 100 && !rom; i++) {
-        u32 w[3];
-        for (int k = 0; k < 3; k++) {
-            u32 at = fst + 12 * i + 4 * k;
-            if (i == 1 && !k) { if (!(b = file_sector((fst + 8) / 512))) return 1; count = *(u32 *)(b + (fst + 8) % 512); }
-            if (!(b = file_sector(at / 512))) return 1;
-            w[k] = *(u32 *)(b + at % 512);
-        }
-        if (w[2] == ROM_BYTES && !(w[1] & 511)) rom = w[1] / 512;
+    for (u8 *d = dst; n;) {
+        u32 in = pos % 512, k = 512 - in < n ? 512 - in : n;
+        u8 *b;
+        if (in_drive) {
+            if (sec_at != pos / 512) {
+                sec_at = ~0u;
+                if (di_read(sec, 512, pos & ~511u, 5000)) return -1;
+                sec_at = pos / 512;
+            }
+            b = sec;
+        } else if (!(b = file_sector(pos / 512))) return -1;
+        memcpy(d, b + in, k);
+        d += k; pos += k; n -= k;
     }
-    if (!rom) return 1;
-    int n = 0;
-    for (int i = 0; i < pieces; i++) {
-        Piece p = piece[i];
-        if (p.at + p.count <= rom || p.at >= rom + ROM_BYTES / 512) continue;
-        if (p.at < rom) { p.sector += rom - p.at; p.count -= rom - p.at; p.at = rom; }
-        p.at -= rom;
-        if (p.count > ROM_BYTES / 512 - p.at) p.count = ROM_BYTES / 512 - p.at;
-        piece[n++] = p;
-    }
-    pieces = n;
-    return !n;
+    return 0;
 }
+
+/* place and size of a file by its path; fst: the file table with length bytes. 0 = found */
+static int fst_find(const u8 *fst, u32 length, const char *path, u32 *pos, u32 *size)
+{
+    const u32 *e = (const u32 *)fst;
+    u32 count = e[2], i = 1, end = count;
+    if (count > length / 12) return 1;
+    const char *names = (const char *)fst + 12 * count, *stop = (const char *)fst + length;
+    while (i < end) {
+        const char *name = names + (e[3 * i] & 0xFFFFFF);
+        u32 n = strcspn(path, "/"), folder = e[3 * i] >> 24;
+        if (name + n >= stop) return 1;
+        if (!strncasecmp(name, path, n) && !name[n] && folder == (path[n] == '/')) {
+            if (!folder) { *pos = e[3 * i + 1]; *size = e[3 * i + 2]; return 0; }
+            end = e[3 * i + 2] < end ? e[3 * i + 2] : end;
+            path += n + 1;
+            i++;
+        } else i = folder && e[3 * i + 2] > i ? e[3 * i + 2] : i + 1;
+    }
+    return 1;
+}
+
+typedef struct { u32 at, size; char path[40]; } LayoutFile;
+typedef struct { char magic[8]; u32 count, sha1[5]; LayoutFile f[FILES]; } Layout;
+
+/* a number that is different for other data; 0 = cannot be read */
+static u32 layout_sum(void)
+{
+    static u32 b[128];
+    u32 sum = 0;
+    for (u32 o = 0; o < layout_size; o += sizeof b) {
+        u32 n = layout_size - o < sizeof b ? layout_size - o : sizeof b;
+        if (image_bytes(layout_at + o, n, b)) return 0;
+        for (u32 i = 0; i < n / 4; i++) sum = sum * 31 + b[i];
+    }
+    return sum;
+}
+
+/* the image can be read with image_bytes. 0 = has all files, 1 = not our image, -1 = cannot be read or something is missing */
+static int open_image(const char *name)
+{
+    u32 head[2], at, size;
+    char id[6];
+    int r = -1;
+    files = 0;
+    if (image_bytes(0, 6, id) || image_bytes(0x1C, 4, head)) return -1;
+    if (memcmp(id, "CBFEHB", 6) || head[0] != 0xC2339F3D) return 1;
+    if (image_bytes(0x424, 8, head)) return -1;
+    if (head[1] < 24 || head[1] > 0x10000) { problem("%s: bad file table", name); return -1; }
+    u8 *fst = malloc(head[1]);
+    Layout *l = malloc(sizeof *l);
+    if (!fst || !l || image_bytes(head[0], head[1], fst)) goto end;
+    if (fst_find(fst, head[1], "data/layout.bin", &at, &size)) { problem("%s: no game data (older version?)", name); goto end; }
+    if (size < 32 || size > sizeof *l || image_bytes(at, size, l)) goto end;
+    if (memcmp(l->magic, "CBFDFS1", 8) || size != 32 + l->count * sizeof *l->f) { problem("%s: unknown data layout", name); goto end; }
+    layout_at = at; layout_size = size;
+    for (u32 i = 0; i < l->count; i++) {
+        LayoutFile *f = &l->f[i];
+        f->path[39] = 0;
+        if (fst_find(fst, head[1], f->path, &at, &size) || size != f->size || (i && f->at < file[i - 1].at + file[i - 1].size)) {
+            problem("%s: no good %s", name, f->path);
+            goto end;
+        }
+        file[i] = (File){ f->at, f->size, at };
+    }
+    memcpy(files_sha1, l->sha1, sizeof files_sha1);
+    turn = 0;
+    if (!(header_sum = layout_sum())) goto end;
+    files = l->count;
+    r = 0;
+end:
+    free(fst); free(l);
+    return r;
+}
+
+/* first file that ends after a ROM position */
+static int file_after(u32 at)
+{
+    int lo = 0, hi = files;
+    while (lo < hi) { int m = (lo + hi) / 2; if (file[m].at + file[m].size > at) hi = m; else lo = m + 1; }
+    return lo;
+}
+
+int src_has(u32 off, u32 n)
+{
+    int i = file_after(off);
+    return !files || (i < files && file[i].at < off + n);
+}
+
+const u32 *src_sha1(void) { return files ? files_sha1 : 0; }
 
 static int look(u32 cluster)        /* one directory; 0 = found */
 {
@@ -254,20 +344,22 @@ static int look(u32 cluster)        /* one directory; 0 = found */
     Entry e;
     dir_open(&d, cluster);
     while (dir_next(&d, &e)) {
-        if (e.dir || e.size < ROM_BYTES || e.cluster < 2) continue;
-        int image = e.size != ROM_BYTES, r;
+        if (e.dir || e.size < 0x100000 || e.cluster < 2) continue;
         u8 *b = sector(cluster_sector(e.cluster));
-        if (b && image) {
-            if (memcmp(b, "CBFEHB", 6)) continue;
+        if (!b) continue;
+        /* by what is in it: the image may have any size, also exactly that of a ROM */
+        int image = !memcmp(b, "CBFEHB", 6) && *(u32 *)(b + 0x1C) == 0xC2339F3D, r;
+        files = 0;
+        if (image) {
             if ((r = map_file(&e))) { problem(r == -2 ? "%s: in too many pieces, copy it anew" : "%s: damaged file table", e.name); continue; }
-            if (inside_image()) { problem("%s: no ROM in this disc image", e.name); continue; }
-            b = sector(piece[0].sector);
+            if (open_image(e.name)) { files = 0; continue; }
+        } else {
+            if (e.size != ROM_BYTES) continue;
+            r = check_header(b, e.name);
+            sec_at = ~0u;
+            if (r) continue;
+            if ((r = map_file(&e))) { problem(r == -2 ? "%s: in too many pieces, copy it anew" : "%s: damaged file table", e.name); continue; }
         }
-        if (!b) return -1;
-        r = check_header(b, e.name);
-        sec_at = ~0u;
-        if (r) continue;
-        if (!image && (r = map_file(&e))) { problem(r == -2 ? "%s: in too many pieces, copy it anew" : "%s: damaged file table", e.name); continue; }
         file_cluster = e.cluster; file_date = e.date;
         snprintf(src_name, sizeof src_name, "%s%s in %s", e.name, image ? " (disc image)" : "", sd_place[src_place]);
         return 0;
@@ -314,30 +406,19 @@ void src_mode_text(char *s, int n)
 
 static int find_disc(void)
 {
-    static u8 b[2048] __attribute__((aligned(32)));
-    int e = di_open(5000);
-    if (e || di_read(b, 0x440, 0, 5000)) return 1;
-    if (memcmp(b, "CBFEHB", 6)) { di_stop(); return 1; }        /* e.g. the disc of a loader */
-    u32 fst = *(u32 *)(b + 0x424), size = (*(u32 *)(b + 0x428) + 31) & ~31u;
-    if (size > sizeof b || di_read(b, size, fst, 5000)) return 1;
-    for (u32 i = 1; i < *(u32 *)(b + 8); i++) {
-        u32 *f = (u32 *)(b + 12 * i);
-        if (f[2] == ROM_BYTES && !(f[1] & 0x7FF)) {
-            disc_at = f[1];
-            if (di_read(b, 512, disc_at, 5000) || check_header(b, "disc")) return 1;
-            src_kind = SRC_DISC;
-            strcpy(src_name, "disc");
-            return 0;
-        }
-    }
-    return 1;
+    if (di_open(5000)) return 1;
+    in_drive = 1; sec_at = ~0u;
+    if (open_image("disc")) { in_drive = 0; sec_at = ~0u; files = 0; di_stop(); return 1; }        /* e.g. the disc of a loader */
+    src_kind = SRC_DISC;
+    strcpy(src_name, "disc");
+    return 0;
 }
 
 int src_find(void)
 {
     static const u8 order[3] = { 1, 2, 0 };
     u32 id;
-    problems = 0;
+    problems = files = in_drive = 0;
     memset(src_problem, 0, sizeof src_problem);
     if (!piece) piece = malloc(PIECES * sizeof *piece);
     if (!piece) return -1;
@@ -350,22 +431,22 @@ int src_find(void)
         if (r) { problem(r < 0 ? "SD in %s: read error %X" : "SD in %s: not FAT or exFAT", sd_place[src_place], sd_error); continue; }
         u32 folder = find_dir("CONKER");
         if ((folder && look(folder) == 0) || look(0) == 0) { src_kind = SRC_SD; measure(); return 0; }
-        problem("SD in %s: no US ROM in / or /CONKER", sd_place[src_place]);
+        problem("SD in %s: no game data in / or /CONKER", sd_place[src_place]);
     }
     if (find_disc() == 0) return 0;
     src_kind = SRC_NONE;
     return -1;
 }
 
-static int read_once(u32 off, u32 n, u8 *b)
+/* whole sectors of the file on the card, or of the disc. Sets src_got. 0 = done, 1 = stopped early, -1 = error */
+static int raw(u32 pos, u32 n, u8 *b)
 {
     src_got = 0;
-    if (src_kind == SRC_DISC) { int e = di_read(b, n, disc_at + off, 8000); if (!e) src_got = n; return e ? -1 : 0; }
-    u32 s = off / 512, left = n / 512;
-    u8 *start = b;
+    if (in_drive) { if (di_read(b, n, pos, 8000)) return -1; src_got = n; return 0; }
+    u32 s = pos / 512, left = n / 512;
     int lo = 0, hi = pieces - 1;
     while (lo < hi) { int m = (lo + hi + 1) / 2; if (piece[m].at <= s) lo = m; else hi = m - 1; }
-    while (left) {
+    while (left && lo < pieces) {
         u32 in = s - piece[lo].at, k = piece[lo].count - in;
         if (k > left) k = left;
         if (card(piece[lo].sector + in, k, b)) return -1;
@@ -373,8 +454,39 @@ static int read_once(u32 off, u32 n, u8 *b)
         if (sd_done < k) break;                 /* stopped early for something more urgent */
         s += k; left -= k; b += k * 512; lo++;
     }
-    turned(start, src_got);
     return src_got < n;
+}
+
+static int read_once(u32 off, u32 n, u8 *b)
+{
+    static u8 edge[512] __attribute__((aligned(32)));
+    u32 done = 0;
+    int r = 0;
+    if (!files) { r = raw(off, n, b); turned(b, src_got); return r; }
+    /* the image tool places the files so that the sectors of a file are sectors of the ROM positions: only the ends of a file, and files
+     * that somebody else has moved, go through edge */
+    for (int i = file_after(off); done < n && !r;) {
+        u32 at = off + done, k = n - done;
+        if (i == files || file[i].at > at) {                /* no file has this */
+            if (i < files && file[i].at - at < k) k = file[i].at - at;
+            memset(b + done, 0, k);
+            done += k;
+            continue;
+        }
+        u32 in = at - file[i].at, pos = file[i].pos + in;
+        if (k > file[i].size - in) k = file[i].size - in;
+        if (pos % 512 || done % 32 || k < 512) {
+            if (k > 512 - pos % 512) k = 512 - pos % 512;
+            r = raw(pos & ~511u, 512, edge);
+            if (!r) { memcpy(b + done, edge + pos % 512, k); done += k; }
+        } else {
+            r = raw(pos, k & ~511u, b + done);
+            done += src_got;
+        }
+        if (off + done == file[i].at + file[i].size) i++;
+    }
+    src_got = done;
+    return r;
 }
 
 int src_read(u32 off, u32 n, void *b)
@@ -393,14 +505,16 @@ int src_read(u32 off, u32 n, void *b)
 
 int src_restart(void)
 {
-    if (src_kind == SRC_DISC) return di_open(8000) || di_read(sec, 512, disc_at, 5000) ? -1 : 0;
     u32 id, old = header_sum;
+    if (src_kind == SRC_DISC) { sec_at = ~0u; return di_open(8000) || layout_sum() != old ? -1 : 0; }
     volatile int *stop = sd_stop;
     int r;
     if (src_place < 2 && slot_id(src_place, &id) != 2) return -1;
     if (sd_start(src_place)) return -1;
     sd_stop = 0; sec_at = ~0u;
-    r = card(piece[0].sector, 1, sec) || check_header(sec, "") || header_sum != old ? -1 : 0;
+    r = card(piece[0].sector, 1, sec) ? -1 : 0;
+    if (!r && files) r = memcmp(sec, "CBFEHB", 6) || layout_sum() != old ? -1 : 0;
+    else if (!r) { r = check_header(sec, "") || header_sum != old ? -1 : 0; header_sum = old; }
     sd_stop = stop;
     return r;
 }

@@ -130,14 +130,15 @@ static void progress(u32 done)
 static void no_rom(int wrong)
 {
     if (wrong) {
-        title("This ROM file is damaged or changed.");
+        title("This file is damaged or changed.");
         scr_printf(0, 4, C_WHITE, "%s", src_name);
-        scr_text(0, 6, C_WHITE, "Its SHA-1 is not that of the US version.");
+        scr_text(0, 6, C_WHITE, "Copy it to the card again.");
     } else {
-        title("No ROM found.");
-        scr_text(0, 5, C_WHITE, "Copy your own US ROM of the game (64 MB,");
-        scr_text(0, 6, C_WHITE, ".z64, .v64 or .n64) to the SD card, into");
-        scr_text(0, 7, C_WHITE, "the folder conker or beside this program.");
+        title("The game's data was not found.");
+        scr_text(0, 4, C_WHITE, "Copy the conker.gcm you have built, or your");
+        scr_text(0, 5, C_WHITE, "own US ROM of the game (64 MB, .z64, .v64 or");
+        scr_text(0, 6, C_WHITE, ".n64), to the SD card, into the folder conker");
+        scr_text(0, 7, C_WHITE, "or beside this program.");
         for (int i = 0; i < 4; i++) scr_text(0, 9 + i, C_RED, src_problem[i]);
     }
     scr_text(0, 14, C_YELLOW, "A: try again    START: exit");
@@ -148,7 +149,7 @@ static void no_rom(int wrong)
         if (PAD_ButtonsDown(0) & PAD_BUTTON_A) break;
         if (PAD_ButtonsDown(0) & PAD_BUTTON_START) exit(0);
     }
-    title("Looking for the ROM...");
+    title("Looking for the game's data...");
 }
 
 static void prepare_memory(void)
@@ -192,7 +193,7 @@ int main(void)
     ask = (ask & PAD_BUTTON_B ? SCR_ASK_PROGRESSIVE : 0) | (ask & PAD_BUTTON_X ? SCR_ASK_60HZ : 0) | (ask & PAD_BUTTON_Y ? SCR_ASK_50HZ : 0);
     scr_video_mode(ask);
     fifty = scr_video_mode(0) == &TVPal576IntDfScale;
-    title("Looking for the ROM...");
+    title("Looking for the game's data...");
     SYS_SetResetCallback(reset_irq);
     plat_log("main: start %s", early_l2 == ~0u ? "by libogc" : early_l2 ? "ok, L2 cache on" : "ok, L2 cache off: its reset did not end");
     plat_log("main: build " BUILD_ID ", %d Hz, %u KB free", fifty ? 50 : 60, (unsigned)(SYS_GetArena1Size() >> 10));

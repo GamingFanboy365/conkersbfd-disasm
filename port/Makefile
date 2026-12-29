@@ -60,7 +60,7 @@ $(OUT)/conker.gcm: $(OUT)/conker.iso
 $(OUT)/conker.dol: $(OUT)/conker.elf $(OUT)/unpack.bin port/tools/packdol.py
 	$(ELF2DOL) $< $(OUT)/conker-plain.dol
 	$(PY) port/tools/packdol.py $(OUT)/conker-plain.dol $(OUT)/unpack.bin $@
-$(OUT)/conker.iso: $(OUT)/conker.dol $(OUT)/apploader.bin port/tools/mkdisc.py port/tools/art.py $(ROM)
+$(OUT)/conker.iso: $(OUT)/conker.dol $(OUT)/apploader.bin port/tools/mkdisc.py port/tools/gcfiles.py port/tools/art.py $(ROM)
 	$(PY) port/tools/mkdisc.py $< --rom $(ROM) --apploader $(OUT)/apploader.bin -o $@
 
 # linked twice: the function names for the crash screen come from the first link, and lie behind all code

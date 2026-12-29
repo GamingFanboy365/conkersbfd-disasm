@@ -13,7 +13,7 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Runtime | All 59 real levels run in the [test host](tests/host/README.md), 1,200 game frames each with strict checks and a walking character, without a crash. In 51 of them the drawing commands equal the N64 emulator's in all six frames compared. The rest: shadows in the first frame after loading (19, 25, 41, 60) and effects or random numbers that depend on the clock (25, 38, 47, 49, 55). Multiplayer: 11 of 13 modes equal, the other two differ in when a sound ends. A new game, three saves, loading, erasing a file, options and multiplayer settings give the same as the emulator, byte for byte |
 | Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
 | Audio | Music, effects and speech play. The sound was listened to and found right |
-| Platform | SD card, disc image, ROM inside the disc image, controllers, saves, logs and crash screen work in Dolphin |
+| Platform | SD card, disc image, the game's files on the disc image, controllers, saves, logs and crash screen work in Dolphin |
 | Real console | The game starts from an SD card, also as one `.gcm` file, and **runs with the right picture**. In a log of the first 45 seconds it held 30 pictures a second, except while loading and saving screenshots. Saving on the SD card works. A save on the memory card in slot A was seen there too. Later levels and multiplayer were not tried there yet |
 
 ## Speed
@@ -59,8 +59,20 @@ make -f port/Makefile -j2 iso
 This makes `build/gc/conker.dol` and `build/gc/conker.iso`. **Both contain parts of the game. Do not share them.** `make -f port/Makefile hwtest` makes the
 hardware test, which contains nothing from the game.
 
-`conker.iso`, renamed to `conker.gcm`, is **the whole game in one file**, with your ROM inside. On an SD card it needs no other file: the program finds the image on the card and reads the ROM from
-inside it. **This works on a real console:** Swiss shows the banner, starts `conker.gcm` and the game runs. `conker.dol` also takes a plain ROM file. The first start with a new file on the card checks the whole ROM, which takes about 35 seconds.
+`conker.iso`, renamed to `conker.gcm`, is **the whole game in one file**. On an SD card it needs no other file: the program finds the image on the card and reads the
+game's data from it. **This works on a real console:** Swiss shows the banner, starts `conker.gcm` and the game runs (seen with the older image that had the whole ROM in it). `conker.dol` also takes
+a plain ROM file. The first start with a new file on the card checks all of it, which takes about 35 seconds.
+
+### Files on the disc
+
+The image has no ROM in it. [`port/tools/gcfiles.py`](tools/gcfiles.py) cuts the ROM into 45 named files under `data/`, such as `models/characters.bin`, `pictures/textures.bin`, `sound/music.bin` and
+`sound/speech.bin`, and the port finds them by name in the GameCube disc's own file table. The N64's program code is left out, because the port has its own translation of it.
+
+- The game still asks for data by its ROM position. `data/layout.bin` says which file holds which positions, and `port/platform/romfile.c` turns one into the other. The files may lie anywhere on the disc.
+- `data/layout.bin` also has a SHA-1, so a damaged copy on an SD card is found.
+- `python3 port/tools/gcfiles.py roms/us.z64 OUT` writes the files to a folder. `mkdisc.py --files OUT` builds an image with your changed files. A file must keep its size.
+- **How it was tested:** 27,964 different reads recorded from the game lie completely inside the files. 6,140 reads, with the borders of all files among them, gave the ROM's bytes in Dolphin,
+  also with the files in another order at odd places. The files have not been tried on a console yet.
 
 **Banner.** The build makes the image's banner (96x32, shown by the console's menu and loaders) from the game's logo in your ROM: `port/tools/art.py` puts its three words side by side, because the logo
 stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it is [not used](../README.md#no-twelve-tales-reconstruction).
@@ -104,7 +116,7 @@ Dolphin.**
 2. **Runtime** (`port/runtime`). Replaces the N64 operating system library (threads, messages, DMA, timers, controllers, EEPROM).
 3. **Renderer** (`port/gx`). Reads the game's display lists and draws them with the GameCube's graphics chip.
 4. **Audio** (`port/audio`). Does the work of the N64's audio and MP3 microcode.
-5. **Platform** (`port/platform`). ROM access from disc, video, controllers, memory card. There is a second version for Linux on PowerPC, used for tests.
+5. **Platform** (`port/platform`). Access to the game's files, video, controllers, memory card. There is a second version for Linux on PowerPC, used for tests.
 
 ## Memory
 
@@ -113,7 +125,7 @@ Dolphin.**
 | `0x80000000`-`0x800030FF` | GameCube system area |
 | `0x80003100`-`0x803FFFFF` | N64 memory at its own addresses |
 | `0x80400000`-`0x817FFFFF` | The port: 20 MB for code, buffers and stacks |
-| ARAM, 16 MB | Cache of the 64 MB ROM |
+| ARAM, 16 MB | Cache of the game's data (64 MB) |
 
 ## Real hardware
 
