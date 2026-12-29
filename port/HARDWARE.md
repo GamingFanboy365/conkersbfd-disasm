@@ -103,7 +103,8 @@ SD card adapter in slot B, 1.9 GB card addressed by byte (the test's "port 2" is
 | **Ours, 32 MHz, copied by the CPU** | **2183 KB/s** | 3.1 ms, longest 3.4 |
 | Ours, DMA, 16 and 32 MHz | checksum of the data wrong (error `400`); works in Dolphin | |
 
-At 32 MHz a read of 512 bytes takes 1.6 ms, of 4 KB 3.1 ms and of 32 KB 15.7 ms, so few large reads are much better than many small ones. The CPU is busy for most of it: 13.7 ms for 64 KB.
+At 32 MHz a read of 512 bytes takes 1.6 ms, of 4 KB 3.1 ms and of 32 KB 15.7 ms, so few large reads are much better than many small ones. The CPU is busy for most of it: 13.7 ms for 32 KB,
+or about 0.43 ms for each KB (the text of the test's log says 64 KB, which is wrong).
 
 ## The game's own checks
 
