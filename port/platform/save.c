@@ -1,5 +1,5 @@
 /* The game's EEPROM (2 KB) as a file on the memory card in slot A, 3 blocks:
- *   block 0  banner and icon, never written again
+ *   block 0  banner and icon for the console's memory card screen. Only written again when a new version has other pictures
  *   blocks 1 and 2: comment, then a copy of the EEPROM with number and check sum. They are written in turn, so that a card
  *                   pulled out or a power cut in the middle of a write leaves the older copy intact
  * The first save makes the file. Other files on the card are never touched, and a card is never formatted.
@@ -92,6 +92,25 @@ static s32 mount(void)
     return e;
 }
 
+/* the banner and the icon. They have a block of their own, so writing them never touches a save */
+static s32 write_pictures(card_file *f)
+{
+    memset(buffer, 0, BLOCK);
+    memcpy(buffer, card_banner, sizeof card_banner);
+    memcpy(buffer + sizeof card_banner, card_icon, sizeof card_icon);
+    return CARD_Write(f, buffer, BLOCK, 0);
+}
+
+/* a file from an older version of the port: gets the pictures of this one */
+static void new_pictures(card_file *f)
+{
+    static int done;
+    if (done || CARD_Read(f, buffer, BLOCK, 0)) return;
+    done = 1;
+    if (!memcmp(buffer, card_banner, sizeof card_banner) && !memcmp(buffer + sizeof card_banner, card_icon, sizeof card_icon)) return;
+    plat_log("save: new pictures, %d", (int)write_pictures(f));
+}
+
 /* finds the newest good copy in the open file; its number, or 0 */
 static u32 newest(card_file *f, u8 *data)
 {
@@ -125,15 +144,12 @@ static s32 create(card_file *f, const u8 *data)
     card_stat st;
     s32 e = CARD_Create(SLOT, FILE_NAME, 3 * BLOCK, f);
     if (e) return e;
-    memcpy(buffer, card_banner, 96 * 32 * 2);
-    memcpy(buffer + 96 * 32 * 2, card_icon, 32 * 32 * 2);
-    if (!(e = CARD_Write(f, buffer, BLOCK, 0)) && !(e = write_copy(f, data)) && !(e = write_copy(f, data)) &&
+    if (!(e = write_pictures(f)) && !(e = write_copy(f, data)) && !(e = write_copy(f, data)) &&
         !(e = CARD_GetStatus(SLOT, f->filenum, &st))) {
         st.banner_fmt = CARD_BANNER_RGB;
         st.icon_addr = 0;
         CARD_SetIconFmt(&st, 0, CARD_ICON_RGB);
-        CARD_SetIconSpeed(&st, 0, CARD_SPEED_SLOW);
-        CARD_SetIconSpeed(&st, 1, CARD_SPEED_END);
+        st.icon_speed = CARD_SPEED_SLOW;        /* one picture */
         st.comment_addr = BLOCK;
         e = CARD_SetStatus(SLOT, f->filenum, &st);
     }
@@ -193,7 +209,7 @@ static s32 save(const u8 *data)
     if (e) { if (e != CARD_ERROR_NOCARD) CARD_Unmount(SLOT); return e; }
     e = CARD_Open(SLOT, FILE_NAME, &f);
     if (e == CARD_ERROR_NOFILE) { made = 1; e = create(&f, data); }
-    else if (!e) { u32 n = newest(&f, on_card); if (n > number) number = n; e = write_copy(&f, data); }
+    else if (!e) { u32 n = newest(&f, on_card); if (n > number) number = n; e = write_copy(&f, data); if (!e) new_pictures(&f); }
     if (!e) {
         if (!newest(&f, on_card) || memcmp(on_card, data, 2048)) e = CARD_ERROR_IOERROR;     /* read it back */
         CARD_Close(&f);
@@ -250,6 +266,7 @@ void save_start(void)
         e = CARD_Open(SLOT, FILE_NAME, &f);
         if (!e) {
             number = newest(&f, plat_eeprom);
+            if (number) new_pictures(&f);       /* only in a file that is ours for sure */
             CARD_Close(&f);
             plat_log("save: number %u read", (unsigned)number);
         }

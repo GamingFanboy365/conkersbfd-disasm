@@ -1,7 +1,7 @@
 # Running on a real GameCube
 
 Dolphin can run programs with mistakes that crash or hang a console. These rules apply to every part of the port. The hardware test runs on a
-real console, see [Reports from a console](#reports-from-a-console). The game has not been tried there yet. Most of this page holds for any GameCube program.
+real console, see [Reports from a console](#reports-from-a-console). The game runs there too. Most of this page holds for any GameCube program.
 
 For other projects there is a short [checklist](../docs/gamecube-hardware-checklist.md) without anything special to this game.
 

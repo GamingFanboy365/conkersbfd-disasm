@@ -67,10 +67,10 @@ int  src_find(void);                          /* 0 = found */
 extern u32 src_got;                           /* bytes that arrived in the last src_read */
 int  src_read(u32 offset, u32 length, void *buffer); /* 0 = done, 1 = stopped early (sd_stop); 512-byte steps (disc: 2048), buffer aligned to 32; .z64 order */
 int  src_has(u32 offset, u32 length);         /* 0: no file of the disc image holds any of this */
-const u32 *src_sha1(void);                    /* of the disc image's files, see tools/gcfiles.py; 0 for a ROM file */
+int  src_checks(const u32 **checks);           /* CRC-32 of each 4 KB page, from the disc image. 0 = ok, also for a ROM file (*checks = 0); -1 = damaged */
 int  src_restart(void);                       /* after an error: 0 = the same card is back */
 void src_mode_text(char *s, int n);
-int  src_verified(void);                      /* the ROM was checked completely at an earlier start */
+int  src_verified(void);                      /* no complete check is needed: the ROM file had one at an earlier start, a disc image has src_checks */
 u8  *src_table(u32 *length);                  /* CONKER.TAB: 32 bytes head, then the table; free() it. 0 = none for this ROM */
 void src_save_table(const u8 *data, u32 length);
 void src_remember(void);                      /* writes that down on the card */

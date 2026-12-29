@@ -4,17 +4,21 @@
 gcfiles.py us.z64 OUT    writes the files to a folder (for a look, or to change them: mkdisc.py --files OUT)
 
 The game asks for data by its ROM position. data/layout.bin tells the port which file holds which positions:
-  8 bytes "CBFDFS1\\0", u32 number of files, 5 u32 SHA-1, then for each file u32 position, u32 size, 40 bytes path
-The SHA-1 is over blocks of 32 KB of the positions, in order, zeros where no file is; blocks without any file are left out.
+  8 bytes "CBFDFS2\\0", u32 number of files, 5 u32 SHA-1 of data/checks.bin, then for each file u32 position, u32 size, 40 bytes path
+data/checks.bin has a CRC-32 for each 4 KB of the 64 MB of positions, with zeros where no file is. The port checks each piece when it
+loads it, so it does not have to read everything at the start.
+data/pictures/unpacked_sizes.bin is a table that the game makes from all textures at its start. See port/runtime/textures.c.
 
 Not on the disc, because the port has its own translation of it: the N64's program code (boot segment, game code, debugger).
 """
 import hashlib
 import struct
 import sys
+import zlib
 from pathlib import Path
 
-BLOCK = 0x8000
+PAGE = 4096
+SIZE = 0x4000000
 ARCHIVE = 0xAB1950
 SOUND = 23
 # everything before the archive
@@ -58,21 +62,35 @@ def files(rom):
     return out
 
 
-def layout(items):
-    """items: [(path, position, data)]"""
-    end = max(a + len(d) for _, a, d in items)
-    image, used = bytearray(-(-end // BLOCK) * BLOCK), set()
+def unpacked_sizes(items):
+    """the table with the head that port/runtime/textures.c expects"""
+    from cbfd.rom import BUILDS, inflate
+    b = BUILDS["us"]
+    data = {n: (a, d) for n, a, d in items}
+    game = data["data/system/game_data.bin"][1]
+    stored = struct.unpack_from(f">{b['textures']}H", inflate(game, 0)[0], int(b["texture_table"], 0))
+    textures = data["data/pictures/textures.bin"][1]
+    at, sizes, mark = 0, [], 0x54535A31
+    for s in stored:
+        sizes.append(struct.unpack_from(">H", textures, at + 2)[0])
+        at += s
+    check = mark
+    for u, s in zip(sizes, stored):
+        check = ((check ^ u ^ s << 16) * 0x01000193 + 1) & 0xFFFFFFFF
+    return struct.pack(f">2I{len(sizes)}H", mark, check, *sizes)
+
+
+def index(items):
+    """the port's own files for items [(path, position, data)], in the same form"""
+    image = bytearray(SIZE)
     for _, a, d in items:
         image[a:a + len(d)] = d
-        used.update(range(a // BLOCK, (a + len(d) - 1) // BLOCK + 1))
-    sha = hashlib.sha1()
-    for b in sorted(used):
-        sha.update(image[b * BLOCK:(b + 1) * BLOCK])
-    out = b"CBFDFS1\0" + struct.pack(">I", len(items)) + sha.digest()
+    checks = b"".join(struct.pack(">I", zlib.crc32(image[a:a + PAGE])) for a in range(0, SIZE, PAGE))
+    layout = b"CBFDFS2\0" + struct.pack(">I", len(items)) + hashlib.sha1(checks).digest()
     for name, a, d in items:
         assert len(name) < 40
-        out += struct.pack(">2I40s", a, len(d), name.encode())
-    return out
+        layout += struct.pack(">2I40s", a, len(d), name.encode())
+    return [("data/layout.bin", 0, layout), ("data/checks.bin", 0, checks), ("data/pictures/unpacked_sizes.bin", 0, unpacked_sizes(items))]
 
 
 def contents(rom, folder=None):

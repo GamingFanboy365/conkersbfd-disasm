@@ -120,7 +120,7 @@ static void progress(u32 done)
     static u64 start;
     if (!done) {
         start = gettime();
-        title("New game file on the card. Making sure that it");
+        title("New ROM file on the card. Making sure that it");
         scr_text(0, 4, C_WHITE, "was copied without errors. Only this one time.");
     }
     u32 s = ticks_to_secs(gettime() - start), mb = done >> 20;

@@ -219,9 +219,10 @@ static int check_header(u8 *b, const char *name)
 typedef struct { u32 at, size, pos; } File;         /* ROM position, size, place in the image; in order of at */
 static File file[FILES];
 static int files;                                   /* 0: the source is a ROM file */
-static u32 files_sha1[5], layout_at, layout_size;
+static u32 checks_sha1[5], layout_at, layout_size;
+static File checks, sizes;                          /* the port's own files, see port/tools/gcfiles.py */
 static int in_drive;
-#define SHA_BLOCK 0x8000u
+#define PAGE_COUNT (ROM_BYTES / 4096)
 
 static u8 *file_sector(u32 n)
 {
@@ -301,7 +302,7 @@ static int open_image(const char *name)
     if (!fst || !l || image_bytes(head[0], head[1], fst)) goto end;
     if (fst_find(fst, head[1], "data/layout.bin", &at, &size)) { problem("%s: no game data (older version?)", name); goto end; }
     if (size < 32 || size > sizeof *l || image_bytes(at, size, l)) goto end;
-    if (memcmp(l->magic, "CBFDFS1", 8) || size != 32 + l->count * sizeof *l->f) { problem("%s: unknown data layout", name); goto end; }
+    if (memcmp(l->magic, "CBFDFS2", 8) || size != 32 + l->count * sizeof *l->f) { problem("%s: made for another version", name); goto end; }
     layout_at = at; layout_size = size;
     for (u32 i = 0; i < l->count; i++) {
         LayoutFile *f = &l->f[i];
@@ -312,7 +313,9 @@ static int open_image(const char *name)
         }
         file[i] = (File){ f->at, f->size, at };
     }
-    memcpy(files_sha1, l->sha1, sizeof files_sha1);
+    if (fst_find(fst, head[1], "data/checks.bin", &checks.pos, &checks.size) || checks.size != PAGE_COUNT * 4) { problem("%s: no good data/checks.bin", name); goto end; }
+    if (fst_find(fst, head[1], "data/pictures/unpacked_sizes.bin", &sizes.pos, &sizes.size) || sizes.size > 0x20000) sizes.size = 0;
+    memcpy(checks_sha1, l->sha1, sizeof checks_sha1);
     turn = 0;
     if (!(header_sum = layout_sum())) goto end;
     files = l->count;
@@ -336,7 +339,6 @@ int src_has(u32 off, u32 n)
     return !files || (i < files && file[i].at < off + n);
 }
 
-const u32 *src_sha1(void) { return files ? files_sha1 : 0; }
 
 static int look(u32 cluster)        /* one directory; 0 = found */
 {
@@ -489,6 +491,32 @@ static int read_once(u32 off, u32 n, u8 *b)
     return r;
 }
 
+/* a whole small file of the image. b is aligned to 32 and has room for whole sectors. 0 = done */
+static int image_file(const File *f, u8 *b)
+{
+    if (f->pos % 512 == 0 && raw(f->pos, (f->size + 511) & ~511u, b) == 0) return 0;
+    sec_at = ~0u;
+    return image_bytes(f->pos, f->size, b);
+}
+
+int src_checks(const u32 **out)
+{
+    static u32 *b;
+    *out = 0;
+    if (!files) return 0;
+    if (!b && !(b = memalign(32, PAGE_COUNT * 4))) return -1;
+    for (int i = 0; i < 3; i++) {
+        Sha1 s;
+        u32 is[5];
+        if (image_file(&checks, (u8 *)b)) continue;
+        sha1_init(&s);
+        sha1_add(&s, (u8 *)b, checks.size);
+        sha1_end(&s, is);
+        if (!memcmp(is, checks_sha1, sizeof is)) { *out = b; return 0; }
+    }
+    return -1;
+}
+
 int src_read(u32 off, u32 n, void *b)
 {
     int r = 0;
@@ -527,7 +555,7 @@ int src_verified(void)
     char want[64];
     Dir d;
     Entry e;
-    if (src_kind != SRC_SD) return 1;       /* the disc image tool has checked it */
+    if (src_kind != SRC_SD || files) return 1;
     note_text(want, sizeof want);
     dir_open(&d, 0);
     while (dir_next(&d, &e))
@@ -573,6 +601,12 @@ u8 *src_table(u32 *length)
     Dir d;
     Entry e;
     Head want;
+    if (files) {                            /* made with the image */
+        u8 *b = sizes.size ? memalign(32, sizeof(Head) + ((sizes.size + 511) & ~511u)) : 0;
+        if (!b || image_file(&sizes, b + sizeof(Head))) { free(b); return 0; }
+        *length = sizes.size;
+        return b;
+    }
     if (src_kind != SRC_SD) return 0;
     dir_open(&d, 0);
     while (dir_next(&d, &e)) {
@@ -602,7 +636,7 @@ void src_save_table(const u8 *data, u32 n)
     Head h, old;
     u32 back = 0;
     FILE *f;
-    if (src_kind != SRC_SD) return;
+    if (src_kind != SRC_SD || files) return;
     head_for(&h, data, n);
     memset(&old, 0, sizeof old);
     if (fatMountSimple("sd", io[src_place])) {

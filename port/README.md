@@ -14,7 +14,7 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
 | Audio | Music, effects and speech play. The sound was listened to and found right |
 | Platform | SD card, disc image, the game's files on the disc image, controllers, saves, logs and crash screen work in Dolphin |
-| Real console | The game starts from an SD card, also as one `.gcm` file, and **runs with the right picture**. In a log of the first 45 seconds it held 30 pictures a second, except while loading and saving screenshots. Saving on the SD card works. A save on the memory card in slot A was seen there too. Later levels and multiplayer were not tried there yet |
+| Real console | The game starts from an SD card, also as one `.gcm` file, and **runs with the right picture**. In a log of the first 45 seconds it held 30 pictures a second, except while loading and saving screenshots. Saving works on the memory card and on the SD card. The controller's rumble and the camera on the C stick work. Later levels and multiplayer were not tried there yet |
 
 ## Speed
 
@@ -60,8 +60,8 @@ This makes `build/gc/conker.dol` and `build/gc/conker.iso`. **Both contain parts
 hardware test, which contains nothing from the game.
 
 `conker.iso`, renamed to `conker.gcm`, is **the whole game in one file**. On an SD card it needs no other file: the program finds the image on the card and reads the
-game's data from it. **This works on a real console:** Swiss shows the banner, starts `conker.gcm` and the game runs (seen with the older image that had the whole ROM in it). `conker.dol` also takes
-a plain ROM file. The first start with a new file on the card checks all of it, which takes about 35 seconds.
+game's data from it. **This works on a real console:** Swiss shows the banner, starts `conker.gcm` and the game runs. The game starts at once, without reading
+the whole file first. `conker.dol` also takes a plain ROM file; only that is checked completely at its first start, which takes about 35 seconds.
 
 ### Files on the disc
 
@@ -69,13 +69,18 @@ The image has no ROM in it. [`port/tools/gcfiles.py`](tools/gcfiles.py) cuts the
 `sound/speech.bin`, and the port finds them by name in the GameCube disc's own file table. The N64's program code is left out, because the port has its own translation of it.
 
 - The game still asks for data by its ROM position. `data/layout.bin` says which file holds which positions, and `port/platform/romfile.c` turns one into the other. The files may lie anywhere on the disc.
-- `data/layout.bin` also has a SHA-1, so a damaged copy on an SD card is found.
+- **Damage is found while playing:** `data/checks.bin` has a CRC-32 for every 4 KB, and each piece is checked when it is loaded. A bad piece is read again. If it stays bad, the game waits and says
+  that the file is damaged. Before, the first start read all 64 MB with a count on the screen. **The start without that was only tried in Dolphin so far**, with good, damaged and moved files.
+- `data/pictures/unpacked_sizes.bin` is a table that the game otherwise makes from all 7,762 textures. It equals the one a real console had made.
 - `python3 port/tools/gcfiles.py roms/us.z64 OUT` writes the files to a folder. `mkdisc.py --files OUT` builds an image with your changed files. A file must keep its size.
 - **How it was tested:** 27,964 different reads recorded from the game lie completely inside the files. 6,140 reads, with the borders of all files among them, gave the ROM's bytes in Dolphin,
-  also with the files in another order at odd places. The files have not been tried on a console yet.
+  also with the files in another order at odd places. **On a real console the game runs from these files.**
 
 **Banner.** The build makes the image's banner (96x32, shown by the console's menu and loaders) from the game's logo in your ROM: `port/tools/art.py` puts its three words side by side, because the logo
 stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it is [not used](../README.md#no-twelve-tales-reconstruction).
+
+The console's memory card screen does not look at that banner. It shows a banner and an icon that are stored in the save file. Both are made from the logo too: the words side by side for the banner,
+the upright logo for the icon. A save file from an older version gets them at the next start. The saves in it stay as they are. The new pictures were not seen on a console yet.
 
 ## Saved games
 
@@ -86,8 +91,7 @@ stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it i
 On a real console one start did not see a memory card that was in the slot. The cause is not known yet. The slot is now asked again after a
 reset of the library's memory of it, and the log says what it answered. That part was only tried in Dolphin, with a card that was made to fail.
 
-**Both work on a real console:** two saves on the SD card came back complete, with the right check sums, and an earlier version, which still asked first, saved on the memory card.
-That the file is made without a question was only tried in Dolphin so far.
+**Both work on a real console:** two saves on the SD card came back complete, with the right check sums, and the game saves on the memory card.
 
 ## Made for the GameCube controller
 
@@ -102,12 +106,12 @@ That the file is made without a question was only tried in Dolphin so far.
 
 - **Pictures of the buttons** in texts and on the pause screen are the GameCube's, drawn by [`port/tools/gcmod.py`](tools/gcmod.py) from scratch.
 - **Speech:** in two lines Conker says "Z" for the button. Both now have the "L" that he says in another line (speech 169). The build takes it from your ROM and moves the MP3 frames as they are.
-- **"Insert rumble pak" is gone.** The controller has its motor built in and shakes for a moment when the menu comes up.
+- **"Insert rumble pak" is gone.** The controller has its motor built in and shakes for a moment when the menu comes up. Rumble works on a real console.
 - **Skipping the opening.** Between the choice of a save file and the first moment of play, Start shows "Skip cutscene" for five seconds. Start again while it is there goes straight to the game. On the N64, Start paused the opening.
 - The N64 logo at the start stays as it is.
 
-The ROM is not changed: the runtime lays the new pictures and sounds over what it reads (`port/platform/gcmod.c`), and the rest is in `port/runtime/controls.c`. **So far this was only tried in
-Dolphin.**
+The ROM is not changed: the runtime lays the new pictures and sounds over what it reads (`port/platform/gcmod.c`), and the rest is in `port/runtime/controls.c`. Rumble and
+the C stick were confirmed on a real console. The rest was only tried in Dolphin so far.
 
 ## How it works
 

@@ -37,14 +37,26 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 - [ ] **Every block is checked with its CRC.** DMA reads gave wrong data on our adapter and are fine in Dolphin. Copying by the CPU was right. **[console]**
 - [ ] **The block length is set to 512 (command 16) before own reads.** After `sdgecko_initIO` of libogc a card up to 2 GB gives blocks of 64 bytes, and every checksum is wrong. SDHC cards
       do not care, so a test with a newer card does not find it. With command 16 before every read, the same 2 GB card in slot B, which had failed on every sector, was read. **[console]**
+- [ ] **Data is checked in pieces when it is loaded,** not all at the start. A list with a checksum for each 4 KB, made with the image, finds a damaged copy without a wait. Our first start read all 64 MB
+      **[console]** and the player asked why. The version with pieces was only tried in Dolphin so far. **[rule]**
 - [ ] **A long read shows its progress.** Checking a 64 MB file takes about half a minute. With a count on the screen the tester sees that it works and does not switch off. **[console]**
 - [ ] **There is a second way to read,** for example the library's reader, when the own one fails. **[rule]**
 - [ ] **The real program is tested, not only a test program.** Our hardware test passed because it did one step more than the game, by chance. **[console]**
 - [ ] **All three places are searched:** slot A, slot B and Serial Port 2 under the console. Tell the player which is which. **[console]**
 - [ ] **Saves have a second place.** Our game once did not see the memory card in slot A. Saving on the SD card worked: two files written in turn, each with a number
       and a check sum, so that a power cut leaves the older one whole. **[console]**
+- [ ] **Data can be normal files of the disc image.** The program reads the image's own file table and finds its files by name, also when the image lies on an SD card. **[console]**
 - [ ] **Reads are large and few,** and planned: 512 bytes took 1.6 ms, 4 KB 3.1 ms, 32 KB 15.7 ms, about 2.2 MB/s at best, with the CPU busy for most of it. **[console]**
 - [ ] **A slow or missing card** gives a message and another try, never half-loaded data. **[rule]**
+
+## Memory card and controller
+
+- [ ] **The save file has its own pictures.** Loaders such as Swiss show `opening.bnr` of the disc image, but the console's memory card screen shows the banner (96x32) and icon (32x32) stored in the save file.
+      The logo has to go into both. **[console]**
+- [ ] **The pictures have a block of their own** in the save file, apart from the saves. Then they can be changed later without a risk for the saves. **[rule]**
+- [ ] **Two copies of a save, written in turn,** each with a number and a check sum, one block each. Saving with libogc's `CARD_` functions works. **[console]**
+- [ ] **Rumble** with `PAD_ControlMotor` works; the motor is in the controller, so nothing has to be plugged in. **[console]**
+- [ ] **The C stick is analog.** For a camera made for four buttons, the distance of the stick can set the speed. It feels right. **[console]**
 
 ## Graphics
 

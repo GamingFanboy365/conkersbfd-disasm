@@ -107,9 +107,9 @@ $(O)/%.o: port/%.c $(HEADERS) port/Makefile
 $(O)/%.o: port/%.S $(HEADERS) port/Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c $< -o $@
-$(O)/card_art.h: port/tools/art.py
+$(O)/card_art.h: port/tools/art.py cbfd/rom.py cbfd/sprites.py $(ROM)
 	@mkdir -p $(@D)
-	$(PY) $< --header $@
+	$(PY) $< --header $@ $(ROM)
 
 $(O)/gcmod.h: port/tools/gcmod.py cbfd/rom.py cbfd/audio.py cbfd/textures.py $(ROM)
 	@mkdir -p $(@D)

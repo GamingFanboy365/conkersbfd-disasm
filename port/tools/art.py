@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Draw the port's own banner (96x32) and memory card icon (32x32): an acorn on a green field.
-The disc banner is made from the game's logo when a ROM is given: the logo is read from your ROM, nothing of it is kept here.
+Both are made from the game's logo when a ROM is given: the logo is read from your ROM, nothing of it is kept here.
 
 art.py --bin FILE [ROM]   disc banner file (opening.bnr)
-art.py --header FILE C arrays card_banner[] and card_icon[] in RGB5A3, for the memory card file
+art.py --header FILE [ROM]  C arrays card_banner[] and card_icon[] in RGB5A3, for the memory card file
 """
 import math
 import struct
@@ -67,6 +67,9 @@ PLACES = [(28, 63, 79, 2), (28, 120, 131, 32.5), (28, 191, 189, 63.5)]
 SCALE_X, SCALE_Y, BOTTOM = 0.27, 0.33, 30
 SCRIBBLE = (10, 0, 2, 0.5, 0.56, 0.32)       # "Conker's": the logo's x and y, the banner's x and y, scale across and down
 
+ICON = (20, 143, -30, 192)                   # the part of the logo in the memory card icon: x from, to, y from, to. Room above for "Conker's"
+ICON_SCRIBBLE = (10, 0, 1, 0, 0.33, 0.165)
+
 
 def inside(outline, x, y):
     odd = False
@@ -76,8 +79,8 @@ def inside(outline, x, y):
     return odd
 
 
-def logo_image(rom):
-    """The game's logo with its three words side by side, 96x32."""
+def logo_parts(rom):
+    """The game's logo, the same without "Conker's", the pixels of "Conker's", and those with their neighbours."""
     from cbfd.sprites import grid
     logo = grid(rom, 2412, 5, 6, (0, 3, 32, 32))                        # 192 rows of 160 RGBA pixels
     high, wide = logo.shape[:2]
@@ -94,6 +97,41 @@ def logo_image(rom):
             if x >= 36 and y >= 13 and below:                            # over a letter: the nearest clean, bright pixel below
                 clean[y, x] = logo[below[0], x]
     clean[30:52, 122:] = 0                                              # the trademark sign is too small to read
+    return logo, clean, red, near
+
+
+def icon_image(rom):
+    """The logo as it is, upright, 32x32."""
+    logo, clean, red, near = logo_parts(rom)
+    left, right, top, bottom = ICON
+    sx, sy, atx, aty, across, down = ICON_SCRIBBLE
+    n, rows = 8, []
+    for by in range(32):
+        row = []
+        for bx in range(32):
+            back = (22, 14 + by // 4, 30 + by // 2)
+            total = [0, 0, 0]
+            for k in range(n * n):
+                px, py, c = bx + (k % n + 0.5) / n, by + (k // n + 0.5) / n, back
+                x, y = left + (px - 1) * (right - left) / 30, top + (py - 0.5) * (bottom - top) / 31
+                if 0 <= x < logo.shape[1] and 0 <= y < logo.shape[0]:
+                    *p, a = (int(v) for v in clean[int(y), int(x)])
+                    c = tuple((v * a + o * (255 - a)) / 255 for v, o in zip(p, c))
+                x, y = (px - atx) / across + sx, (py - aty) / down + sy
+                if x >= 0 and y >= 0 and (int(x), int(y)) in red:
+                    c = (255, 40, 24)
+                elif x >= 0 and y >= 0 and (int(x), int(y)) in near:
+                    c = tuple(v * 0.45 for v in c)
+                total = [t + v for t, v in zip(total, c)]
+            row.append(tuple(round(t / (n * n)) for t in total))
+        rows.append(row)
+    return rows
+
+
+def logo_image(rom):
+    """The game's logo with its three words side by side, 96x32."""
+    logo, clean, red, near = logo_parts(rom)
+    high, wide = logo.shape[:2]
     words = [[[inside(w, x + 0.5, y + 0.5) for x in range(wide)] for y in range(high)] for w in WORDS]
     sx, sy, atx, aty, across, down = SCRIBBLE
     n, rows = 6, []                                                     # n x n samples a pixel
@@ -129,10 +167,10 @@ def banner(rom=None):
             + text("Recompiled from the Nintendo 64 ROM\nthat this disc was built with.", 0x80))
 
 
-def header():
+def header(rom=None):
     s = "/* made by port/tools/art.py */\n#include <stdint.h>\n"
-    for name, w in (("card_banner", 96), ("card_icon", 32)):
-        d = struct.unpack(f">{w * 32}H", rgb5a3(image(w)))
+    for name, w, logo in (("card_banner", 96, logo_image), ("card_icon", 32, icon_image)):
+        d = struct.unpack(f">{w * 32}H", rgb5a3(logo(rom) if rom else image(w)))
         s += f"const uint16_t {name}[{len(d)}] __attribute__((aligned(32))) = {{\n"
         s += "".join(" " + "".join(f"0x{v:04X}," for v in d[i:i + 16]) + "\n" for i in range(0, len(d), 16)) + "};\n"
     return s
@@ -141,9 +179,10 @@ def header():
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("--bin", "--header"):
         sys.exit(__doc__)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+    from cbfd.rom import Rom
+    given = Rom(sys.argv[3]) if len(sys.argv) == 4 else None
     if sys.argv[1] == "--bin":
-        sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
-        from cbfd.rom import Rom
-        open(sys.argv[2], "wb").write(banner(Rom(sys.argv[3]) if len(sys.argv) == 4 else None))
+        open(sys.argv[2], "wb").write(banner(given))
     else:
-        open(sys.argv[2], "w").write(header())
+        open(sys.argv[2], "w").write(header(given))

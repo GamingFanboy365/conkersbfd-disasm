@@ -114,7 +114,7 @@ def main():
     more, at = [], data_at
     if rom:
         items = gcfiles.contents(rom, a.files)
-        items.insert(0, ("data/layout.bin", 0, gcfiles.layout(items)))
+        items = gcfiles.index(items) + items
         if a.outer:
             at = (DISC_SIZE - sum(len(d) + 0x1000 for _, _, d in items)) & -0x8000
         for name, position, data in items:

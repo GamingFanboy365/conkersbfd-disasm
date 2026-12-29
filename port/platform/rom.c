@@ -131,6 +131,39 @@ static void trouble(void)
     plat_log("rom: source is back");
 }
 
+/* --- each page is checked when it arrives. Only for a disc image: a ROM file is read and checked completely at its first start --- */
+static const u32 *page_check;       /* CRC-32 of each page, or 0 */
+static u32 crc_table[256];
+
+static int page_good(u32 page, const u8 *p)
+{
+    u32 c = ~0u;
+    if (!page_check) return 1;
+    for (const u8 *e = p + PAGE; p < e; p++) c = crc_table[(c ^ *p) & 0xFF] ^ c >> 8;
+    return ~c == page_check[page];
+}
+
+/* somebody waits for this page and it arrived damaged: read it again until it is right. The game never gets damaged data */
+static void read_again(u32 page, u8 *p)
+{
+    u64 t = gettime();
+    volatile int *stop = sd_stop;
+    int tries = 0;
+    sd_stop = 0;
+    do {
+        if (halt) for (;;) { halted = 1; usleep(1000000); }
+        if (tries++ == 0) { rom_stats.errors++; plat_log("rom: page %07X is damaged, reading it again", (unsigned)(page * PAGE)); }
+        if (tries > 4) {
+            rom_waits = 1;
+            scr_message(src_kind == SRC_SD ? "The game file is damaged: copy it anew" : "The disc is damaged", 2);
+            if (ticks_to_millisecs(gettime() - t) > 1000) usleep(200000);
+        }
+        while (src_read(page * PAGE, PAGE, p)) trouble();
+    } while (!page_good(page, p));
+    if (rom_waits) { rom_waits = 0; scr_message("", 0); }
+    sd_stop = stop;
+}
+
 u64 card_cpu_us;         /* the CPU fetches every byte from the card itself, about 0.45 ms per KB */
 
 static u32 missing_run(u32 page, u32 most)
@@ -148,9 +181,13 @@ static u32 load(u32 page, u32 count, int background, int old)
     sd_stop = background ? &urgent : 0;
     while ((r = src_read(page * PAGE, count * PAGE, buffer)) < 0) trouble();
     sd_stop = 0;
-    u32 got = r ? src_got / PAGE : count;
+    u32 got = r ? src_got / PAGE : count, bad = 0;
+    for (u32 i = 0; i < got; i++) if (!page_good(page + i, buffer + i * PAGE)) {
+        if (background) bad |= 1u << i;         /* left out: it is read again if the game asks for it */
+        else read_again(page + i, buffer + i * PAGE);
+    }
     DCFlushRange(buffer, UNIT * PAGE);
-    for (u32 i = 0; i < got; i++) store(page + i, buffer + i * PAGE, old);
+    for (u32 i = 0; i < got; i++) if (!(bad >> i & 1)) store(page + i, buffer + i * PAGE, old);
     rom_stats.device_us += ticks_to_microsecs(gettime() - t);
     rom_stats.device_kb += got * PAGE >> 10;
     if (src_kind == SRC_SD) card_cpu_us += got * (PAGE / 512) * sd_sector_us;
@@ -383,6 +420,12 @@ int rom_start(void (*progress)(u32))
     for (u32 l = 0; l < 2; l++) prev[slots + l] = next[slots + l] = slots + l;
     memset(slot_of, 0xFF, sizeof slot_of);
     fill_page = TEX_FIRST; fill_end = TEX_END; fill_step = 0;
+    if (src_checks(&page_check)) return -2;
+    for (u32 i = 0; i < 256; i++) {
+        u32 c = i;
+        for (int k = 0; k < 8; k++) c = c >> 1 ^ (c & 1 ? 0xEDB88320u : 0);
+        crc_table[i] = c;
+    }
     if (!src_verified()) {
         /* once for a new file: read all of it; the textures go into the cache on the way */
         Sha1 s;
@@ -390,14 +433,13 @@ int rom_start(void (*progress)(u32))
         sha1_init(&s);
         for (u32 p = 0; p < PAGES; p += UNIT) {
             if (!(p & 63) && progress) progress(p * PAGE);
-            if (!src_has(p * PAGE, UNIT * PAGE)) continue;
             while (src_read(p * PAGE, UNIT * PAGE, buffer)) trouble();
             sha1_add(&s, buffer, UNIT * PAGE);
             DCFlushRange(buffer, UNIT * PAGE);
             for (u32 i = 0; i < UNIT; i++) if (pinned(p + i)) store(p + i, buffer + i * PAGE, 0);
         }
         sha1_end(&s, out);
-        if (memcmp(out, src_sha1() ? src_sha1() : good_sha1, 20)) {
+        if (memcmp(out, good_sha1, 20)) {
             plat_log("rom: SHA-1 %08X %08X %08X %08X %08X is wrong", (unsigned)out[0], (unsigned)out[1], (unsigned)out[2], (unsigned)out[3], (unsigned)out[4]);
             return -2;
         }
