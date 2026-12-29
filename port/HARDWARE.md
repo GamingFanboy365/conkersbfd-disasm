@@ -1,6 +1,7 @@
 # Running on a real GameCube
 
-Dolphin can run programs with mistakes that crash or hang a console. These rules apply to every part of the port. **Nothing has been run on a console yet.**
+Dolphin can run programs with mistakes that crash or hang a console. These rules apply to every part of the port. The hardware test has been started on a
+real console and stops early, see [Reports from a console](#reports-from-a-console). The game has not been tried there yet. Most of this page holds for any GameCube program.
 
 ## Rules
 
@@ -21,6 +22,55 @@ Dolphin can run programs with mistakes that crash or hang a console. These rules
 | **Memory card** can be missing, full, wrong or pulled out | The game goes on without saving and says so |
 | **Loaders** need memory of their own while they load the program | Our disc loader sits at `0x81200000`, so loaded sections end below that address. The limits of other loaders are not known yet. It is also not known whether loaders that replace the disc drive with an SD card do so for homebrew, so the ROM can be read straight from an SD card too |
 
+## A program that shows nothing
+
+What helps when a program works in Dolphin and shows an empty screen on the console. None of it is special to this port.
+
+**What the colour says.** A picture in memory is stored as brightness and two colour values, and zero in all of them is **green**, not black (black is `0x10801080`). A plain green screen
+means that the video hardware shows memory full of zeros: often the picture of the loader, wiped while the next program started. It does not say which program stopped.
+
+**Bars.** The start of a program can report its progress with no library, no interrupts and no working loader. [`bars.h`](platform/bars.h) fills a buffer through the uncached
+address `0xC0000000` + *n* and writes its address to the video registers, `0xCC00201C` (first field) and `0xCC002024` (second field). Each step reached adds one coloured bar. This works
+because the loader left the video on. Below 16 MB the address is written as it is; above, it is shifted right by 5 and bit 28 is set. The last bar in a photo names the step that did not end.
+
+| Where to put a bar | What a stop before it means |
+| --- | --- |
+| First instruction | The loader did not start the program: wrong load address, or the loader was overwritten |
+| After unpacking and its checksum | The file is damaged, or its target overlaps something in use |
+| Before and after the processor set-up (`PPCEarlyInit`) | Caches or address translation |
+| `__SYS_PreInit`, which libogc calls first in `SYS_Init` | Command line or the clearing of the BSS |
+| `main` | `SYS_Init`: it waits for EXI, the DSP and ARAM without a limit |
+| After `VIDEO_Init`, and after a first interrupt | Without interrupts libogc never shows a new picture |
+
+**Differences between Dolphin and a console at the start.**
+
+- **Loader.** Dolphin starts a DOL on a freshly set-up machine. On a console another program ran just before: memory holds its data, the caches are full, the video is on, devices may be busy.
+  Test through a small loader of your own that fills memory with junk, turns the video on, passes a file name and then jumps.
+- **Caches.** libogc's `PPCEarlyInit` turns the caches off and empties them *without writing them back*. All a loader or unpacker wrote must be flushed (`dcbf`) before the jump, and the
+  instruction cache invalidated (`icbi`). Dolphin does not model the L2 cache.
+- **Resetting the L2 cache.** IBM's manual for the 750GX and GL, close relatives of the GameCube's processor, says never to do a global invalidate of the L2 with dynamic power management
+  on (`HID0[DPM]`), and only with the L2 off ([section 9.5](https://www.manualsdir.com/manuals/126142/ibm-powerpc-750gl.html?page=329)). Linux
+  [turns it off first](https://android-kvm.googlesource.com/linux/+/df448cdfc01ffc117702a494ef302e7fb76df78a/arch/powerpc/kernel/l2cr_6xx.S) because of a processor bug. The libogc used here sets `HID0[DPM]` and then does the
+  invalidate, and waits for its end without a limit. libogc 3.1.0 had another fault in the same place: it set the wrong bit and
+  [kept old cache contents](https://github.com/KakarottoCake/Riftwii/pull/87).
+- **Empty BSS.** A DOL whose BSS size is 0 may meet a loader with a loop that cannot do 0. Give it a small, harmless area.
+- **Uncached drawing.** Flush a buffer before writing to it through `0xC0000000`, or zeros still in the cache land on top of the picture later.
+- **No endless waits.** Every wait for hardware at the start gets a limit and a message.
+
+**Ask for a photo**, the loader and its version, the video cable, and whether other programs start from the same card.
+
+## Reports from a console
+
+GameCube, Action Replay disc, Swiss (version not known), SD card adapter in slot B.
+
+| Program | Result | What it shows |
+| --- | --- | --- |
+| Hardware test 2, packed | Plain green | Nothing by itself |
+| Hardware test 3, packed, with bars | Two bars (white, yellow), rest black | Swiss started it, it unpacked itself and its checksum was right. It stopped between the jump to the program and libogc's `SYS_Init`: in `PPCEarlyInit`, the command line or the BSS |
+
+**Suspected, not proven:** the L2 reset with power management on, described above. Hardware test 4 does the processor set-up in IBM's order with a limit on the wait. A second version with libogc's own
+start is there to compare. Both pass in Dolphin, as did tests 2 and 3, so only the console can decide.
+
 ## The game's own checks
 
 The US ROM has eleven checks that make the game misbehave quietly when it has been changed ([Functions](../docs/functions.md#checks-against-copying)). The build compares the whole
@@ -29,9 +79,8 @@ with the result the unmodified code gives.
 
 ## Tests
 
-Planned; none of these exists yet.
-
-- **Strict build** (`make STRICT=1`): fills memory with a pattern, checks addresses, alignment, stacks and buffers, and stops with a report.
+- **Strict build** (`make STRICT=1`): checks in the runtime, renderer, audio and platform parts, and memory filled with a pattern. Checks on every memory access of the game code make the program
+  too big for the console; the test host on a PC does those.
 - **Dolphin with its strict settings**: memory protection (MMU) on, data cache emulation on.
-- **Crash screen**: every fatal error shows the registers, the N64 function name and the last log lines, readable from a photo, and saves them to SD if there is one.
-- **Hardware test** (`hwtest.dol`): tests memory, cache, ARAM, disc and SD speed, audio and graphics on the console without any game data, and shows a result screen to photograph.
+- **Crash screen**: a fatal error shows the registers, the N64 function name and the last log lines, readable from a photo, and saves them to SD if there is a card.
+- **Hardware test** (`make hwtest`): tests memory, cache, ARAM, disc and SD speed, audio and graphics on the console without any game data, and shows a result screen to photograph.
