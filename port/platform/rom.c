@@ -279,7 +279,7 @@ static void look_ahead(u32 page)
     LWP_SemPost(work);
 }
 
-void rom_read(u32 off, void *dst, u32 n)
+static void read_plain(u32 off, void *dst, u32 n)
 {
     u8 *d = dst;
     int sound = off / PAGE >= SOUND_FIRST;
@@ -322,6 +322,12 @@ void rom_read(u32 off, void *dst, u32 n)
         else if (us > rom_stats.max_wait_us) rom_stats.max_wait_us = us;
     }
     if (sound) for (u32 i = 1; i <= (src_kind == SRC_DISC ? UNIT : 2); i++) look_ahead(last + i);
+}
+
+void rom_read(u32 off, void *dst, u32 n)
+{
+    read_plain(off, dst, n);
+    mod_apply(off, dst, n);
 }
 
 void rom_hint(u32 off, u32 n)

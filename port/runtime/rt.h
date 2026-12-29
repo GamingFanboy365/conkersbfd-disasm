@@ -50,6 +50,8 @@ u64  rt_count64(void);              /* osGetTime: 46.875 MHz since start */
 int  rt_timers(void);               /* sends what is due; returns nonzero if something was sent */
 int  rt_retrace(void);              /* one vertical blank as seen by the game */
 extern volatile u32 rt_vblanks;
+PadState *rt_pad(u32 pad);          /* as read last */
+void rt_shake(u32 pad, u32 ms);     /* the motor runs for this long */
 
 void hle_osCreateThread(u32 t, u32 id, u32 entry, u32 arg, u32 sp, u32 pri);
 void hle_osStartThread(u32 t);

@@ -108,3 +108,14 @@
 0x1512E200 0x24180001
 0x1512E21C 0x4502000E
 0x1512E220 0x24180001
+#
+# front_end_state_menu shows "Insert rumble pak" when the menu comes up. GameCube controllers have their motor built in: the line is not
+# drawn (jal text_printf becomes a nop), and controls.c lets the controller shake for a moment instead.
+0x151DEEE8 0x00000000
+#
+# text_glyph_size: the sign 0xAE was the Z button, 16 x 17. No text shows it any more (controls.c); the slot now holds the Start button, which is
+# as wide as L and R: 0x2E, 0x10 and 2.0 (lui $at, 0x4000; mtc1 $at, $f16).
+0x15041688 0x240D002E
+0x15041690 0x240E0010
+0x15041698 0x3C014000
+0x1504169C 0x44818000

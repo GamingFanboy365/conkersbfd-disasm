@@ -27,7 +27,7 @@ LINK   := -mogc -mcpu=750 -meabi -mhard-float -Wl,--gc-sections -Wl,--section-st
 
 # meter.c times these functions of the other parts
 METER := -Wl,--wrap=gfx_run_task,--wrap=gfx_present,--wrap=audio_run_task,--wrap=GX_SetDrawDoneCallback
-PLATFORM := crash di early main meter mmu pads rom romfile save screen sd sdlog sha1 stubs
+PLATFORM := crash di early gcmod main meter mmu pads rom romfile save screen sd sdlog sha1 stubs
 OBJ := $(PLATFORM:%=$(O)/platform/%.o)
 RECOMP :=
 ifeq ($(filter gfx,$(STUBS)),)
@@ -86,6 +86,8 @@ $(O)/platform/stubs.o: CFLAGS += $(STUB_DEFS)
 $(O)/platform/stubs.o: FORCE
 $(O)/platform/save.o: $(O)/card_art.h
 $(O)/platform/save.o: CFLAGS += -I$(O)
+$(O)/platform/gcmod.o: $(O)/gcmod.h
+$(O)/platform/gcmod.o: CFLAGS += -I$(O)
 # The processor set-up is platform/early.S. EARLY=old: libogc's own, which stopped on a real console (hardware test 3).
 EARLY ?= new
 EARLY_DEFS := $(if $(filter old,$(EARLY)),-DOLD_INIT)
@@ -108,6 +110,10 @@ $(O)/%.o: port/%.S $(HEADERS) port/Makefile
 $(O)/card_art.h: port/tools/art.py
 	@mkdir -p $(@D)
 	$(PY) $< --header $@
+
+$(O)/gcmod.h: port/tools/gcmod.py cbfd/rom.py cbfd/audio.py cbfd/textures.py $(ROM)
+	@mkdir -p $(@D)
+	$(PY) $< $(ROM) -o $@
 
 BARE := -O2 -mcpu=750 -meabi -mno-sdata -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns -fno-asynchronous-unwind-tables -nostdlib -Wall -Wextra
 $(OUT)/unpack.bin: port/platform/unpack/unpack.c port/platform/unpack/unpack.ld port/platform/bars.h

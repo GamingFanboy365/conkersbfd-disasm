@@ -65,6 +65,26 @@ inside it. **This works on a real console:** Swiss shows the banner, starts `con
 **Banner.** The build makes the image's banner (96x32, shown by the console's menu and loaders) from the game's logo in your ROM: `port/tools/art.py` puts its three words side by side, because the logo
 stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it is [not used](../README.md#no-twelve-tales-reconstruction).
 
+## Made for the GameCube controller
+
+| GameCube | Does what the N64's ... did |
+| --- | --- |
+| Control stick, A, B, Start, D-pad | the same |
+| L trigger | Z (crouch), and L (skip a scene already seen) |
+| R trigger | R (aim) |
+| C stick | C buttons. The camera stays the game's own: left and right turn it, faster the further the stick is pushed; up changes the distance, down puts it behind Conker |
+| Z | Z |
+| X, Y | L |
+
+- **Pictures of the buttons** in texts and on the pause screen are the GameCube's, drawn by [`port/tools/gcmod.py`](tools/gcmod.py) from scratch.
+- **Speech:** in two lines Conker says "Z" for the button. Both now have the "L" that he says in another line (speech 169). The build takes it from your ROM and moves the MP3 frames as they are.
+- **"Insert rumble pak" is gone.** The controller has its motor built in and shakes for a moment when the menu comes up.
+- **Skipping the opening.** Between the choice of a save file and the first moment of play, Start shows "Skip cutscene" for five seconds. Start again while it is there goes straight to the game. On the N64, Start paused the opening.
+- The N64 logo at the start stays as it is.
+
+The ROM is not changed: the runtime lays the new pictures and sounds over what it reads (`port/platform/gcmod.c`), and the rest is in `port/runtime/controls.c`. **So far this was only tried in
+Dolphin.**
+
 ## How it works
 
 1. **Recompiler** (`cbfd/recomp.py`). Translates every function of the US build from MIPS to C, using the function boundaries, jump tables and names of the

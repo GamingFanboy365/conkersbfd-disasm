@@ -43,7 +43,8 @@ void plat_map(u32 n64_virtual, void *memory, u32 length);
 /* EEPROM image, 2 KB. Loaded at start; plat_save_eeprom writes it back in the background. */
 extern u8 plat_eeprom[2048];
 void plat_save_eeprom(void);
-typedef struct { u16 buttons; s8 stick_x, stick_y; u8 present, rumble_present; } PadState; /* N64 button bits */
+/* N64 button bits; c_x: how far the C-stick is pushed to the side, -100 to 100, right positive */
+typedef struct { u16 buttons; s8 stick_x, stick_y; u8 present, rumble_present; s8 c_x; } PadState;
 void plat_read_pads(PadState out[4]);
 void plat_rumble(int pad, int on);
 /* Called in a loop while no N64 thread can run. May return at once or sleep until an interrupt; the test host advances its clock. */

@@ -56,8 +56,12 @@ Text is one byte per character, ending in 0. Unlisted codes appear as `{XX}` in 
 | B2-B5 | Symbols used in place of swear words |
 | A6 | Before a censored word. Meaning unknown |
 | A8, A9 | A and B buttons (from the wording around them) |
-| AE, B1 | Z button and control stick (also from context) |
-| AF, B6-B9, BA, BE, BF | Not identified |
+| AA-AD | C buttons: left, right, up, down |
+| AE, AF, B0, B1 | Z, L and R buttons, control stick (moves from side to side) |
+| BC | The next two bytes are one character of the double font |
+| B6-B9, BA, BE, BF | Not identified |
+
+The signs are textures: 2164 (A), 2168 (B), 7731 (Z), 2941 (L), 3668 (R), 2985, 3744, 4695 and 1689 (C) and 2023-2028 (stick).
 
 ## Help text
 

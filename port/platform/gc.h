@@ -79,6 +79,8 @@ extern u64 card_cpu_us;                       /* CPU time spent on reading the S
 int  rom_stop(void);                          /* after a crash: 0 = the loader leaves the card alone from now on */
 int  rom_reading(void);                       /* nonzero while a read waits for the loader */
 extern int rom_waits;                         /* nonzero while the card is missing */
+void mod_apply(u32 off, u8 *dst, u32 n);       /* gcmod.c: GameCube buttons in what was read from the ROM */
+extern int mod_on;                              /* 0: the ROM as it is, for tests */
 void rom_card_job(void (*job)(void));         /* runs it in the loader's thread, for other uses of the SD card */
 int  rom_card_busy(void);
 

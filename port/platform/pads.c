@@ -1,5 +1,7 @@
 /* GameCube controllers as N64 controllers.
- *   A, B, Start, D-pad: the same     L or R trigger: Z     Z: R     Y or X: L     C-stick: the four C buttons */
+ *   A, B, Start, D-pad: the same     L trigger: Z and L     R trigger: R     Z: Z     Y or X: L     C-stick: the four C buttons
+ * The game uses the N64's L for two things only, skipping a cutscene and L + B to see an instruction again, and Conker says "press the
+ * L button" for both. So the L trigger does that too, besides being the N64's Z. */
 #include <ogc/lwp_watchdog.h>
 #include "gc.h"
 #include "../include/port.h"
@@ -8,7 +10,7 @@ enum { N_A = 0x8000, N_B = 0x4000, N_Z = 0x2000, N_START = 0x1000, N_UP = 0x800,
        N_L = 0x20, N_R = 0x10, N_CUP = 8, N_CDOWN = 4, N_CLEFT = 2, N_CRIGHT = 1 };
 
 static PadState last[4];
-static u8 wants_rumble[4], failed[4];
+static u8 wants_rumble[4], failed[4], held[4];
 static u32 motors;
 static volatile u16 pad1_buttons;
 static volatile u64 pad1_time;
@@ -35,12 +37,22 @@ static void stick(int gx, int gy, s8 *ox, s8 *oy)
     *oy = gy < 0 ? -iy : iy;
 }
 
-/* one axis of the C-stick: on beyond 44, off again below 32, and only if the stick does not point much more the other way */
-static u16 c_axis(int v, int other, u16 plus, u16 minus, u16 before)
+#define C_REST 18               /* the stick may lie this far off its middle when nobody touches it */
+#define C_FULL 70
+static s8 c_amount(int v)
+{
+    int a = v < 0 ? -v : v;
+    a = a <= C_REST ? 0 : a >= C_FULL ? 100 : (a - C_REST) * 100 / (C_FULL - C_REST);
+    return v < 0 ? -a : a;
+}
+
+/* One axis of the C-stick as buttons: on beyond a value, off again below another, and only if the stick does not point much more the other
+ * way. Left and right come early: the camera turns by the amount (runtime/controls.c) as long as the button is there. */
+static u16 c_axis(int v, int other, u16 plus, u16 minus, u16 before, int on, int off)
 {
     int a = v < 0 ? -v : v, o = other < 0 ? -other : other;
     u16 bit = v < 0 ? minus : plus;
-    return a > (before & bit ? 32 : 44) && a * 2 > o ? bit : 0;
+    return a > (before & bit ? off : on) && a * 2 > o ? bit : 0;
 }
 
 void plat_read_pads(PadState out[4])
@@ -63,13 +75,18 @@ void plat_read_pads(PadState out[4])
             if (g & PAD_BUTTON_DOWN) n |= N_DOWN;
             if (g & PAD_BUTTON_LEFT) n |= N_LEFT;
             if (g & PAD_BUTTON_RIGHT) n |= N_RIGHT;
-            if (g & PAD_TRIGGER_Z) n |= N_R;
+            if (g & PAD_TRIGGER_Z) n |= N_Z;
             if (g & (PAD_BUTTON_X | PAD_BUTTON_Y)) n |= N_L;
             /* pressed a third of the way is enough, not only the click at the end */
-            if (g & (PAD_TRIGGER_L | PAD_TRIGGER_R) || s[i].triggerL > (before & N_Z ? 50 : 70) || s[i].triggerR > (before & N_Z ? 50 : 70)) n |= N_Z;
-            n |= c_axis(s[i].substickX, s[i].substickY, N_CRIGHT, N_CLEFT, before);
-            n |= c_axis(s[i].substickY, s[i].substickX, N_CUP, N_CDOWN, before);
+            int l = g & PAD_TRIGGER_L || s[i].triggerL > (held[i] & 1 ? 50 : 70);
+            int r = g & PAD_TRIGGER_R || s[i].triggerR > (held[i] & 2 ? 50 : 70);
+            held[i] = l | r << 1;
+            if (l) n |= N_Z | N_L;
+            if (r) n |= N_R;
+            n |= c_axis(s[i].substickX, s[i].substickY, N_CRIGHT, N_CLEFT, before, 24, C_REST);
+            n |= c_axis(s[i].substickY, s[i].substickX, N_CUP, N_CDOWN, before, 44, 32);
             p->buttons = n;
+            p->c_x = c_amount(s[i].substickX);
             stick(s[i].stickX, s[i].stickY, &p->stick_x, &p->stick_y);
             p->present = 1;
             p->rumble_present = (motors & PAD_CHAN0_BIT >> i) != 0;

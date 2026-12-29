@@ -261,11 +261,22 @@ heap_alloc                      call
 heap_alloc_tagged               call
 heap_free                       call
 game_main                       call
+cutscene_was_seen               call
+text_printf                     call
+text_set_color                  call
 
 # --- textures ----------------------------------------------------------------------------------------------------------
 texture_rom_address             i:i
 texture_unpacked_sizes_init     v:v
 display_list_load_textures      hook
+
+# --- the GameCube controller in place of the N64's: controls.c, port/tools/gcmod.py ----------------------------------------
+text_draw_string                hook
+text_measure                    hook
+front_end_state_menu            hook
+front_end_draw_overlay          hook
+camera_turn_by_buttons          hook
+cutscene_can_skip               i:i
 
 # --- code in which the processor reads or changes pictures of the renderer -------------------------------------------------
 lens_flares_read_depth          v:v

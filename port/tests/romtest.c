@@ -58,6 +58,7 @@ int main(void)
     plat_log("found again %d, verified %d", e, src_verified());
 #endif
     t = gettime();
+    extern int mod_on; mod_on = 0;              /* the list has the sums of the plain ROM */
     e = rom_start(progress);
     plat_log("start %d in %u ms", e, (u32)ticks_to_millisecs(gettime() - t));
     if (e) goto end;

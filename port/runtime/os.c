@@ -155,10 +155,23 @@ u32 hle_osContInit(u32 mq, u32 bits, u32 status)
     hle_osCreateMesgQueue(N64_EEPROM_QUEUE, N64_EEPROM_MESG, 1);
     return 0;
 }
+PadState *rt_pad(u32 pad) { return &pads[pad & 3]; }
+
+static u64 shake_end;
+static int shake_pad;
+void rt_shake(u32 pad, u32 ms)
+{
+    if (pad > 3) return;
+    shake_pad = pad;
+    shake_end = rt_count64() + (u64)ms * 46875;
+    plat_rumble(pad, 1);
+}
+
 u32 hle_osContStartReadData(u32 mq)
 {
     (void)mq;
     plat_read_pads(pads);
+    if (shake_end && rt_count64() >= shake_end) { shake_end = 0; plat_rumble(shake_pad, 0); }
     rt_event(EV_SI);
     return 0;
 }
