@@ -80,7 +80,7 @@ The image has no ROM in it. [`port/tools/gcfiles.py`](tools/gcfiles.py) cuts the
 stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it is [not used](../README.md#no-twelve-tales-reconstruction).
 
 The console's memory card screen does not look at that banner. It shows a banner and an icon that are stored in the save file. Both are made from the logo too: the words side by side for the banner,
-the upright logo for the icon. A save file from an older version gets them at the next start. The saves in it stay as they are. The new pictures were not seen on a console yet.
+the upright logo for the icon. A save file from an older version gets them at the next start. The saves in it stay as they are. **On a real console the memory card screen shows both.**
 
 ## Saved games
 

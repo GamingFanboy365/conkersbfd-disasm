@@ -123,6 +123,7 @@ copy that clears (`GX_CopyTex` with clear on, colour writing off), and the whole
 
 **Later versions, all confirmed on the console:** the game runs from separate files inside `conker.gcm`, started from Swiss. It starts at once, because each 4 KB is checked when it is loaded and not all 64 MB
 at the start. Saving on the memory card in slot A and on the SD card, rumble, and the camera on the C stick work.
+The console's memory card screen shows the logo as banner and icon.
 
 At 32 MHz a read of 512 bytes takes 1.6 ms, of 4 KB 3.1 ms and of 32 KB 15.7 ms, so few large reads are much better than many small ones. The CPU is busy for most of it: 13.7 ms for 32 KB,
 or about 0.43 ms for each KB (the text of the test's log says 64 KB, which is wrong).

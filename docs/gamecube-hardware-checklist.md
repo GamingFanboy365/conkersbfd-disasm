@@ -53,7 +53,8 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 
 - [ ] **The save file has its own pictures.** Loaders such as Swiss show `opening.bnr` of the disc image, but the console's memory card screen shows the banner (96x32) and icon (32x32) stored in the save file.
       The logo has to go into both. **[console]**
-- [ ] **The pictures have a block of their own** in the save file, apart from the saves. Then they can be changed later without a risk for the saves. **[rule]**
+- [ ] **The pictures have a block of their own** in the save file, apart from the saves. Then they can be changed later without a risk for the saves.
+      Ours were replaced in a file that was already on the card, and the memory card screen shows the new ones. **[console]**
 - [ ] **Two copies of a save, written in turn,** each with a number and a check sum, one block each. Saving with libogc's `CARD_` functions works. **[console]**
 - [ ] **Rumble** with `PAD_ControlMotor` works; the motor is in the controller, so nothing has to be plugged in. **[console]**
 - [ ] **The C stick is analog.** For a camera made for four buttons, the distance of the stick can set the speed. It feels right. **[console]**
