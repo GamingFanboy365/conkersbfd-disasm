@@ -121,6 +121,9 @@ not help. But that version also saved pictures of its video buffer to the card, 
 picture memory holds after power on stayed and hid nearly everything. The emulator showed the same kind of stripes once its depth buffer was filled with noise and never cleared. Now the chip clears depth itself, with a
 copy that clears (`GX_CopyTex` with clear on, colour writing off), and the whole drawing area is cleared once at the start. **With this the picture is right on the console.**
 
+**Later versions, all confirmed on the console:** the game runs from separate files inside `conker.gcm`, started from Swiss. It starts at once, because each 4 KB is checked when it is loaded and not all 64 MB
+at the start. Saving on the memory card in slot A and on the SD card, rumble, and the camera on the C stick work.
+
 At 32 MHz a read of 512 bytes takes 1.6 ms, of 4 KB 3.1 ms and of 32 KB 15.7 ms, so few large reads are much better than many small ones. The CPU is busy for most of it: 13.7 ms for 32 KB,
 or about 0.43 ms for each KB (the text of the test's log says 64 KB, which is wrong).
 

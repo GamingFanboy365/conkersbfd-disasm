@@ -70,7 +70,7 @@ The image has no ROM in it. [`port/tools/gcfiles.py`](tools/gcfiles.py) cuts the
 
 - The game still asks for data by its ROM position. `data/layout.bin` says which file holds which positions, and `port/platform/romfile.c` turns one into the other. The files may lie anywhere on the disc.
 - **Damage is found while playing:** `data/checks.bin` has a CRC-32 for every 4 KB, and each piece is checked when it is loaded. A bad piece is read again. If it stays bad, the game waits and says
-  that the file is damaged. Before, the first start read all 64 MB with a count on the screen. **The start without that was only tried in Dolphin so far**, with good, damaged and moved files.
+  that the file is damaged. Before, the first start read all 64 MB with a count on the screen. **On a real console the game now starts at once and plays normally.** Damaged and moved files were only tried in Dolphin.
 - `data/pictures/unpacked_sizes.bin` is a table that the game otherwise makes from all 7,762 textures. It equals the one a real console had made.
 - `python3 port/tools/gcfiles.py roms/us.z64 OUT` writes the files to a folder. `mkdisc.py --files OUT` builds an image with your changed files. A file must keep its size.
 - **How it was tested:** 27,964 different reads recorded from the game lie completely inside the files. 6,140 reads, with the borders of all files among them, gave the ROM's bytes in Dolphin,

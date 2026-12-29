@@ -37,8 +37,8 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 - [ ] **Every block is checked with its CRC.** DMA reads gave wrong data on our adapter and are fine in Dolphin. Copying by the CPU was right. **[console]**
 - [ ] **The block length is set to 512 (command 16) before own reads.** After `sdgecko_initIO` of libogc a card up to 2 GB gives blocks of 64 bytes, and every checksum is wrong. SDHC cards
       do not care, so a test with a newer card does not find it. With command 16 before every read, the same 2 GB card in slot B, which had failed on every sector, was read. **[console]**
-- [ ] **Data is checked in pieces when it is loaded,** not all at the start. A list with a checksum for each 4 KB, made with the image, finds a damaged copy without a wait. Our first start read all 64 MB
-      **[console]** and the player asked why. The version with pieces was only tried in Dolphin so far. **[rule]**
+- [ ] **Data is checked in pieces when it is loaded,** not all at the start. A list with a checksum for each 4 KB, made with the image, finds a damaged copy without a wait. Our first start read all 64 MB,
+      about 35 seconds, and the player asked why. With the pieces the game starts at once and plays normally. **[console]** That a damaged piece is found was only tried in Dolphin.
 - [ ] **A long read shows its progress.** Checking a 64 MB file takes about half a minute. With a count on the screen the tester sees that it works and does not switch off. **[console]**
 - [ ] **There is a second way to read,** for example the library's reader, when the own one fails. **[rule]**
 - [ ] **The real program is tested, not only a test program.** Our hardware test passed because it did one step more than the game, by chance. **[console]**
