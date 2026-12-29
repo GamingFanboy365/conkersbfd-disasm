@@ -18,16 +18,17 @@ static u32 img_at, img_size;
 static int cs, ready, speed = 4;
 static u8 cmdbuf[6];
 static int cmdlen, app;
-static u8 outq[1200];
+static u8 outq[1200];                   /* more than one block of 1024 and its checksum */
 static int outn, outp;
 static int reading, writing;            /* 1 single, 2 multi */
 static u32 sector;
+static u32 blocklen = 1024;             /* command 16; a 2 GB card may start with 1024. SDHC cards always use 512 */
 static u64 busy_until;
 static u8 wbuf[515];
 static int wn;
 static u32 nread;
 static int after_block;
-static u8 next[512];
+static u8 next[1024];
 
 static u16 crc16(const u8 *p, int n)
 {
@@ -106,13 +107,14 @@ static void do_command(void)
     outn = outp = after_block = 0;
     push1(0xFF);
     switch (c) {
-    case 0: ready = 0; reading = writing = 0; push1(1); return;
+    case 0: blocklen = 1024; ready = 0; reading = writing = 0; push1(1); return;
     case 1: ready = 1; push1(0); return;
     case 8: if (model_sdhc) { push1(r1); push("\0\0\1", 3); push1(arg); } else push1(r1 | 4); return;
     case 55: app = 1; push1(r1); return;
     case 41: if (was_app) { ready = 1; push1(0); } else push1(r1 | 4); return;
     case 58: push1(r1); push1(model_sdhc ? 0xC0 : 0x80); push("\xFF\x80\0", 3); return;
-    case 16: case 59: case 23: push1(r1); return;             /* 23 after 55: number of blocks to erase before a write */
+    case 16: if (arg && arg <= 1024) blocklen = arg; push1(r1); return;
+    case 59: case 23: push1(r1); return;             /* 23 after 55: number of blocks to erase before a write */
     case 13: push1(r1); push1(0); if (was_app) { u8 z[64] = { 0 }; push_block(z, 64); } return;
     case 51: { u8 z[8] = { 0, 0x25 }; push1(r1); push_block(z, 8); return; }
     case 9: {
@@ -143,7 +145,7 @@ static u8 model_byte(u8 in)
         sector++;
         model_blocks++;
         outn = outp = 0;
-        push_block(d, 512);
+        push_block(d, model_sdhc ? 512 : blocklen);     /* with another length than 512 the reader gets nonsense, as on a console */
         if (reading == 1) reading = 0;
         out = outq[outp++];
         after_block = 1;

@@ -45,7 +45,7 @@ extern const char *const sd_place[3];        /* names of SD places 0 slot A, 1 s
 int slot_id(int slot, u32 *id);              /* memory card slot: 0 empty, 1 memory card, 2 SD adapter, 3 something else */
 
 /* --- sd.c: block reads from an SD card adapter --- */
-enum { SD_DMA = 1, SD_NO_CRC = 2, SD_SLEEP = 4 };   /* SLEEP: the thread sleeps while the card looks for the data */
+enum { SD_DMA = 1, SD_NO_CRC = 2, SD_SLEEP = 4, SD_LIBRARY = 8 };   /* LIBRARY: with libogc's reader; SLEEP: the thread sleeps while the card looks for the data */
 enum { SD_TRY_MULTI, SD_TRY_SINGLE, SD_TRY_ZERO, SD_TRY_PIECES, SD_TRY_CRC, SD_TRIES };
 int  sd_dma_try(int ch, int clock, u32 sector, u8 *b, int way);
 int sd_start(int place);                     /* 0 = card is ready */

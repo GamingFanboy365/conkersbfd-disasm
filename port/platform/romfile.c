@@ -31,8 +31,9 @@ static u32 sec_at = ~0u;
 /* ways to read, best first; those that failed the start test are left out */
 static const struct { int clock, flags; const char *name; } mode[] = {
     { EXI_SPEED32MHZ, SD_SLEEP, "32 MHz" }, { EXI_SPEED16MHZ, SD_SLEEP, "16 MHz" }, { EXI_SPEED8MHZ, SD_SLEEP, "8 MHz" },
+    { EXI_SPEED16MHZ, SD_LIBRARY, "libogc" },       /* the last resort, when none of ours works */
 };
-#define MODES 3
+#define MODES 4
 static int now_mode = 1, mode_ok = 1 << 1 | 1 << 2;
 static u32 mode_kbs[MODES];
 
@@ -51,7 +52,14 @@ static u8 *sector(u32 s)
 {
     if (s != sec_at) {
         sec_at = ~0u;
-        for (int i = 0; card(s, 1, sec); i++) if (i == 3) return 0;
+        for (int i = 0; card(s, 1, sec); i++) {
+            plat_log("sd: sector %u with %s: error %X", s, mode[now_mode].name, sd_error);
+            if (i & 1) {                            /* twice wrong: start the card again and take the next slower way */
+                if (now_mode == MODES - 1) return 0;
+                now_mode++;
+                sd_start(src_place);
+            }
+        }
         sec_at = s;
     }
     return sec;
@@ -295,7 +303,7 @@ static void measure(void)
         if (m == 1) break;
     }
     free(b);
-    now_mode = best < 0 ? 2 : best;
+    now_mode = best < 0 ? MODES - 1 : best;
 }
 
 void src_mode_text(char *s, int n)

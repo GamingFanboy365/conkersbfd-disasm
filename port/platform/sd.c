@@ -1,6 +1,8 @@
 /* SD card in SPI mode on the EXI bus: slot A, slot B or serial port 2. libogc starts the card; reads are done here,
  * as one multi-block command with direct register access by the CPU. DMA for the 512 data bytes works in Dolphin's
  * terms but gave wrong data with the SD adapter of a real console, so only the hardware test uses it.
+ * libogc leaves the card with blocks of 64 bytes after it has started it, and cards up to 2 GB obey that. So the length is set to
+ * 512 before every read: libogc may have started the card again since the last one, for example to write the log.
  * With SD_MODEL (test build) the bus is a software model, port/tests/sdmodel.c. */
 #include <gccore.h>
 #include <sdcard/card_cmn.h>
@@ -119,8 +121,17 @@ int sd_read(int ch, int clock, u32 sector, u32 count, void *buffer, int flags)
     sd_bus_us = sd_done = 0;
     patient = flags & SD_SLEEP;
     if (!count) return 0;
+    if (flags & SD_LIBRARY) {               /* libogc's own reader: slow and without checksums, but it does everything itself */
+        u64 t = gettime();
+        if (sdgecko_readSectors(ch, sector, count, buffer)) { sd_error = 0x600; return -1; }
+        sd_done = count;
+        sd_bus_us = ticks_to_microsecs(gettime() - t);
+        sd_sector_us = sd_bus_us / count;
+        return 0;
+    }
     if (!EXI_LockSync(ch, 0)) { sd_error = 0x100; return -1; }
     if (!EXI_Select(ch, 0, clock)) { EXI_Unlock(ch); sd_error = 0x101; return -1; }
+    cmd(ch, 16, 512);                       /* if a card does not take it, the checksum below will tell */
     r = cmd(ch, 18, sdgecko_getAddressingType(ch) == CARD_IO_BYTE_ADDRESSING ? sector * 512 : sector);
     if (r) { sd_error = 0x200 | r; bad = 1; }
     if (flags & SD_DMA) DCInvalidateRange(buffer, count * 512);
@@ -160,6 +171,7 @@ int sd_dma_try(int ch, int clock, u32 sector, u8 *b, int way)
     if (!EXI_LockSync(ch, 0)) return -1;
     if (!EXI_Select(ch, 0, clock)) { EXI_Unlock(ch); return -1; }
     if (way == SD_TRY_CRC) cmd(ch, 59, 1);                  /* the card then ignores commands with a wrong checksum */
+    cmd(ch, 16, 512);
     if (cmd(ch, way == SD_TRY_MULTI ? 18 : 17, at) == 0 && wait_for(ch, 0xFE, 600) == 0) {
         DCInvalidateRange(b, 512);
         if (way == SD_TRY_PIECES) for (int i = 0; i < 512; i += 32) dma_in(ch, b + i, 32);

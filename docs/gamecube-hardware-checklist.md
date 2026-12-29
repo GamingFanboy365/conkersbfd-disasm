@@ -33,6 +33,10 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 ## SD card adapters
 
 - [ ] **Every block is checked with its CRC.** DMA reads gave wrong data on our adapter and are fine in Dolphin. Copying by the CPU was right. **[console]**
+- [ ] **The block length is set to 512 (command 16) before own reads.** After `sdgecko_initIO` of libogc a card up to 2 GB gives blocks of 64 bytes, and every checksum is wrong. SDHC cards
+      do not care, so a test with a newer card does not find it. **[console]**
+- [ ] **There is a second way to read,** for example the library's reader, when the own one fails. **[rule]**
+- [ ] **The real program is tested, not only a test program.** Our hardware test passed because it did one step more than the game, by chance. **[console]**
 - [ ] **All three places are searched:** slot A, slot B and Serial Port 2 under the console. Tell the player which is which. **[console]**
 - [ ] **Reads are large and few,** and planned: 512 bytes took 1.6 ms, 4 KB 3.1 ms, 32 KB 15.7 ms, about 2.2 MB/s at best, with the CPU busy for most of it. **[console]**
 - [ ] **A slow or missing card** gives a message and another try, never half-loaded data. **[rule]**
