@@ -2,8 +2,8 @@
  *   block 0  banner and icon, never written again
  *   blocks 1 and 2: comment, then a copy of the EEPROM with number and check sum. They are written in turn, so that a card
  *                   pulled out or a power cut in the middle of a write leaves the older copy intact
- * Nothing is written to a card without our file until the player says yes to it; the game works without that.
- * When the memory card is missing, does not answer or has no file of ours, the game is saved on the SD card: CONKERA.SAV and CONKERB.SAV,
+ * The first save makes the file. Other files on the card are never touched, and a card is never formatted.
+ * When the memory card is missing, full or does not answer, the game is saved on the SD card: CONKERA.SAV and CONKERB.SAV,
  * the same copies, also in turn. At the start the newest good copy of all is taken. */
 #include <stdio.h>
 #include <string.h>
@@ -25,8 +25,7 @@ static u8 *work, *buffer;
 static volatile int wanted, running, gone;
 static sem_t wake = LWP_SEM_NULL;
 static lwp_t thread = LWP_THREAD_NULL;
-static volatile int agreed;
-static volatile u64 asked;     /* a new file on the card is made only after the player's yes */
+static int made;                /* the last save made the file */
 static u32 number;
 static u8 written[2048];
 
@@ -48,6 +47,16 @@ static const char *why(s32 e)
     case CARD_ERROR_INSSPACE: case CARD_ERROR_NOENT: return "Memory card needs 3 free blocks: not saved";
     case CARD_ERROR_BROKEN: case CARD_ERROR_ENCODING: return "Memory card is not formatted: not saved";
     default: return "Memory card error: not saved";
+    }
+}
+
+static const char *why_sd(s32 e)
+{
+    switch (e) {
+    case CARD_ERROR_NOCARD: return "No memory card in slot A: saved on SD card";
+    case CARD_ERROR_INSSPACE: case CARD_ERROR_NOENT: return "Card A needs 3 free blocks: saved on SD card";
+    case CARD_ERROR_BROKEN: case CARD_ERROR_ENCODING: return "Card A is not formatted: saved on SD card";
+    default: return "Memory card error: saved on SD card";
     }
 }
 
@@ -175,16 +184,15 @@ static int sd_save(const u8 *data)
     return 0;
 }
 
-#define ASK 100
 static s32 save(const u8 *data)
 {
     static u8 on_card[2048];
     card_file f;
     s32 e = mount();
+    made = 0;
     if (e) { if (e != CARD_ERROR_NOCARD) CARD_Unmount(SLOT); return e; }
     e = CARD_Open(SLOT, FILE_NAME, &f);
-    if (e == CARD_ERROR_NOFILE && !agreed) { CARD_Unmount(SLOT); return ASK; }
-    if (e == CARD_ERROR_NOFILE) e = create(&f, data);
+    if (e == CARD_ERROR_NOFILE) { made = 1; e = create(&f, data); }
     else if (!e) { u32 n = newest(&f, on_card); if (n > number) number = n; e = write_copy(&f, data); }
     if (!e) {
         if (!newest(&f, on_card) || memcmp(on_card, data, 2048)) e = CARD_ERROR_IOERROR;     /* read it back */
@@ -205,36 +213,19 @@ static void *save_main(void *arg)
         u32 level = IRQ_Disable();
         memcpy(data, plat_eeprom, sizeof data);
         IRQ_Restore(level);
-        if (memcmp(data, written, sizeof data) || agreed) {
-            static int asked_once;
+        if (memcmp(data, written, sizeof data)) {
             s32 e = save(data);
-            if (e && e != ASK) e = save(data);
+            if (e) e = save(data);
             int sd = e ? sd_save(data) : -1;
-            if (e != ASK) agreed = 0;       /* another card later: ask again */
             if (!e || !sd) memcpy(written, data, sizeof data);
-            if (e == ASK) {
-                plat_log("save: no file on the memory card, SD card %s", sd ? "not written either" : "written");
-                if (!asked_once || sd) { asked = gettime(); say("Save on card A (3 blocks)? X+Y+pad up: yes", 20); }
-                else say("Saved on SD card", 2);
-                asked_once = 1;
-            } else if (e) {
+            if (e) {
                 plat_log("save: error %d, SD card %s", (int)e, sd ? "not written either" : "written");
-                say(sd ? why(e) : e == CARD_ERROR_NOCARD ? "No memory card in slot A: saved on SD card" : "Memory card error: saved on SD card", 5);
-            } else { plat_log("save: number %u written", (unsigned)number); say("Saved on memory card A", 2); }
+                say(sd ? why(e) : why_sd(e), 5);
+            } else { plat_log("save: number %u written", (unsigned)number); say(made ? "Saved on memory card A: new file, 3 blocks" : "Saved on memory card A", made ? 4 : 2); }
         }
         running = 0;
     }
     return arg;
-}
-
-void save_buttons(u16 held)
-{
-    u16 yes = PAD_BUTTON_X | PAD_BUTTON_Y | PAD_BUTTON_UP;
-    if (!asked || (held & yes) != yes) return;
-    if (ticks_to_millisecs(gettime() - asked) > 20000) { asked = 0; return; }      /* the question is gone; the next save asks again */
-    asked = 0;
-    agreed = 1;
-    plat_save_eeprom();
 }
 
 int save_busy(void) { return wanted || running; }

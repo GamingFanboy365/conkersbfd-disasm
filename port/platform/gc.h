@@ -107,7 +107,6 @@ u16  pads_held(void);                         /* libogc button bits of pad 1 */
 /* --- save.c: EEPROM image on the memory card in slot A, or on the SD card --- */
 void save_start(void);                        /* reads the save, or an empty one */
 int  save_busy(void);
-void save_buttons(u16 held);                  /* the player's yes to a new file on the memory card */
 
 /* --- sha1.c --- */
 typedef struct { u32 h[5]; u32 count; u8 rest[64]; } Sha1;

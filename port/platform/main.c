@@ -70,7 +70,6 @@ static void *watch_main(void *arg)
         usleep(50000);
         u16 buttons = pads_held();
         meter_buttons(buttons);
-        save_buttons(buttons);
 #ifdef TEST_CRASH       /* L + R + pad down: crash, L + R + pad up: hang; tests the reports */
         if ((buttons & 0x64) == 0x64) *(volatile u32 *)0x50000000 = 1;
         if ((buttons & 0x68) == 0x68) test_hang = 1;
