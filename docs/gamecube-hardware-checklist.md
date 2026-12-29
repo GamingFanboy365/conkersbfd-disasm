@@ -12,6 +12,7 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 - [ ] **The processor set-up follows the manual.** Turn off power management (`HID0[DPM]`) before the L2 cache is reset, have interrupts off, and put a limit on the wait. **[manual]** Our program hung with the
       start code of libogc and ran with [our own](../port/platform/early.S). **[console]** Which detail made the difference is not proven yet
 - [ ] **Running caches are left alone** where possible. A retail game from 2001 that was read for comparison only turns on what is off, and resets the L2 only if it was off.
+      It empties just the instruction cache, while it is on
 - [ ] **Everything is written back before a jump.** `dcbf` on all code and data that was loaded or unpacked, then `sync`, `icbi`, `sync`, `isync`. Start code may empty the caches without saving them. **[manual]**
 - [ ] **L1 is emptied while it is on.** The bits `ICFI` and `DCFI` in `HID0` do nothing while the cache is off. **[manual]**
 - [ ] **No wait without a limit** for a disc, card, sound chip, graphics chip or interrupt. Show a message instead. **[rule]**
@@ -26,6 +27,7 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 - [ ] **Flush before hardware reads memory, invalidate before the CPU reads what hardware wrote.** Buffers aligned to 32 bytes, a multiple of 32 bytes long. **[rule]**
 - [ ] **No float or double from an odd address.** `lfs` and `lfd` off by one byte cause an exception; Dolphin lets them pass. `lfd` off by 4 bytes works, and so do unaligned integers. **[console]**
 - [ ] **Memory is set before use.** After Swiss nearly all of it was zero **[console]**, but other loaders may leave data.
+      A retail game that was read for comparison fills its free memory with zeros at the start
 - [ ] **The command line is not trusted.** Swiss passed 18 zero bytes instead of a path. **[console]**
 
 ## SD card adapters
