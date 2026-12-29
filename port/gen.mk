@@ -37,7 +37,8 @@ $(OBJ)/librecomp.a: $(GEN_C:%.c=$(OBJ)/%.o)
 	rm -f $@
 	$(GEN_AR) rcs $@ $^
 
-$(OBJ)/%.o: $(GEN)/%.c port/include/rc.h port/include/port.h
+# rc_decl.h holds what every function takes and returns: when that changes, all callers must be compiled again
+$(OBJ)/%.o: $(GEN)/%.c $(GEN)/rc_decl.h port/include/rc.h port/include/port.h
 	@mkdir -p $(@D)
 	$(GEN_CC) $(GEN_CFLAGS) -c $< -o $@
 
