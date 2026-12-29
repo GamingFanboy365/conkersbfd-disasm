@@ -15,7 +15,7 @@ static u32 pal_addr[16];                /* where each group of 16 palette entrie
 typedef struct {
     u32 addr, pal;                      /* the first five words are the key */
     u32 shape, size, wrap;
-    u32 check, frame, offset, bytes;
+    u32 check[4], frame, offset, bytes;
     GXTexObj obj;
     u16 next;
     u8 live;
@@ -196,16 +196,23 @@ static Entry *new_entry(u32 bytes)
 }
 
 /* --- drawing --- */
-static u32 content(u32 addr, u32 bytes, u32 pal, u32 pal_bytes)
+/* Has the game put something else there? Reading is slow when it misses the cache, so one of four sets of a few lines is looked
+ * at, another one in every frame */
+static u32 lines(u32 h, u32 addr, u32 bytes, u32 part)
 {
-    const u32 *p = N64_PTR((addr & ~3u) | 0x80000000);
-    u32 n = bytes >> 2, step = n > 24 ? n / 24 | 1 : 1, h = bytes;
-    for (u32 i = 0; i < n; i += step) h = (h << 5 | h >> 27) + (h ^ p[i]);
-    if (pal_bytes) {
-        p = N64_PTR((pal & ~3u) | 0x80000000);
-        for (u32 i = 0; i < pal_bytes >> 2; i += pal_bytes > 64 ? 9 : 1) h = (h << 5 | h >> 27) + (h ^ p[i]);
-    }
+    const u32 *p = N64_PTR((addr & ~31u) | 0x80000000);
+    u32 n = (bytes + (addr & 31)) >> 5, step = n > 24 ? n / 6 : n >= 16 ? 4 : n >= 8 ? 2 : 1, at = step * part >> 2;
+    if (n < 2) { p = N64_PTR((addr & ~3u) | 0x80000000); for (u32 i = 0; i < bytes >> 2; i++) h = (h << 5 | h >> 27) + (h ^ p[i]); return h; }
+    for (; at < n; at += step)
+        for (u32 i = at || !(addr & 31) ? 1 : 6;        /* the first line may begin with other data */
+             i < 8; i += 2) h = (h << 5 | h >> 27) + (h ^ p[at * 8 + i]);
     return h;
+}
+
+static u32 content(u32 addr, u32 bytes, u32 pal, u32 pal_bytes, u32 part)
+{
+    u32 h = lines(bytes, addr, bytes, part);
+    return pal_bytes ? lines(h, pal, pal_bytes, part) : h;
 }
 
 static inline f32 shift_scale(u32 s)
@@ -326,12 +333,11 @@ void tex_bind(int unit, int tile, int levels)
                    w << 16 | h, stride << 8 | ws << 4 | wt };
     Entry *e = 0;
     if (memcmp(bound[unit], key, sizeof key)) {
-        u32 slot = (addr >> 3 ^ addr >> 13 ^ pal >> 5 ^ key[3]) % HASH_SIZE, check = 0;
+        u32 slot = (addr >> 3 ^ addr >> 13 ^ pal >> 5 ^ key[3]) % HASH_SIZE;
         for (u32 i = hash_head[slot]; i != 0xFFFF; i = entry[i].next)
             if (!memcmp(&entry[i], key, sizeof key)) { e = &entry[i]; break; }
-        if (!e || e->frame != frame) {
-            check = content(addr, bytes, pal, pal_bytes);
-            if (e && e->check != check) { e->wrap = ~0u; e = 0; }   /* old version: never found again */
+        if (e && e->frame != frame && e->check[frame & 3] != content(addr, bytes, pal, pal_bytes, frame & 3)) {
+            e->wrap = ~0u; e = 0;       /* old version: never found again */
         }
         if (!e) {
             TexSource s = { .src = N64_PTR(addr | 0x80000000), .pal = N64_PTR(pal | 0x80000000), .stride = stride, .fmt = fmt, .siz = t->siz,
@@ -342,7 +348,8 @@ void tex_bind(int unit, int tile, int levels)
             if (total > TEX_POOL_SIZE / 2) { draw_nothing(unit); return; }
             e = new_entry(total);
             memcpy(e, key, sizeof key);
-            e->check = check; e->live = 1;
+            for (u32 i = 0; i < 4; i++) e->check[i] = content(addr, bytes, pal, pal_bytes, i);
+            e->live = 1;
             e->next = hash_head[slot]; hash_head[slot] = e - entry;
             at = e->offset;
             for (int i = 0; i < levels; i++) {

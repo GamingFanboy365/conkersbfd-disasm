@@ -73,6 +73,8 @@ static inline __attribute__((always_inline)) void blocks(const TexSource *s, u8 
         }
         for (u32 x = 0; x < pw; x += tw) {
             const u16 *c = col + x;
+            __asm__ volatile("dcbz 0,%0" : : "r"(out) : "memory");      /* every byte is written: no need to read the old ones */
+            if (bits == 32) __asm__ volatile("dcbz 0,%0" : : "r"(out + 32) : "memory");
             if (bits == 32) {
                 u16 *o = (u16 *)out;
                 for (u32 j = 0; j < 4; j++) for (u32 i = 0; i < 4; i++, o++) {

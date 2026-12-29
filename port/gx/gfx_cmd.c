@@ -57,6 +57,14 @@ static void set_tile(u32 w0, u32 w1)
     g.dirty |= D_TEX;
 }
 
+/* starts to fetch the next matrix or vertices while the last ones are worked on. Any address will do: a touch never fails */
+static inline void touch(u32 phys)
+{
+    const u8 *p = N64_PTR(phys | 0x80000000);
+    __builtin_prefetch(p);
+    __builtin_prefetch(p + 32);
+}
+
 void gfx_walk(u32 list)
 {
     u32 stack[DEPTH], depth = 0, half1 = 0, budget = 100000;
@@ -73,6 +81,7 @@ void gfx_walk(u32 list)
         case 0x01: {
             u32 n = w0 >> 12 & 0xFF, end = w0 >> 1 & 0x7F, phys = seg_addr(w1);
             if (n > end || end > 64 || !ram_ok(phys, n * 16) || phys & 7) { gfx_log_once(0x0100, "gfx: bad vertices %08X %08X", w0, w1); break; }
+            for (u32 i = 0; i < 8; i += 2) if (pc[i] >> 24 == 0xDA) { touch(seg_addr(pc[i + 1])); break; }
             vtx_load(phys, end - n, n);
             break; }
         case 0x02: vtx_modify(w0, w1); break;
@@ -100,7 +109,10 @@ void gfx_walk(u32 list)
                 if ((v ^ g.geo) & (GEO_TEXGEN | GEO_TEXGEN_LINEAR | GEO_LIGHT | GEO_LIGHT_DIR | GEO_FOG)) vtx_lights_changed();
                 g.geo = v; g.dirty |= D_GEO | D_MODE; }
             break; }
-        case 0xDA: vtx_matrix(w0, seg_addr(w1)); break;
+        case 0xDA:
+            if (pc[0] >> 24 == 1) touch(seg_addr(pc[1]));
+            vtx_matrix(w0, seg_addr(w1));
+            break;
         case 0xDB: move_word(w0, w1); break;
         case 0xDC: move_mem(w0, w1); break;
         case 0xDD: vtx_set_microcode(half1 & 0xFFFFFF); break;
