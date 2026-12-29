@@ -28,6 +28,8 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 - [ ] **No float or double from an odd address.** `lfs` and `lfd` off by one byte cause an exception; Dolphin lets them pass. `lfd` off by 4 bytes works, and so do unaligned integers. **[console]**
 - [ ] **Memory is set before use.** After Swiss nearly all of it was zero **[console]**, but other loaders may leave data.
       A retail game that was read for comparison fills its free memory with zeros at the start
+- [ ] **A program in a `.gcm` finds its own image on the SD card.** Swiss starts such a file (it reads the banner `opening.bnr` too), but we do not rely on a loader's stand-in for the disc drive: ours looks for
+      the image by its header and reads its data from the card directly. **[console]**
 - [ ] **The command line is not trusted.** Swiss passed 18 zero bytes instead of a path. **[console]**
 
 ## SD card adapters

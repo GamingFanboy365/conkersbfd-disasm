@@ -14,7 +14,7 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
 | Audio | Music, effects and speech play. The sound was listened to and found right |
 | Platform | SD card, disc image, ROM inside the disc image, controllers, saves, logs and crash screen work in Dolphin |
-| Real console | The game starts from an SD card and **runs with the right picture**. In a log of the first 45 seconds it held 30 pictures a second, except while loading and saving screenshots. Later levels, saving and multiplayer were not tried there yet |
+| Real console | The game starts from an SD card, also as one `.gcm` file, and **runs with the right picture**. In a log of the first 45 seconds it held 30 pictures a second, except while loading and saving screenshots. Later levels, saving and multiplayer were not tried there yet |
 
 ## Speed
 
@@ -60,7 +60,7 @@ This makes `build/gc/conker.dol` and `build/gc/conker.iso`. **Both contain parts
 hardware test, which contains nothing from the game.
 
 `conker.iso`, renamed to `conker.gcm`, is **the whole game in one file**, with your ROM inside. On an SD card it needs no other file: the program finds the image on the card and reads the ROM from
-inside it. On a real console `conker.dol` was started and has read the ROM out of `conker.gcm`; choosing `conker.gcm` itself in Swiss has not been tried yet. `conker.dol` also takes a plain ROM file.
+inside it. **This works on a real console:** Swiss shows the banner, starts `conker.gcm` and the game runs. `conker.dol` also takes a plain ROM file. The first start with a new file on the card checks the whole ROM, which takes about 35 seconds.
 
 **Banner.** The build makes the image's banner (96x32, shown by the console's menu and loaders) from the game's logo in your ROM: `port/tools/art.py` puts its three words side by side, because the logo
 stands upright. The only wide logo in the ROM is the older "CONKER 64" one; it is [not used](../README.md#no-twelve-tales-reconstruction).

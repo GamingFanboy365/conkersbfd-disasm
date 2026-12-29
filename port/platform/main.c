@@ -121,8 +121,8 @@ static void progress(u32 done)
     static u64 start;
     if (!done) {
         start = gettime();
-        title("First start with this ROM file:");
-        scr_text(0, 4, C_WHITE, "checking all of it once.");
+        title("New game file on the card. Making sure that it");
+        scr_text(0, 4, C_WHITE, "was copied without errors. Only this one time.");
     }
     u32 s = ticks_to_secs(gettime() - start), mb = done >> 20;
     scr_printf(0, 6, C_CYAN, "%u of 64 MB, %u s, about %u s left   ", (unsigned)mb, (unsigned)s, mb ? (unsigned)(s * (64 - mb) / mb) : 0);
