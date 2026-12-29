@@ -10,7 +10,7 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Part | State |
 | --- | --- |
 | Recompiler | Translates the whole game, about 2.6 MB of code. A test that runs recorded calls through the original instructions and through the translation is in progress |
-| Runtime | All 59 real levels run in the [test host](tests/host/README.md), 1,200 game frames each with strict checks and a walking character, without a crash. In 49 of them the drawing commands equal the N64 emulator's in all six frames compared. The rest: shadows in the first frame after loading (19, 25, 41, 60), effects that depend on the clock (25, 38, 47, 49, 55), a division by zero that is fixed since (57), and one level where the emulator crashes (53) |
+| Runtime | All 59 real levels run in the [test host](tests/host/README.md), 1,200 game frames each with strict checks and a walking character, without a crash. In 51 of them the drawing commands equal the N64 emulator's in all six frames compared. The rest: shadows in the first frame after loading (19, 25, 41, 60) and effects or random numbers that depend on the clock (25, 38, 47, 49, 55) |
 | Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
 | Audio | Music, effects and speech play. The sound was listened to and found right |
 | Platform | SD card, disc image, ROM inside the disc image, controllers, saves, logs and crash screen work in Dolphin |
