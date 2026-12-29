@@ -56,6 +56,8 @@ INDIRECT_OUT = bit(V0)       # results that callers through a pointer use
 ENTRY_FCSR = 0x01000800     # osCreateThread: flush to zero, invalid operation traps
 
 # Functions the general rules cannot express
+# task_native_fixed_multiply and _divide return 64 bits in v0, but task_run stores only the low word (0x150AE00C)
+NARROW_OK = {0x150AE1C0, 0x150AE1DC}
 TASK_RUN, TASK_EXIT = 0x150ADAF0, 0x150AE280                # task_exit unwinds the stack to task_run's caller
 BOOT_VARS = 0x80000300, 0x80000320                          # moved to rt_boot_vars
 LOW_END = 0x80003100                                        # GameCube system area below this
@@ -313,7 +315,8 @@ class Recompiler:
                     continue
                 if w == 0x42000018:
                     break
-                a += 1 if False else 4
+                a += 4
+        f.seen = seen
         # second pass: build
         f.blocks = {}
         todo = sorted(leaders)
@@ -801,9 +804,9 @@ class Recompiler:
                 t += 4
             if any(out):
                 return out
-        if type(v) is int and self.in_text(v):
-            return [v]
         c = self.code_constants(f)
+        if type(v) is int and self.in_text(v) and v not in c:
+            return [v]                  # else: a return address, and more code with others may still be found
         if c:
             f.codeptrs = c
             f.open = getattr(f, "open", set()) | {a}
@@ -875,7 +878,6 @@ class Recompiler:
             f.taken = True
             self.analyse(f)
             self.sequence.append(a)
-
 
     # -- 3. registers -------------------------------------------------------
     def hle_uses(self, a):
@@ -1158,7 +1160,9 @@ class Recompiler:
                         todo.append(t)
             out &= f.live_out & (1 << 32) - 1
             if out & ~f.wide_out:
-                if f.taken:
+                if f.addr in NARROW_OK:
+                    pass
+                elif f.taken:
                     self.odd[f"NARROW: {f.name} returns 64-bit {', '.join(map(reg_name, bits(out)))}"] += 1
                 else:
                     f.wide_out |= out
@@ -1257,7 +1261,7 @@ class Recompiler:
                             ok = False
                             break
                         moves[i.pc] = 1
-                    if i.op in ("call", "icall") or i.defs >> r & 1:
+                    if (self.callee(i.imm)[1] >> r & 1 if i.op == "call" else i.op == "icall" or i.defs >> r & 1):
                         m = 2
                 if not ok:
                     break
@@ -1276,7 +1280,7 @@ class Recompiler:
                 for k, m in state.items():
                     if m == 3:
                         for i in f.blocks[k].ins:
-                            if i.defs >> r & 1 or i.op in ("call", "icall"):
+                            if i.defs >> r & 1 or i.op == "icall" or i.op == "call" and self.callee(i.imm)[1] >> r & 1:
                                 break
                             if i.uses >> r & 1:
                                 ok = False
