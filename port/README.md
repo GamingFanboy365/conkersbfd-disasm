@@ -1,7 +1,7 @@
 # GameCube port
 
-Goal: Conker's Bad Fur Day, from your own US ROM, as a GameCube program that runs at full speed. **Work in progress.** It can be played in the Dolphin emulator. On a real console
-only the hardware test has run so far, not the game.
+Goal: Conker's Bad Fur Day, from your own US ROM, as a GameCube program that runs at full speed. **Work in progress.** It can be played in the Dolphin emulator, and it runs on a
+real console with the right picture. So far only its beginning was looked at there.
 
 No ROM, no game data and no code translated from the ROM is in this repository. The build translates the code of your own ROM on your computer.
 
@@ -10,11 +10,11 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Part | State |
 | --- | --- |
 | Recompiler | Translates the whole game, about 2.6 MB of code. A test that runs recorded calls through the original instructions and through the translation is in progress |
-| Runtime | All 59 real levels run in the [test host](tests/host/README.md), 1,200 game frames each with strict checks and a walking character, without a crash. In 51 of them the drawing commands equal the N64 emulator's in all six frames compared. The rest: shadows in the first frame after loading (19, 25, 41, 60) and effects or random numbers that depend on the clock (25, 38, 47, 49, 55). Multiplayer: 11 of 13 modes equal, the other two differ in when a sound ends. A new game, three saves and loading give the same as the emulator, byte for byte |
+| Runtime | All 59 real levels run in the [test host](tests/host/README.md), 1,200 game frames each with strict checks and a walking character, without a crash. In 51 of them the drawing commands equal the N64 emulator's in all six frames compared. The rest: shadows in the first frame after loading (19, 25, 41, 60) and effects or random numbers that depend on the clock (25, 38, 47, 49, 55). Multiplayer: 11 of 13 modes equal, the other two differ in when a sound ends. A new game, three saves, loading, erasing a file, options and multiplayer settings give the same as the emulator, byte for byte |
 | Renderer | Draws all 50 recorded scenes. Compared by eye with an emulator that does not know this game's lights and shadows. Lighting compared with the original microcode: 178 of 905,752 vertices differ visibly |
 | Audio | Music, effects and speech play. The sound was listened to and found right |
 | Platform | SD card, disc image, ROM inside the disc image, controllers, saves, logs and crash screen work in Dolphin |
-| Real console | The game starts from an SD card and runs, but **3D models and textures are drawn wrong**. The cause is being looked for |
+| Real console | The game starts from an SD card and **runs with the right picture**. In a log of the first 45 seconds it held 30 pictures a second, except while loading and saving screenshots. Later levels, saving and multiplayer were not tried there yet |
 
 ## Speed
 
@@ -36,6 +36,9 @@ Estimated cycles for game code and renderer, in millions, with cache misses. The
 **Not in these numbers:** sound (0.4 to 0.8 million instructions on average), the graphics library's own work, slow floating point instructions, SD card reads and waiting for the graphics
 chip. The levels were measured from their start and without input. So there is room, but only a console can show full speed.
 
+**On a real console,** first 45 seconds (logos and the start of the title sequence): 30 pictures a second, processor idle for 19 to 31 of every 33 ms. The depth
+buffer was not cleared in that version and most of the picture was missing, so the graphics chip's share (2 to 9 ms) is too low.
+
 Game code alone, in millions of PowerPC instructions for each picture, counted while playing with random input. Cache misses and the renderer are not included:
 
 | | Average | 95% are below | Worst |
@@ -55,6 +58,9 @@ make -f port/Makefile -j2 iso
 
 This makes `build/gc/conker.dol` and `build/gc/conker.iso`. **Both contain parts of the game. Do not share them.** `make -f port/Makefile hwtest` makes the
 hardware test, which contains nothing from the game.
+
+`conker.iso`, renamed to `conker.gcm`, is **the whole game in one file**, with your ROM inside. On an SD card it needs no other file: the program finds the image on the card and reads the ROM from
+inside it. On a real console `conker.dol` was started and has read the ROM out of `conker.gcm`; choosing `conker.gcm` itself in Swiss has not been tried yet. `conker.dol` also takes a plain ROM file.
 
 ## How it works
 

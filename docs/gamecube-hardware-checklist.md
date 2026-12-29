@@ -44,13 +44,17 @@ How each point is known: **[console]** seen on a real GameCube (NTSC, Action Rep
 
 ## Graphics
 
+- [ ] **Depth is cleared by the chip's own clear,** a copy with clear on (`GX_CopyDisp` or `GX_CopyTex`), not by drawing a rectangle at the far end of the depth range (z = w). Dolphin draws such a rectangle;
+      on our console the old depths stayed. Models and textures were missing or broken, the picture was black with noisy stripes. The chip's clear fixed it. **[console]**
+- [ ] **Picture and depth memory are cleared once at the start.** They hold noise after power on, in Dolphin they do not. **[console]**
+- [ ] **To test for this in Dolphin,** fill the depth buffer with noise at the start (a rectangle with a Z texture). The picture must still be right.
 - [ ] **The command buffer is flushed after it was cleared.** `memset` leaves zeros in the cache; they can be written to memory later, over drawing commands. The same holds for every buffer that only the
       chip writes to. **[rule]**
 - [ ] **Set-up that never changes is sent again for every picture,** so that one lost command cannot spoil the rest. **[rule]**
 - [ ] **Every texture unit has its own cache area** (`GX_SetTexRegionCallback`). libogc gives out eight areas in turn, so textures of one draw can get the same one. We do not know yet whether that does harm. **[rule]**
 - [ ] **The hardware test draws what the program draws:** textures, 3D with perspective, decimal positions. Ours had only flat squares and passed, and then models and textures of the game were wrong on the
       console. **[console]**
-- [ ] **The program saves pictures of its own video buffer** and its log to the card, early and without being asked. That says more than a description. **[rule]**
+- [ ] **The program can save pictures of its own video buffer** and its log to the card. Two such pictures led to the cause above in one try. Switch it off when all is well: each one stops the sound for a moment. **[console]**
 
 ## Speed
 

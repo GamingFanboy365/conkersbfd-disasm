@@ -27,6 +27,9 @@ static u64 t_draw, t_gx, t_snd, t_idle, t_chip, second_start, draw_start;
 static u64 last_present;
 static volatile u64 chip_done;
 static u32 seconds_played, range[7];
+#ifndef LOG_AT
+#define LOG_AT 120
+#endif
 static u32 log_due;     /* the automatic log is written at the next change of level, when the game loads anyway, or at the latest in this second */
 typedef struct { u32 second, level, us, part[PARTS]; } Slow;    /* draw, gx, snd, idle, ROM wait, card reads */
 static Slow slowest[SLOW];
@@ -105,9 +108,7 @@ static void second(u64 t)
         text_at++;
     }
     seconds_played = count + 1;
-    if (seconds_played == 15) rom_card_job(write_picture);
-    if (seconds_played == 45) log_due = seconds_played;
-    if (seconds_played == 120 || seconds_played == 600) log_due = seconds_played + 60;
+    if (seconds_played == LOG_AT || seconds_played == 600) log_due = seconds_played + 600;
     u32 level = IRQ_Disable();
     snprintf(now[0], sizeof now[0], "fps %u.%u  ms %u.%u max %u.%u  level %X  ", T(fps), T(ms), T(most), (unsigned)LEVEL & 0xFF);
     snprintf(now[1], sizeof now[1], "game %u.%u draw %u.%u gx %u.%u snd %u.%u    ", T(game), T(draw), T(gx), T(snd));
@@ -227,7 +228,7 @@ static void write_picture(void)
 static void write_log(void)
 {
     char where[48], message[80];
-    write_picture();
+    if (by_hand) write_picture();           /* a picture of 230 KB stops the sound for a moment, so none is taken unasked */
     u64 t = gettime();
     /* a copy: the game goes on and adds lines to the log while this is written and compared */
     int n = meter_report(meter_parts, LOG_SECONDS), e = -1;

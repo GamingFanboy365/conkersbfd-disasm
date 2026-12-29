@@ -113,9 +113,13 @@ now and gives the same error with the old code.
 
 **Confirmed on the console:** with this change the game's own program reads the ROM from the same card in slot B, started from Swiss.
 
-**The game itself then started, but models and textures were drawn wrong.** The table it had made from the ROM on the console was right in all 7762 entries, so the ROM is read correctly. The cause is not known yet.
-Three things that an emulator does not show were changed: the command buffer is flushed after it is cleared, the fixed set-up is sent for every picture, and each texture unit has its own cache area. The game now
-also saves pictures of its video buffer to the card after 15 and 45 seconds (`CONKER00.BMP`), and its log after 45 seconds.
+**The game itself then started, but models and textures were drawn wrong.** The table it had made from the ROM on the console was right in all 7762 entries, so the ROM is read correctly. 
+Three things that an emulator does not show were changed first: the command buffer is flushed after it is cleared, the fixed set-up is sent for every picture, and each texture unit has its own cache area. That did
+not help. But that version also saved pictures of its video buffer to the card, and they gave the cause away: black, with upright stripes full of noise.
+
+**The cause: the depth buffer was never cleared.** The renderer cleared it by drawing a rectangle at the very far end of the depth range (z = w). The emulator draws that, the console did not. So the noise that the
+picture memory holds after power on stayed and hid nearly everything. The emulator showed the same kind of stripes once its depth buffer was filled with noise and never cleared. Now the chip clears depth itself, with a
+copy that clears (`GX_CopyTex` with clear on, colour writing off), and the whole drawing area is cleared once at the start. **With this the picture is right on the console.**
 
 At 32 MHz a read of 512 bytes takes 1.6 ms, of 4 KB 3.1 ms and of 32 KB 15.7 ms, so few large reads are much better than many small ones. The CPU is busy for most of it: 13.7 ms for 32 KB,
 or about 0.43 ms for each KB (the text of the test's log says 64 KB, which is wrong).
