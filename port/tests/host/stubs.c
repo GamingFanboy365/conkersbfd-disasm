@@ -48,8 +48,8 @@ void gfx_run_task(const N64Task *t)
     if (!asked) { asked = 1; list = getenv("DUMP"); load = host_env("LOAD_US", 0); }
     host_tasks[1]++;
     if (load) host_advance(load);
-    for (const char *s = list; s && *s; s = strchr(s, ',') ? strchr(s, ',') + 1 : NULL)
-        if (strtoul(s, NULL, 0) == host_tasks[1]) dump((u32)(uintptr_t)t);
+    if (host_listed(list, host_tasks[1])) dump((u32)(uintptr_t)t);
+    host_poke();
     /* the display list has to end */
     const u32 *d = N64_PHYS(t->data_ptr);
     if (t->data_size < 16 || d[t->data_size / 4 - 2] != 0xDF000000) plat_log("display list %08x, %u bytes, has no end", (unsigned)t->data_ptr, (unsigned)t->data_size);
