@@ -15,6 +15,22 @@ No ROM, no game data and no code translated from the ROM is in this repository. 
 | Platform | Disc image, controllers, saves and crash screen work in Dolphin. Reading the ROM from an SD card is tested with a simulated card only |
 | Real console | A small hardware test exists. **Nothing has run on a console yet**, and the speed is not measured |
 
+## Speed
+
+The game makes at most 30 pictures a second, on the N64 too. At 486 MHz that leaves about 16.2 million processor cycles for each one.
+
+PowerPC instructions of the translated game code for each picture, counted in the test host over 17,000 pictures (renderer, sound synthesis and memory waits not included):
+
+| Scene | Average | 95% are below | Worst |
+| --- | --- | --- | --- |
+| Logos | 0.27 million | 0.40 million | 3.5 million |
+| Title and menu | 1.11 million | 1.46 million | 1.80 million |
+| Intro | 0.63 to 0.85 million | 1.07 to 1.41 million | 89 million, while loading |
+| First level, standing still | 0.94 million | 0.96 million | 0.98 million |
+
+If an instruction takes 2 cycles on average, which is a guess, the game code needs about one eighth of the time. These are counts, not measurements on a console. Levels with
+many enemies and multiplayer are not counted yet.
+
 ## Building
 
 You need devkitPPC and libogc, Python 3 with `requirements.txt`, and your own US ROM at `roms/us.z64`. From the root of the repository:
