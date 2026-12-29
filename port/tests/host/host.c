@@ -10,6 +10,7 @@
  *   ROM_DELAY    each read takes a random time up to this many ms; its memory holds a pattern until then
  *   LOAD_US      time in microseconds that passes in every game frame for the work of the processor
  *   DUMP         "a,b,c": at these graphics tasks write N64 memory and the task address to DUMP_DIR/task_<n>.bin
+ *   FILL         byte value written into every new heap block: what still holds it later was never initialised by the game
  *   STATUS       print a line every so many vertical blanks
  *   SEED         for ROM_DELAY */
 #define _GNU_SOURCE
@@ -205,6 +206,47 @@ u32 __wrap_hle_osRecvMesg(u32 mq, u32 msg, u32 flag)
     for (u32 k = 1; k < 2 * n; k++) { host_advance(16683 / 2); rt_poll(); }
     return r;
 }
+
+#ifndef TEST_RUNTIME
+/* In a library compiled with -finstrument-functions (see README.md) FILL also goes below the N64 stack pointer at every function start:
+   what still holds it was never written, by the game or because the recompiler left a store out. Only the game thread's stack. */
+#define GAME_STACK 0x8002D8B0u
+#define GAME_STACK_TOP 0x800318B0u
+void __cyg_profile_func_enter(void *f, void *caller)
+{
+    register u32 sp __asm__("r14");
+    static int fill = -2;
+    (void)f; (void)caller;
+    if (fill == -2) fill = getenv("FILL") ? (int)host_env("FILL", 0) : -1;
+    if (fill < 0 || sp <= GAME_STACK || sp > GAME_STACK_TOP) return;
+    u32 size = sp - GAME_STACK < 0x800 ? sp - GAME_STACK : 0x800;
+    memset(N64_PTR(sp - size), fill, size);
+}
+void __cyg_profile_func_exit(void *f, void *caller) { (void)f; (void)caller; }
+
+/* The game's heap; calls inside the file of heap_alloc itself are not seen. */
+u64 __real_N_heap_alloc(u32, u32, u32, u32), __real_N_heap_alloc_tagged(u32, u32, u32, u32);
+static u64 filled(u64 r, u32 size)
+{
+    static int fill = -2;
+    if (fill == -2) fill = getenv("FILL") ? (int)host_env("FILL", 0) : -1;
+    u32 block = r >> 32;                                            /* $v0 is the high half of a returned pair */
+    if (fill >= 0 && block) memset(N64_PTR(block), fill, size);
+    return r;
+}
+u64 __wrap_N_heap_alloc(u32 size, u32 b, u32 c, u32 d) { return filled(__real_N_heap_alloc(size, b, c, d), size); }
+u64 __wrap_N_heap_alloc_tagged(u32 size, u32 b, u32 c, u32 d) { return filled(__real_N_heap_alloc_tagged(size, b, c, d), size); }
+
+/* The original's inflate works in the last 8 KB, where the level's list of drawn triangles also is (0x800D3668): a picture unpacked
+   between level_display_list_build and shadows_draw costs that frame its shadows. The runtime's inflate leaves the list alone. */
+u32 __real_hle_inflate_wrapper(u32, u32, u32);
+u32 __wrap_hle_inflate_wrapper(u32 src, u32 dst, u32 limit)
+{
+    u32 r = __real_hle_inflate_wrapper(src, dst, limit);
+    if (rt_n64_heap && limit == 0x803FE000) memset(N64_PTR(limit), 16, 0x2000);
+    return r;
+}
+#endif
 
 static void write8(unsigned a, unsigned v) { *(u8 *)N64_PTR(a) = v; }
 void host_poke(void) { script_poke(host_tasks[1], write8); }

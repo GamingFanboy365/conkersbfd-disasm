@@ -4,9 +4,10 @@
     run.py <rom> <directory of the built plugins> <game frames>
 
 Settings are environment variables, see README.md. The emulator is the reference for compare.py."""
-import ctypes as C, os, sys, tempfile, time
+import ctypes as C, os, sys, tempfile, threading, time
 
 LIB = os.environ.get('MUPEN_LIB', '/usr/lib/x86_64-linux-gnu')
+LIMIT = float(os.environ.get('LIMIT', 1800))         # seconds
 SHARE = os.environ.get('MUPEN_SHARE', '/usr/share/games/mupen64plus')
 
 def main():
@@ -40,9 +41,13 @@ def main():
         started, first = time.time(), [True]
         def vertical_blank(_):
             if first[0]: core.CoreDoCommand(17, 5, C.byref(C.c_int(0))); first[0] = False      # no speed limit
-            if count.value >= frames or time.time() - started > 1800: core.CoreDoCommand(6, 0, None)
+            if count.value >= frames: core.CoreDoCommand(6, 0, None)
         callback = C.CFUNCTYPE(None, C.c_uint)(vertical_blank)
         core.CoreDoCommand(15, 0, callback)
+        def stuck():
+            print(f'emulator: no end after {LIMIT:.0f} s, {count.value} frames', flush=True)
+            os._exit(1)
+        timer = threading.Timer(LIMIT, stuck); timer.daemon = True; timer.start()
         ok(core.CoreDoCommand(5, 0, None), 'run')
         print(f'emulator: {count.value} frames in {time.time() - started:.0f} s', flush=True)
         if count.value < frames: print(f'stopped early {errors[-3:]}', flush=True)

@@ -111,6 +111,17 @@ Settings for fire: `0x800A74D8` (`0x50` bytes, burning characters) and `0x800A87
 A bullet is a quad effect with extra data: +4 speed, +0x10 and +0x1C the current and wanted position, +0x60 direction, +0x8C lifetime, +0x90 who fired it, +0x9C which impact effect to make (table `0x8008FBD0`).
 What a shot hits is returned in `0x64` bytes: +4 distance, +8 point, +0x2C start, +0x38 direction, +0x44 triangle, +0x59 what was hit. Filters at `0x80086C90` decide which characters can be hit.
 
+## A glitch: one picture without shadows
+
+Two parts of the USA game use the same 8 KB of memory, `0x803FE000` to `0x803FFFFF` (pointer at `0x8003809C`):
+
+- unpacking, as work memory: `texture_load`, `archive_load_entry` and others
+- the list of level triangles that are drawn (pointer at `0x800D3668`, set at `0x15003864`), which `shadow_world_triangles` uses to lay shadows on the ground
+
+When a texture is unpacked after the list is made and before the shadows are drawn, the list is lost and that picture has no shadows. The ambient colour of a character is
+also worked out from it, so it can fade from another start value for a moment. This happens in the first picture after a level load, for example. It was found by comparing the
+[GameCube port](../port/README.md), where unpacking has its own memory, with the game in an emulator.
+
 ## Sound and music
 
 | Table | What |

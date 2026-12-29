@@ -11,12 +11,13 @@ RUN    ?= qemu-ppc-static
 CFLAGS := -std=gnu11 -O2 -g1 -mcpu=750 -fno-pie -fno-strict-aliasing -fwrapv -I../../include -I../../runtime -I. $(if $(STRICT),-DRT_STRICT) $(EXTRA)
 WARN   := -Wall -Wextra
 LDFLAGS := -static -no-pie -Wl,--wrap=hle_osRecvMesg
+GAMEWRAP := -Wl,--wrap=N_heap_alloc,--wrap=N_heap_alloc_tagged,--wrap=hle_inflate_wrapper
 RT     := threads os lib inflate boot textures pictures
 RTOBJ  := $(RT:%=$(OUT)/rt_%.o) $(OUT)/rt_switch.o
 HOST   := $(OUT)/host.o $(OUT)/stubs.o
 
 $(OUT)/game: $(HOST) $(RTOBJ) $(LIB)
-	$(CC) $(LDFLAGS) -o $@ $^ -lm
+	$(CC) $(LDFLAGS) $(GAMEWRAP) -o $@ $^ -lm
 $(OUT)/rt_%.o: ../../runtime/%.c ../../runtime/rt.h ../../include/port.h | $(OUT)
 	$(CC) $(CFLAGS) $(WARN) -c -o $@ $<
 $(OUT)/rt_switch.o: ../../runtime/switch.S | $(OUT)
