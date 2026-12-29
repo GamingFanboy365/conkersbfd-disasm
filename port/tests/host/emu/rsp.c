@@ -1,6 +1,7 @@
 /* mupen64plus RSP plugin that passes everything on to the installed HLE plugin and looks at the graphics tasks on the way:
  * FRAMES  file, one line per task: number, vertical blanks since the task before (the scheduler's count), front end state, level, audio tasks so far
- * DUMP, DUMP_DIR  writes ref_<n>.bin: 4 MB of memory and the 64-byte task */
+ * DUMP, DUMP_DIR  writes ref_<n>.bin: 4 MB of memory and the 64-byte task
+ * NOPICTURE  draws nothing: the video plugin does not see the display list, only its interrupt is raised (Rice crashes on some lists) */
 #include <dlfcn.h>
 #include <mupen64plus/m64p_types.h>
 #include <mupen64plus/m64p_plugin.h>
@@ -24,7 +25,13 @@ API m64p_error PluginGetVersion(m64p_plugin_type *t, int *v, int *a, const char 
 {
     return ((m64p_error (*)(m64p_plugin_type *, int *, int *, const char **, int *))dlsym(hle, "PluginGetVersion"))(t, v, a, n, c);
 }
-API void InitiateRSP(RSP_INFO i, unsigned *c) { info = i; ((void (*)(RSP_INFO, unsigned *))dlsym(hle, "InitiateRSP"))(i, c); }
+static void no_picture(void) { *info.MI_INTR_REG |= 0x20; info.CheckInterrupts(); }
+API void InitiateRSP(RSP_INFO i, unsigned *c)
+{
+    info = i;
+    if (getenv("NOPICTURE")) i.ProcessDlistList = no_picture;
+    ((void (*)(RSP_INFO, unsigned *))dlsym(hle, "InitiateRSP"))(i, c);
+}
 API void RomClosed(void) { ((void (*)(void))dlsym(hle, "RomClosed"))(); }
 
 /* the emulator keeps memory as 32-bit words in the byte order of the PC */

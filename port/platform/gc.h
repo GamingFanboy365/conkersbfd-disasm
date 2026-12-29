@@ -35,6 +35,7 @@ void crash_hang(struct KThread *t);           /* shows where thread t is */
 /* A test may take an exception: returns nonzero when it changed the context to go on somewhere else */
 extern int (*crash_filter)(unsigned exception, PPCContext *context);
 extern const char *const exception_names[20];
+int  log_all(const char **part);             /* all that is left of it, as 4 pieces of text */
 int  log_tail(const char **line, int max);   /* the last lines of plat_log, oldest first */
 
 /* --- sdlog.c --- */
@@ -44,11 +45,13 @@ extern const char *const sd_place[3];        /* names of SD places 0 slot A, 1 s
 int slot_id(int slot, u32 *id);              /* memory card slot: 0 empty, 1 memory card, 2 SD adapter, 3 something else */
 
 /* --- sd.c: block reads from an SD card adapter --- */
-enum { SD_DMA = 1, SD_NO_CRC = 2, SD_SLEEP = 4 };   /* SLEEP: DMA, and the thread sleeps during it */
+enum { SD_DMA = 1, SD_NO_CRC = 2, SD_SLEEP = 4 };   /* SLEEP: the thread sleeps while the card looks for the data */
+enum { SD_TRY_MULTI, SD_TRY_SINGLE, SD_TRY_ZERO, SD_TRY_PIECES, SD_TRY_CRC, SD_TRIES };
+int  sd_dma_try(int ch, int clock, u32 sector, u8 *b, int way);
 int sd_start(int place);                     /* 0 = card is ready */
 int sd_read(int place, int clock, u32 sector, u32 count, void *buffer, int flags); /* 0 = done; buffer aligned to 32 bytes */
 extern u32 sd_error, sd_bus_us;               /* what went wrong in the last sd_read; time its data blocks took */
-
+extern u32 sd_sector_us;                      /* CPU time for one sector at the speed of the last sd_read */
 extern u32 sd_done;                           /* sectors read without error */
 extern volatile int *sd_stop;                 /* when this becomes nonzero, sd_read ends early after a sector (check sd_done) */
 
@@ -70,15 +73,23 @@ void src_remember(void);                      /* writes that down on the card */
 int  rom_start(void (*progress)(u32 done));    /* after src_find. 0 = ready, -2 = the file is not the right ROM */
 typedef struct { u32 reads, bytes, wait_us, max_wait_us, late_sound, misses, sound_misses, device_us, device_kb, errors, hints; } RomStats;
 extern RomStats rom_stats;
+extern u64 card_cpu_us;                       /* CPU time spent on reading the SD card */
 
 int  rom_stop(void);                          /* after a crash: 0 = the loader leaves the card alone from now on */
 int  rom_reading(void);                       /* nonzero while a read waits for the loader */
 extern int rom_waits;                         /* nonzero while the card is missing */
 void rom_card_job(void (*job)(void));         /* runs it in the loader's thread, for other uses of the SD card */
+int  rom_card_busy(void);
 
 /* --- meter.c: speed meter --- */
 extern const char build_id[];
 extern volatile u32 meter_pictures;           /* pictures the game has shown */
+#define LOG_SECONDS 600                             /* seconds of the speed log that are kept */
+#define METER_PARTS (LOG_SECONDS + 32)
+int  meter_report(const char **part, int seconds);
+extern const char *meter_parts[METER_PARTS];
+int  meter_place(char *s, int n);             /* time, level and picture number for a log line */
+void meter_save(void);                        /* writes CONKERnn.TXT soon */
 void meter_idle(u64 ticks);
 void meter_draw(void);                        /* at every retrace */
 void meter_buttons(u16 held);                 /* libogc button bits of pad 1 */

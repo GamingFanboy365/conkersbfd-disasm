@@ -382,20 +382,59 @@ static void sd_speed(int place, int clock, int flags, const char *name, u32 base
     }
     show(0, C_GREEN, "%s %4u KB/s 4K %u.%u ms max %u", name, kbs, avg[1] / 1000, avg[1] / 100 % 10, worst[1] / 1000);
     note("  512 B %u us (worst %u), 4 KB %u (%u), 32 KB %u (%u)", avg[0], worst[0], avg[1], worst[1], avg[2], worst[2]);
-    note("  bus time for 64 KB in the last long read: %u us with the CPU %s", sd_bus_us, flags & SD_DMA ? "free" : "busy");
+    note("  bus time in the last 32 KB read: %u us with the CPU %s", sd_bus_us, flags & SD_DMA ? "free" : "busy");
 }
 
 static const u8 sd_order[3] = { 1, 2, 0 };
 static int sd_next;
+/* DMA reads gave wrong data on the console with test 4. Which ways work, and what do the wrong bytes look like? */
+static void sd_ways(int place, u32 base)
+{
+    static const char *const name[SD_TRIES] = { "multi", "single", "zero", "pieces", "crc" };
+    u8 *good = work, *b = work + 0x1000;
+    char ok[2][SD_TRIES + 1] = { "", "" };
+    u32 at = base;
+    for (int i = 0; i < 64; i++, at += 37) {            /* a block whose bytes differ */
+        u32 kinds = 0;
+        if (sd_read(place, EXI_SPEED16MHZ, at, 1, good, 0)) { show(0, C_YELLOW, "DMA: no block to test with"); return; }
+        for (int k = 1; k < 512; k++) kinds += good[k] != good[k - 1];
+        if (kinds > 400) break;
+    }
+    for (int c = 0; c < 2; c++) for (int w = 0; w < SD_TRIES; w++) {
+        int right = 0, wrong = 0, first = -1, e = 0;
+        for (int i = 0; i < 20; i++) {
+            memset(b, 0xA5, 512);
+            DCFlushRange(b, 512);
+            e = sd_dma_try(place, c ? EXI_SPEED32MHZ : EXI_SPEED16MHZ, at, b, w);
+            if (e == 0) { right++; continue; }
+            if (first < 0) {
+                for (int k = 0; k < 512; k++) if (b[k] != good[k]) { if (first < 0) first = k; wrong++; }
+                int f = first < 0 ? 0 : first & ~15;
+                note("  DMA %s %d MHz: error %d, first wrong byte %d, %d wrong", name[w], c ? 32 : 16, e, first, wrong);
+                note("   read %08X %08X %08X %08X", *(u32 *)(b + f), *(u32 *)(b + f + 4), *(u32 *)(b + f + 8), *(u32 *)(b + f + 12));
+                note("   good %08X %08X %08X %08X", *(u32 *)(good + f), *(u32 *)(good + f + 4), *(u32 *)(good + f + 8), *(u32 *)(good + f + 12));
+                if (first < 0) first = 512;
+            }
+            sd_start(place);
+        }
+        note("  DMA %s %d MHz: %d of 20 right", name[w], c ? 32 : 16, right);
+        ok[c][w] = right == 20 ? '+' : right ? '~' : '-';
+    }
+    show(0, C_GREY, "DMA (for information) %s %s", ok[0], ok[1]);
+}
+
 static void t_sd(void)
 {
     int place = sd_order[sd_next], kind, r0 = current_row, bad = 0;
     u32 id = 0, sums[2] = { 0, 0 }, base;
     kind = place < 2 ? slot_id(place, &id) : 2;
-    if (kind == 1) { show(0, C_WHITE, "memory card, %u blocks (not used)", ((id & 0xFC) << 4) - 5); return; }
-    if (kind == 0) { show(0, C_GREY, "empty"); return; }
-    if (kind == 3) { show(0, C_GREY, "unknown device %08X", id); return; }
-    if (sd_start(place)) { show(0, C_GREY, "no SD card"); return; }
+    if (kind == 1) { show(0, C_WHITE, "memory card (%u blocks), left alone", ((id & 0xFC) << 4) - 5); return; }
+    int found = sd_present[0] | sd_present[1] | sd_present[2];
+    if (kind == 3) { show(0, C_GREY, "unknown device %08X, not used", id); return; }
+    if (kind == 0 || sd_start(place)) {
+        show(0, C_GREY, found ? "empty, not needed" : place == 2 ? "nothing in Serial Port 2 (optional)" : place ? "no SD card found here" : "empty");
+        return;
+    }
     sd_present[place] = 1;
     const u8 *csd = g_CSD[place], *cid = g_CID[place];
     u32 mb = csd[0] >> 6 ? (u32)((csd[7] & 0x3F) << 16 | csd[8] << 8 | csd[9]) / 2 + 1
@@ -409,8 +448,7 @@ static void t_sd(void)
     note("  id %08X, name %.5s, clock step %u, CSD speed %02X", id, cid + 3, sdgecko_getSpeed(place), csd[3]);
     current_row = r0 + 1; sd_speed(place, EXI_SPEED16MHZ, 0, "16M cpu", base, sums);
     current_row = r0 + 2; sd_speed(place, EXI_SPEED32MHZ, 0, "32M cpu", base, sums);
-    current_row = r0 + 3; sd_speed(place, EXI_SPEED16MHZ, SD_DMA, "16M dma", base, sums);
-    current_row = r0 + 4; sd_speed(place, EXI_SPEED32MHZ, SD_DMA, "32M dma", base, sums);
+    current_row = r0 + 3; sd_ways(place, base);
     current_row = r0;
     verdict(sums[1]);
 }
@@ -424,9 +462,9 @@ static void t_disc(void)
     if (di_inquiry(b)) note("  no answer to inquiry");
     else note("  drive date %08X, %08X %08X", ((u32 *)b)[1], ((u32 *)b)[0], ((u32 *)b)[2]);
     e = di_open(ours ? 20000 : 5000);
-    if (e) { show(0, C_GREY, e == 0x023A00 ? "no disc, skipped" : "no readable disc (%06X), skipped", e); return; }
+    if (e) { show(0, C_GREY, e == 0x023A00 ? "no disc: fine, not tested" : "no readable disc (%06X), skipped", e); return; }
     if (di_read(b, 32, 0, 5000)) { show(0, C_GREY, "disc not readable, skipped"); return; }
-    if (memcmp(b, "CBFEHB", 6)) { show(0, C_GREY, "other disc, skipped"); di_stop(); return; }
+    if (memcmp(b, "CBFEHB", 6)) { show(0, C_GREY, "another disc is in: fine, not tested"); di_stop(); return; }
     u64 t = gettime();
     for (int i = 0; i < 16; i++) if (di_read(b, 0x20000, at + i * 0x20000, 5000)) bad++;
     seq = us_since(t);
@@ -638,7 +676,8 @@ int main(int argc, char **argv)
     PAD_Init();
     work = memalign(32, 0x40000);
     arena_lo = ((u32)SYS_GetArena1Lo() + 0x100000) & ~31u;    /* above the heap in use */
-    current_row = 1;
+    scr_text(0, 1, C_GREY, "green: good  grey: for information  red: fault");
+    current_row = 2;
 #ifdef TEST_FAULTS
     run("crash", 1, 2, f_crash);
     run("hang", 1, 2, f_hang);
@@ -657,10 +696,10 @@ int main(int argc, char **argv)
     run("sound", 1, 6, t_audio);
     run("tones", 1, 12, t_tones);
     run("disc", 1, 40, t_disc);
-    static const char *const names[3] = { "slot B", "port 2", "slot A" };
+    static const char *const names[3] = { "slot B", "under", "slot A" };
     for (sd_next = 0; sd_next < 3; sd_next++) {
         run(names[sd_next], 1, 90, t_sd);
-        if (sd_present[sd_order[sd_next]]) current_row += 4;
+        if (sd_present[sd_order[sd_next]]) current_row += 3;
         if (current_row > SCR_ROWS - 4) current_row = SCR_ROWS - 4;
     }
     note("%d passed, %d failed", passes, failures);

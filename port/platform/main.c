@@ -89,6 +89,8 @@ static void *watch_main(void *arg)
         if (!reset_pressed && held < 20) continue;
         plat_log("main: reset");
         for (int i = 0; save_busy() && i < 60; i++) usleep(50000);  /* a save under way: at most 3 s */
+        if (!reset_pressed) meter_save();
+        for (int i = 0; rom_card_busy() && i < 60; i++) usleep(50000);
         game_runs = 0;
         pads_stop();
         if (audio_stop) audio_stop();

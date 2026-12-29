@@ -10,9 +10,9 @@
 #define MODEL_CHANNEL 1
 #endif
 int model_sdhc, model_absent;           /* set by the file name sdhc.img; card pulled out */
-u32 model_access_us = 700, model_slow_us = 60000, model_slow_every = 97; /* first block, and now and then a slow one */
+u32 model_access_us = 420, model_gap_us = 3, model_slow_us = 0, model_slow_every = 97; /* as measured on a console with a 2 GB card; slow_us: now and then a slow one */
 u32 model_commands, model_blocks;
-int model_dma_ok = 1;
+int model_dma_ok = 0;                   /* DMA gave wrong data on the console */
 
 static u32 img_at, img_size;
 static int cs, ready, speed = 4;
@@ -26,11 +26,20 @@ static u64 busy_until;
 static u8 wbuf[515];
 static int wn;
 static u32 nread;
+static int after_block;
+static u8 next[512];
 
 static u16 crc16(const u8 *p, int n)
 {
+    static u16 table[256];
     u32 c = 0;
-    while (n--) { c ^= (u32)*p++ << 8; for (int i = 0; i < 8; i++) c = c & 0x8000 ? c << 1 ^ 0x1021 : c << 1; c &= 0xFFFF; }
+    if (!table[1])
+        for (int i = 0; i < 256; i++) {
+            u32 v = i << 8;
+            for (int k = 0; k < 8; k++) v = v & 0x8000 ? v << 1 ^ 0x1021 : v << 1;
+            table[i] = v;
+        }
+    while (n--) c = (c << 8 & 0xFFFF) ^ table[(c >> 8 ^ *p++) & 0xFF];
     return c;
 }
 
@@ -94,7 +103,7 @@ static void do_command(void)
     int was_app = app;
     model_commands++;
     app = 0;
-    outn = outp = 0;
+    outn = outp = after_block = 0;
     push1(0xFF);
     switch (c) {
     case 0: ready = 0; reading = writing = 0; push1(1); return;
@@ -113,7 +122,7 @@ static void do_command(void)
         else { u32 k = blocks / 512 - 1; z[6] |= k >> 10; z[7] = k >> 2; z[8] = k << 6 | 0x2D; z[9] = 0xB0 | 3; z[10] = 0xFF; }
         push1(r1); push_block(z, 16); return; }
     case 10: push1(r1); push_block((const u8 *)"\1MDMODEL\x10\0\0\0\1\1\x42\1", 16); return;
-    case 17: case 18: sector = model_sdhc ? arg : arg / 512; reading = c - 16; push1(r1); delay(model_access_us + (++nread % model_slow_every == 0 ? model_slow_us : 0)); return;
+    case 17: case 18: sector = model_sdhc ? arg : arg / 512; reading = c - 16; push1(r1); delay(model_access_us + (++nread % model_slow_every == 0 ? model_slow_us : 0)); load(sector, next); return;
     case 24: case 25: sector = model_sdhc ? arg : arg / 512; writing = c - 23; wn = 0; push1(r1); return;
     case 12: reading = 0; push1(0xFF); push1(0); push("\0\0\0", 3); return;
     default: push1(r1 | 4);
@@ -127,15 +136,17 @@ static u8 model_byte(u8 in)
     u8 out = 0xFF;
     if (!cs || model_absent) return 0xFF;
     if (outp < outn) out = outq[outp++];
+    else if (after_block) { after_block = 0; if (reading == 2) { delay(model_gap_us); load(sector, next); } }
     else if (gettime() < busy_until) out = writing ? 0 : 0xFF;
     else if (reading) {
-        u8 d[512];
-        load(sector++, d);
+        u8 *d = next;                   /* read from the disc image beforehand, within the card's own delay */
+        sector++;
         model_blocks++;
         outn = outp = 0;
         push_block(d, 512);
         if (reading == 1) reading = 0;
         out = outq[outp++];
+        after_block = 1;
     }
     if (writing && !cmdlen) {
         if (wn == 0 && in == 0xFD) { writing = 0; delay(200); }
@@ -156,7 +167,8 @@ static u8 model_byte(u8 in)
     return out;
 }
 
-static void bus(u32 bytes, u64 from) { u64 e = from + bytes * 324 / (speed == 5 ? 27 : 13) / 1 / 1 ; while (gettime() < e) ; }
+/* a little less than on the console, which makes up for the time this program itself needs */
+static void bus(u32 bytes, u64 from) { u64 e = from + bytes * (speed == 5 ? 1300 : 2430) / 100 / 1 / 1 ; while (gettime() < e) ; }
 
 /* register-level access of port/platform/sd.c */
 u32 model_in(int n) { u64 t = gettime(); u32 v = 0; for (int i = 0; i < n; i++) v = v << 8 | model_byte(0xFF); bus(n, t); return v; }

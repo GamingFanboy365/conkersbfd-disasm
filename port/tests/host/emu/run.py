@@ -24,7 +24,7 @@ def main():
             h = C.c_void_p(); core.ConfigOpenSection(section.encode(), C.byref(h))
             t = {str: 4, bool: 3, int: 1}[type(value)]
             ok(core.ConfigSetParameter(h, name.encode(), t, C.c_char_p(value.encode()) if t == 4 else C.byref(C.c_int(value))), name)
-        setting('Core', 'R4300Emulator', 2); setting('Core', 'OnScreenDisplay', False); setting('Core', 'DisableExtraMem', True)
+        setting('Core', 'R4300Emulator', int(os.environ.get('CPU', 2))); setting('Core', 'OnScreenDisplay', False); setting('Core', 'DisableExtraMem', True)
         for name in ('SaveSRAMPath', 'SaveStatePath', 'ScreenshotPath'): setting('Core', name, work + '/')
         setting('Video-General', 'ScreenWidth', 320); setting('Video-General', 'ScreenHeight', 240); setting('Video-General', 'Fullscreen', False)
         data = open(rom, 'rb').read()

@@ -4,7 +4,7 @@
 #include "port.h"
 #include <setjmp.h>
 
-enum { FAULT_NONE, FAULT_ADDRESS, FAULT_ALIGN, FAULT_JUMP, FAULT_VALUE, FAULT_STEPS, FAULT_OTHER };
+enum { FAULT_NONE, FAULT_ADDRESS, FAULT_ALIGN, FAULT_JUMP, FAULT_VALUE, FAULT_STEPS, FAULT_OTHER, FAULT_WAIT };
 
 typedef struct {
     s64 r[32];
@@ -33,6 +33,7 @@ extern u32 journal_n;
 extern u32 junk;                /* what unset registers and new stack frames hold */
 extern u32 island[2];           /* the only part of the game segment that is data */
 
+extern int keep_small;          /* leave results below the smallest normal float as they are */
 extern u32 lowest_sp;           /* lowest stack pointer so far */
 extern int trace;               /* print each instruction with its result */
 extern jmp_buf fault_jmp;

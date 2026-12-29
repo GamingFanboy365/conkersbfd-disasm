@@ -131,6 +131,8 @@ static void trouble(void)
     plat_log("rom: source is back");
 }
 
+u64 card_cpu_us;         /* the CPU fetches every byte from the card itself, about 0.45 ms per KB */
+
 static u32 missing_run(u32 page, u32 most)
 {
     u32 n = 0;
@@ -151,6 +153,7 @@ static u32 load(u32 page, u32 count, int background, int old)
     for (u32 i = 0; i < got; i++) store(page + i, buffer + i * PAGE, old);
     rom_stats.device_us += ticks_to_microsecs(gettime() - t);
     rom_stats.device_kb += got * PAGE >> 10;
+    if (src_kind == SRC_SD) card_cpu_us += got * (PAGE / 512) * sd_sector_us;
     return got;
 }
 
@@ -190,6 +193,8 @@ void rom_card_job(void (*job)(void))
     card_job = job;
     LWP_SemPost(work);
 }
+
+int rom_card_busy(void) { return card_job != 0; }
 
 static void do_card_job(void)
 {
@@ -242,6 +247,9 @@ int rom_stop(void)
 /* nonzero while the loader waits for the card to come back */
 int rom_waits;
 
+/* What this takes from the game: background reads only get the time in which the game and the sound wait (priority 20, below all
+ * others). Only a read that somebody waits for goes before the game: 4 KB, 1.8 ms with a card, then the next request is looked
+ * at. The runtime asks for up to 32 KB at a time, but then the asking thread itself is the one that waits. */
 static void *loader_main(void *arg)
 {
     for (;;) {

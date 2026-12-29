@@ -30,11 +30,10 @@ static u32 sec_at = ~0u;
 
 /* ways to read, best first; those that failed the start test are left out */
 static const struct { int clock, flags; const char *name; } mode[] = {
-    { EXI_SPEED32MHZ, SD_SLEEP, "32 MHz DMA" }, { EXI_SPEED16MHZ, SD_SLEEP, "16 MHz DMA" },
-    { EXI_SPEED32MHZ, 0, "32 MHz" }, { EXI_SPEED16MHZ, 0, "16 MHz" }, { EXI_SPEED8MHZ, 0, "8 MHz" },
+    { EXI_SPEED32MHZ, SD_SLEEP, "32 MHz" }, { EXI_SPEED16MHZ, SD_SLEEP, "16 MHz" }, { EXI_SPEED8MHZ, SD_SLEEP, "8 MHz" },
 };
-#define MODES 5
-static int now_mode = 3, mode_ok = 1 << 3 | 1 << 4;
+#define MODES 3
+static int now_mode = 1, mode_ok = 1 << 1 | 1 << 2;
 static u32 mode_kbs[MODES];
 
 static void problem(const char *fmt, ...)
@@ -204,21 +203,65 @@ static int check_header(u8 *b, const char *name)
     return 1;
 }
 
+/* --- our own disc image (conker.gcm or .iso) as a file on the card: the ROM is read from inside it --- */
+static u8 *file_sector(u32 n)
+{
+    for (int i = 0; i < pieces; i++) if (n - piece[i].at < piece[i].count) return sector(piece[i].sector + n - piece[i].at);
+    return 0;
+}
+
+/* the file is mapped; leaves only the ROM's part of the map. 0 = done */
+static int inside_image(void)
+{
+    u8 *b = file_sector(0);
+    if (!b || memcmp(b, "CBFEHB", 6) || *(u32 *)(b + 0x1C) != 0xC2339F3D || !(b = file_sector(2))) return 1;
+    u32 fst = *(u32 *)(b + 0x24), rom = 0, count = 2;
+    for (u32 i = 1; i < count && i < 100 && !rom; i++) {
+        u32 w[3];
+        for (int k = 0; k < 3; k++) {
+            u32 at = fst + 12 * i + 4 * k;
+            if (i == 1 && !k) { if (!(b = file_sector((fst + 8) / 512))) return 1; count = *(u32 *)(b + (fst + 8) % 512); }
+            if (!(b = file_sector(at / 512))) return 1;
+            w[k] = *(u32 *)(b + at % 512);
+        }
+        if (w[2] == ROM_BYTES && !(w[1] & 511)) rom = w[1] / 512;
+    }
+    if (!rom) return 1;
+    int n = 0;
+    for (int i = 0; i < pieces; i++) {
+        Piece p = piece[i];
+        if (p.at + p.count <= rom || p.at >= rom + ROM_BYTES / 512) continue;
+        if (p.at < rom) { p.sector += rom - p.at; p.count -= rom - p.at; p.at = rom; }
+        p.at -= rom;
+        if (p.count > ROM_BYTES / 512 - p.at) p.count = ROM_BYTES / 512 - p.at;
+        piece[n++] = p;
+    }
+    pieces = n;
+    return !n;
+}
+
 static int look(u32 cluster)        /* one directory; 0 = found */
 {
     Dir d;
     Entry e;
     dir_open(&d, cluster);
     while (dir_next(&d, &e)) {
-        if (e.dir || e.size != ROM_BYTES || e.cluster < 2) continue;
+        if (e.dir || e.size < ROM_BYTES || e.cluster < 2) continue;
+        int image = e.size != ROM_BYTES, r;
         u8 *b = sector(cluster_sector(e.cluster));
+        if (b && image) {
+            if (memcmp(b, "CBFEHB", 6)) continue;
+            if ((r = map_file(&e))) { problem(r == -2 ? "%s: in too many pieces, copy it anew" : "%s: damaged file table", e.name); continue; }
+            if (inside_image()) { problem("%s: no ROM in this disc image", e.name); continue; }
+            b = sector(piece[0].sector);
+        }
         if (!b) return -1;
-        int r = check_header(b, e.name);
+        r = check_header(b, e.name);
         sec_at = ~0u;
         if (r) continue;
-        if ((r = map_file(&e))) { problem(r == -2 ? "%s: in too many pieces, copy it anew" : "%s: damaged file table", e.name); continue; }
+        if (!image && (r = map_file(&e))) { problem(r == -2 ? "%s: in too many pieces, copy it anew" : "%s: damaged file table", e.name); continue; }
         file_cluster = e.cluster; file_date = e.date;
-        snprintf(src_name, sizeof src_name, "%s in %s", e.name, sd_place[src_place]);
+        snprintf(src_name, sizeof src_name, "%s%s in %s", e.name, image ? " (disc image)" : "", sd_place[src_place]);
         return 0;
     }
     return 1;
@@ -248,12 +291,11 @@ static void measure(void)
         mode_kbs[m] = 128000 / (ticks_to_millisecs(gettime() - t) + 1);
         mode_ok |= 1 << m;
         plat_log("sd: %s %u KB/s", mode[m].name, mode_kbs[m]);
-        /* DMA leaves the CPU to the game: take it unless it is much slower */
-        if (best < 0 || mode_kbs[m] > mode_kbs[best] * (mode[best].flags ? 2 : 1)) best = m;
-        if (m == 3) break;
+        if (best < 0 || mode_kbs[m] > mode_kbs[best]) best = m;
+        if (m == 1) break;
     }
     free(b);
-    now_mode = best < 0 ? 4 : best;
+    now_mode = best < 0 ? 2 : best;
 }
 
 void src_mode_text(char *s, int n)
@@ -293,7 +335,7 @@ int src_find(void)
     if (!piece) return -1;
     for (int k = 0; k < 3; k++) {
         src_place = order[k];
-        now_mode = 3; sec_at = ~0u;
+        now_mode = 1; sec_at = ~0u;
         if (src_place < 2 && slot_id(src_place, &id) != 2) continue;    /* never talks to a memory card */
         if (sd_start(src_place)) continue;
         int r = fs_open();

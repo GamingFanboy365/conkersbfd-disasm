@@ -1,5 +1,6 @@
 /* SD card in SPI mode on the EXI bus: slot A, slot B or serial port 2. libogc starts the card; reads are done here,
- * as one multi-block command with direct register access, and with DMA for the 512 data bytes where the adapter allows it.
+ * as one multi-block command with direct register access by the CPU. DMA for the 512 data bytes works in Dolphin's
+ * terms but gave wrong data with the SD adapter of a real console, so only the hardware test uses it.
  * With SD_MODEL (test build) the bus is a software model, port/tests/sdmodel.c. */
 #include <gccore.h>
 #include <sdcard/card_cmn.h>
@@ -8,10 +9,10 @@
 #include "gc.h"
 #define EXI(ch, r) (((volatile u32 *)0xCC006800)[(ch) * 5 + (r)])
 enum { CSR, MAR, LEN, CR, DATA };
-u32 sd_error, sd_bus_us, sd_done;
+u32 sd_error, sd_bus_us, sd_done, sd_sector_us;
 volatile int *sd_stop;
 
-const char *const sd_place[3] = { "slot A", "slot B", "port 2" };
+const char *const sd_place[3] = { "slot A", "slot B", "Serial Port 2" };
 
 #ifdef SD_MODEL
 extern u32 model_in(int n);
@@ -19,7 +20,7 @@ extern void model_out(u32 v, int n), model_dma(void *p, u32 n);
 #define in(ch, n) model_in(n)
 #define out(ch, v, n) model_out(v, n)
 #define dma_in(ch, p, n) model_dma(p, n)
-#define dma_sleep(ch, p, n) model_dma(p, n)
+#define dma_fill(ch, p, n, d) model_dma(p, n)
 #else
 static inline u32 in(int ch, int n)          /* n = 1 to 4 bytes, returned in the low bits; the output line stays high */
 {
@@ -36,25 +37,15 @@ static inline void out(int ch, u32 v, int n) /* v left-aligned */
     while (EXI(ch, CR) & 1) ;
 }
 
-static inline void dma_in(int ch, void *p, u32 n)
+static inline void dma_fill(int ch, void *p, u32 n, u32 data)     /* data: what is in the output register */
 {
-    EXI(ch, DATA) = 0xFFFFFFFF;
+    EXI(ch, DATA) = data;
     EXI(ch, MAR) = (u32)MEM_VIRTUAL_TO_PHYSICAL(p);
     EXI(ch, LEN) = n;
     EXI(ch, CR) = 3;
     while (EXI(ch, CR) & 1) ;
 }
-
-/* the same through libogc's interrupt; the calling thread sleeps meanwhile */
-static sem_t dma_over = LWP_SEM_NULL;
-static s32 dma_irq(s32 ch, s32 dev) { (void)ch; (void)dev; LWP_SemPost(dma_over); return 1; }
-static void dma_sleep(int ch, void *p, u32 n)
-{
-    if (dma_over == LWP_SEM_NULL) LWP_SemInit(&dma_over, 0, 1);
-    EXI(ch, DATA) = 0xFFFFFFFF;
-    if (EXI_Dma(ch, p, n, EXI_READ, dma_irq)) LWP_SemWait(dma_over);
-    else dma_in(ch, p, n);
-}
+static inline void dma_in(int ch, void *p, u32 n) { dma_fill(ch, p, n, 0xFFFFFFFF); }
 #endif
 
 static u8 crc7(const u8 *p, int n)
@@ -93,6 +84,7 @@ static u32 cmd(int ch, int index, u32 arg)   /* returns the R1 answer, 0xFF with
     return r;
 }
 
+static int patient;             /* sleep while the card looks for the data, about 1 ms, instead of asking all the time */
 static int wait_for(int ch, u32 value, u32 ms)
 {
     u32 v = in(ch, 1);
@@ -100,6 +92,7 @@ static int wait_for(int ch, u32 value, u32 ms)
     for (u64 t = gettime(); ticks_to_millisecs(gettime() - t) <= ms;) {
         for (int i = 0; i < 8; i++) if ((v = in(ch, 1)) == value) return 0;
         if (value == 0xFE && v != 0xFF) break;       /* error token */
+        if (patient) usleep(50);
     }
     sd_error = 0x300 | v;
     return -1;
@@ -118,23 +111,23 @@ int sd_start(int place)
 
 int sd_read(int ch, int clock, u32 sector, u32 count, void *buffer, int flags)
 {
+    static u32 least[8] = { 9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999 };
     u8 *p = buffer;
     int bad = 0;
-    u32 r;
+    u32 r, us;
     sd_error = 0;
     sd_bus_us = sd_done = 0;
+    patient = flags & SD_SLEEP;
     if (!count) return 0;
     if (!EXI_LockSync(ch, 0)) { sd_error = 0x100; return -1; }
     if (!EXI_Select(ch, 0, clock)) { EXI_Unlock(ch); sd_error = 0x101; return -1; }
     r = cmd(ch, 18, sdgecko_getAddressingType(ch) == CARD_IO_BYTE_ADDRESSING ? sector * 512 : sector);
     if (r) { sd_error = 0x200 | r; bad = 1; }
-    if (flags & (SD_DMA | SD_SLEEP)) DCInvalidateRange(buffer, count * 512);
+    if (flags & SD_DMA) DCInvalidateRange(buffer, count * 512);
     for (u32 n = 0; n < count && !bad; n++, p += 512) {
         if (wait_for(ch, 0xFE, 600)) { bad = 1; break; }
         u64 t = gettime();
-        if (flags & SD_SLEEP) {
-            dma_sleep(ch, p, 512);
-        } else if (flags & SD_DMA) {
+        if (flags & SD_DMA) {
             dma_in(ch, p, 512);
         } else {
             u32 *w = (u32 *)p;
@@ -144,12 +137,41 @@ int sd_read(int ch, int clock, u32 sector, u32 count, void *buffer, int flags)
         r = in(ch, 2);
         if (!(flags & SD_NO_CRC) && r != crc16(p, 512)) { sd_error = 0x400; bad = 1; }
         else sd_done++;
+        us = ticks_to_microsecs(gettime() - t);
+        if (us < least[clock & 7]) least[clock & 7] = us;       /* the least: without interrupts and other threads */
         if (sd_stop && *sd_stop) break;
     }
+    sd_sector_us = least[clock & 7];
     cmd(ch, 12, 0);
     if (wait_for(ch, 0xFF, 600)) bad = 1;
     EXI_Deselect(ch);
     if (EXI_Select(ch, 0, clock)) { in(ch, 1); EXI_Deselect(ch); }
     EXI_Unlock(ch);
     return bad ? -1 : 0;
+}
+
+/* Hardware test: one block with DMA in different ways, to find out why the plain way gives wrong data.
+ * The block goes to b; 0 = its checksum is right, 1 = wrong, below 0 = the card did not answer */
+int sd_dma_try(int ch, int clock, u32 sector, u8 *b, int way)
+{
+    int e = -1;
+    u32 at = sdgecko_getAddressingType(ch) == CARD_IO_BYTE_ADDRESSING ? sector * 512 : sector;
+    patient = 0;
+    if (!EXI_LockSync(ch, 0)) return -1;
+    if (!EXI_Select(ch, 0, clock)) { EXI_Unlock(ch); return -1; }
+    if (way == SD_TRY_CRC) cmd(ch, 59, 1);                  /* the card then ignores commands with a wrong checksum */
+    if (cmd(ch, way == SD_TRY_MULTI ? 18 : 17, at) == 0 && wait_for(ch, 0xFE, 600) == 0) {
+        DCInvalidateRange(b, 512);
+        if (way == SD_TRY_PIECES) for (int i = 0; i < 512; i += 32) dma_in(ch, b + i, 32);
+        else if (way == SD_TRY_ZERO) dma_fill(ch, b, 512, 0);
+        else dma_in(ch, b, 512);
+        e = in(ch, 2) != crc16(b, 512);
+    }
+    if (way == SD_TRY_MULTI) cmd(ch, 12, 0);
+    wait_for(ch, 0xFF, 600);
+    if (way == SD_TRY_CRC) cmd(ch, 59, 0);
+    EXI_Deselect(ch);
+    if (EXI_Select(ch, 0, clock)) { in(ch, 1); EXI_Deselect(ch); }
+    EXI_Unlock(ch);
+    return e;
 }

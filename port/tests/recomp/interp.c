@@ -10,6 +10,7 @@ Undo *journal;
 u32 journal_n;
 jmp_buf fault_jmp;
 u32 junk, island[2], lowest_sp;
+int keep_small;                 /* do not flush: qemu ignores the PowerPC flag that does it */
 int trace;
 int fault_kind, fault_size;
 u32 fault_org, fault_pc, fault_addr;
@@ -89,6 +90,8 @@ static void sets(int r, f32 x)
     Reg u;
     if (x - x != 0)             /* infinity or NaN: overflow */
         fault(FAULT_VALUE, C->forg[r], 4, 0);
+    if (!keep_small && fabsf(x) < 1.17549435e-38f && C->fcsr & 0x1000000)      /* too small for a normal number: flushed to zero */
+        x = copysignf(0, x);
     u.f[0] = x;
     setw(r, u.w[0]);
 }
@@ -97,6 +100,8 @@ static void setd(int r, f64 x)
     Reg u;
     if (x - x != 0)
         fault(FAULT_VALUE, C->forg[r], 4, 0);
+    if (!keep_small && fabs(x) < 2.2250738585072014e-308 && C->fcsr & 0x1000000)
+        x = copysign(0, x);
     u.d = x;
     C->f[r] = u.l;
 }
@@ -233,7 +238,7 @@ static void cop1(u32 w)
     }
     a = D ? fd(s) : fs(s);
     /* NaN, infinity and denormal operands stop the VR4300 with an exception */
-#define BAD(x) ((x) - (x) != 0 || ((x) != 0 && fabs(x) < (D ? 2.2250738585072014e-308 : 1.17549435e-38)))
+#define BAD(x) ((x) - (x) != 0 || (!keep_small && (x) != 0 && fabs(x) < (D ? 2.2250738585072014e-308 : 1.17549435e-38)))
     if (BAD(a))
         fault(FAULT_VALUE, c->forg[s], 4, 0);
     if (two) {

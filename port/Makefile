@@ -1,6 +1,7 @@
 # The whole port.   make -f port/Makefile -j2 [ROM=roms/us.z64] [STRICT=1] [STUBS="gfx audio rt"] [KEEP_GAME=1] [MODEL=1] [EARLY=old]
 #   dol (default)  build/gc/conker.dol          packed; copy it to the SD card next to your ROM
-#   iso            build/gc/conker.iso          disc image with the ROM in it (for you only: it holds the game)
+#   iso            build/gc/conker.iso, .gcm    disc image with the ROM in it (for you only: it holds the game). The program also
+#                                               finds the ROM inside this file when it lies on the SD card
 #   hwtest         build/gc/hwtest-new.dol      console test without game data
 # STRICT=1 adds checks to all parts but the translated game and fills memory with a pattern; directory build/gc-strict.
 # The game with all checks is 20 MB, too much for the console: it runs in the test host only (port/gen.mk HOST=ppc-linux STRICT=1).
@@ -51,7 +52,10 @@ STUB_DEFS := $(if $(filter gfx,$(STUBS)),-DSTUB_GFX) $(if $(filter audio,$(STUBS
 .PHONY: dol iso hwtest clean FORCE
 .DELETE_ON_ERROR:
 dol: $(OUT)/conker.dol
-iso: $(OUT)/conker.iso
+iso: $(OUT)/conker.gcm
+# the same file under the other usual name
+$(OUT)/conker.gcm: $(OUT)/conker.iso
+	ln -f $< $@
 
 $(OUT)/conker.dol: $(OUT)/conker.elf $(OUT)/unpack.bin port/tools/packdol.py
 	$(ELF2DOL) $< $(OUT)/conker-plain.dol
@@ -118,9 +122,9 @@ $(OUT)/apploader.bin: port/platform/apploader/apploader.c port/platform/apploade
 HW := hwtest crash screen mmu sdlog sd di
 hwtest: $(OUT)/unpack.bin $(OUT)/apploader.bin
 	@mkdir -p $(O)
-	$(CC) $(CFLAGS) -Os -DBUILD_ID='"$(BUILD)"' -DAUDIO_GC $(EARLY_DEFS) $(HW:%=port/platform/%.c) port/platform/early.S port/audio/ai_gc.c port/audio/ai_ring.c port/audio/kernels_ps.S $(LINK) -o $(OUT)/hwtest.elf $(LIBS)
+	$(CC) $(CFLAGS) -Os -DBUILD_ID='"$(BUILD)"' -DAUDIO_GC $(EARLY_DEFS) $(HW:%=port/platform/%.c) port/platform/early.S port/audio/ai_gc.c port/audio/ai_ring.c port/audio/kernels_ps.S $(if $(MODEL),port/tests/sdmodel.c) $(LINK) -o $(OUT)/hwtest.elf $(LIBS)
 	$(ELF2DOL) $(OUT)/hwtest.elf $(OUT)/hwtest-new-plain.dol
 	$(PY) port/tools/packdol.py $(OUT)/hwtest-new-plain.dol $(OUT)/unpack.bin $(OUT)/hwtest-new.dol
 
 clean:
-	rm -rf $(O) $(OUT)/conker.elf $(OUT)/conker.map $(OUT)/conker*.dol $(OUT)/conker.iso
+	rm -rf $(O) $(OUT)/conker.elf $(OUT)/conker.map $(OUT)/conker*.dol $(OUT)/conker.iso $(OUT)/conker.gcm

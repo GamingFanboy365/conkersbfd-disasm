@@ -134,7 +134,14 @@ void host_advance(u64 us)
         }
 }
 
-u64 plat_ticks_us(void) { return now_us; }
+/* CLOCK=microseconds: another start of the clock. Many effects take random values from it, so two runs with different clocks show which
+   differences to the original have only that cause. */
+u64 plat_ticks_us(void)
+{
+    static u64 start = ~0ull;
+    if (start == ~0ull) start = host_env("CLOCK", 0);
+    return now_us + start;
+}
 void plat_idle(void) { host_advance(250); }
 
 /* --- ROM --- */
@@ -213,18 +220,32 @@ u32 __wrap_hle_osRecvMesg(u32 mq, u32 msg, u32 flag)
 #define GAME_STACK 0x8002D8B0u
 #define GAME_STACK_TOP 0x800318B0u
 extern char N_anim_decode_frame[], N_anim_angles_sin_cos[];         /* anim_make_matrices keeps its tables for them below $sp */
+/* WATCH=address [WATCH_FRAME=frame]: log each change of a word in N64 memory with the last function entered and left. */
+static void watch(void *f, int leaving)
+{
+    static u32 addr = 1, from, old, before[2];
+    if (addr == 1) addr = host_env("WATCH", 0), from = host_env("WATCH_FRAME", 0);
+    if (!addr) return;
+    u32 now = *(volatile u32 *)N64_PTR(addr);
+    if (now != old && host_tasks[1] >= from)
+        plat_log("watch frame %u: %08x -> %08x between %s %p and %s %p", host_tasks[1], old, now, before[1] ? "leaving" : "entering",
+                 (void *)before[0], leaving ? "leaving" : "entering", f);
+    old = now; before[0] = (u32)f; before[1] = leaving;
+}
+
 void __cyg_profile_func_enter(void *f, void *caller)
 {
     register u32 sp __asm__("r14");
     static int fill = -2;
     (void)caller;
+    watch(f, 0);
     if (f == N_anim_decode_frame || f == N_anim_angles_sin_cos) return;
     if (fill == -2) fill = getenv("FILL") ? (int)host_env("FILL", 0) : -1;
     if (fill < 0 || sp <= GAME_STACK || sp > GAME_STACK_TOP) return;
     u32 size = sp - GAME_STACK < 0x800 ? sp - GAME_STACK : 0x800;
     memset(N64_PTR(sp - size), fill, size);
 }
-void __cyg_profile_func_exit(void *f, void *caller) { (void)f; (void)caller; }
+void __cyg_profile_func_exit(void *f, void *caller) { (void)caller; watch(f, 1); }
 
 /* The game's heap; calls inside the file of heap_alloc itself are not seen. */
 u64 __real_N_heap_alloc(u32, u32, u32, u32), __real_N_heap_alloc_tagged(u32, u32, u32, u32);

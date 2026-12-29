@@ -17,24 +17,32 @@ typedef struct { u32 address; const char *name; } Name;
 extern const Name crash_names[] __attribute__((weak));
 extern const u32 crash_name_count __attribute__((weak));
 extern int rom_stop(void) __attribute__((weak));       /* not in the hardware test */
+extern int meter_report(const char **part, int seconds) __attribute__((weak));
+extern const char *meter_parts[] __attribute__((weak));
+extern int meter_place(char *s, int n) __attribute__((weak));
 extern u8 __bss_end[], __Arena1Hi[];
 
 #define RING 4096
 static char ring[RING];
 static u32 ring_at;
+static char first[1800];           /* the start of the program, which the ring loses in a long session */
+static u32 first_at;
 
 void plat_log(const char *fmt, ...)
 {
     char s[200];
     va_list a;
     va_start(a, fmt);
-    int n = vsnprintf(s, sizeof s - 1, fmt, a);
+    int k = &meter_place ? meter_place(s, sizeof s) : 0, n = k + vsnprintf(s + k, sizeof s - 1 - k, fmt, a);
     va_end(a);
     if (n > (int)sizeof s - 2) n = sizeof s - 2;
     if (n <= 0) return;
     if (s[n - 1] != '\n') { s[n++] = '\n'; s[n] = 0; }
     u32 level = IRQ_Disable();
-    for (int i = 0; i < n; i++) ring[ring_at++ % RING] = s[i];
+    for (int i = 0; i < n; i++) {
+        if (first_at == ring_at && first_at < sizeof first - 1) first[first_at++] = s[i];
+        ring[ring_at++ % RING] = s[i];
+    }
     IRQ_Restore(level);
     SYS_Report("%s", s);
 }
@@ -55,6 +63,21 @@ int log_tail(const char **line, int max)
         }
     memmove(line, line + max - n, n * sizeof *line);
     return n;
+}
+
+/* everything that is left of the log, as 4 pieces of text */
+int log_all(const char **part)
+{
+    u32 from = ring_at > RING ? ring_at - RING : 0, len;
+    if (from < first_at) from = first_at;
+    len = ring_at - from;
+    for (u32 i = 0; i < len; i++) tail_text[i] = ring[(from + i) % RING];
+    tail_text[len] = 0;
+    part[0] = "\r\nlog:\r\n";
+    part[1] = first;
+    part[2] = from > first_at ? "\r\n...\r\n" : "";
+    part[3] = tail_text;
+    return 4;
 }
 
 static int in_ram(u32 a, u32 align) { return a >= 0x80003100 && a < 0x81800000 && !(a & (align - 1)); }
@@ -87,6 +110,7 @@ static void put(int row, int colour, const char *fmt, ...)
 }
 
 #define HANGS 99
+static KThread *game;
 static PPCContext saved;
 static u32 saved_id, saved_dar, saved_dsisr, stack_at;
 static int from_thread;
@@ -98,11 +122,16 @@ const char build_id[] __attribute__((weak)) = "?";
 __attribute__((noreturn)) static void report(void)
 {
     static const char *lines[4];
-    const char *parts[2 + 4 * 2];
+    static const char *few[8];
+    const char **parts = &meter_report ? meter_parts : few;
     char where[48] = "";
     int row = 0, n;
     u32 off;
-    if (from_thread) LWP_SetThreadPriority(LWP_GetSelf(), 127);
+    VIDEO_SetPostRetraceCallback(NULL);
+    if (from_thread) {
+        LWP_SetThreadPriority(LWP_GetSelf(), 127);
+        if (game && game != KThreadGetSelf()) KThreadSuspend(game);     /* else it draws over this picture during the waits below */
+    }
     void *xfb = VIDEO_GetCurrentFramebuffer();
     if (!in_ram((u32)xfb, 32)) xfb = (void *)0x80200000;     /* N64 memory is not needed any more */
     GX_AbortFrame();                                        /* the graphics chip must not copy a picture over this one */
@@ -143,9 +172,8 @@ __attribute__((noreturn)) static void report(void)
         scr_text(0, SCR_ROWS - 1, C_YELLOW, "saving to SD...");
         if (&rom_stop && rom_stop()) goto no_save;      /* the ROM loader itself stopped in the middle of a read */
         parts[k++] = report_text;
-        parts[k++] = "\r\nlog:\r\n";
-        n = log_tail(lines, 4);
-        for (int i = 0; i < n; i++) { parts[k++] = lines[i]; parts[k++] = "\r\n"; }
+        parts[k++] = "\r\n";
+        k += &meter_report ? meter_report(parts + k, 600) : log_all(parts + k);
         if (sd_save_text("CONKER", parts, k, where, sizeof where) == 0) {
             scr_printf(0, SCR_ROWS - 1, C_YELLOW, "%-45s", where);
             SYS_Report("report saved: %s\n", where);
@@ -200,4 +228,5 @@ void crash_hang(KThread *t)
     report();
 }
 
-void crash_init(void) { PPCExcptCurPanicFn = panic; }
+/* called by the thread that runs the game */
+void crash_init(void) { game = KThreadGetSelf(); PPCExcptCurPanicFn = panic; }

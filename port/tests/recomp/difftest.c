@@ -86,6 +86,10 @@ static void cart_dma(u32 from, u32 to, u32 size, int in)
 static u32 get32(u32 a, int in) { return in ? im_read(a, 4) : *(u32 *)a; }
 static void put32(u32 a, u32 v, int in) { if (in) im_write(a, v, 4); else *(u32 *)a = v; }
 
+/* stop_wait: a function that does not end by itself is compared up to the point where its thread would wait. */
+static int stop_wait, waited;
+static void wait_here(int in);
+
 /* Message queues without threads: words 2-5 of a queue are count, first, size and the messages. */
 static u32 send(u32 q, u32 msg, int in)
 {
@@ -99,6 +103,7 @@ static u32 receive(u32 q, u32 to, u32 wait, int in)
 {
     u32 n = get32(q + 8, in), i = get32(q + 12, in), size = get32(q + 16, in);
     if (!n || n > size || size > 1024) {
+        if (wait && stop_wait) wait_here(in);
         if (to && wait) put32(to, 0, in);       /* a thread would wait */
         return wait ? 0 : -1;
     }
@@ -139,6 +144,7 @@ u64 test_hle(u32 index, const u32 *w, u32 n, int in)
         for (i = 0; get(w[0] + i, in); i++) ;
         return i;
     }
+    else if (same(s, "osAiSetFrequency")) return w[0];
     else if (same(s, "osVirtualToPhysical")) return w[0] & 0x1FFFFFFF;
     else if (same(s, "__ll_mul")) return (u64)a * (u64)b;
     else if (same(s, "__ull_div")) return b ? (u64)a / (u64)b : 0;
@@ -156,6 +162,15 @@ void test_hook(u32 a, const u32 *w) { log_call(0, a, w, 4); }
 static sigjmp_buf escape;
 static char trouble[300];
 static int in_child;
+
+static void wait_here(int in)
+{
+    if (in) {
+        fault_kind = FAULT_WAIT;
+        longjmp(fault_jmp, 1);
+    }
+    siglongjmp(escape, 2);
+}
 
 void plat_fatal(const char *f, ...)
 {
@@ -201,11 +216,16 @@ static int run_compiled(const TestFn *f, const Cpu *in, Cpu *out)
     }
     if (!child) {
         struct itimerval t = { { 0, 0 }, { 2, 0 } };
+        int how;
         in_child = 1;
         ncalls[0] = 0;
         shared->out = *in;
-        if (!sigsetjmp(escape, 1)) {
+        how = sigsetjmp(escape, 1);
+        if (how == 2)
+            shared->ok = 2;
+        else if (!how) {
             setitimer(ITIMER_REAL, &t, 0);
+            __asm__ volatile("mtfsb1 29");      /* flush small results to zero, as the runtime does */
             f->run(in, &shared->out);
             shared->ok = 1;
         } else
@@ -289,7 +309,8 @@ static void before(Check *k, const TestFn *f, const Cpu *c)
     k->sp = (u32)c->r[29];
     k->calls = ncalls[1];
     k->out = *c;
-    for (p = replay ? stack_low : k->sp - 0x4000; p < k->sp; p += 4)    /* new frames hold junk */
+    /* New frames hold junk. Not lower than the original went: anim_make_matrices passes data below its stack pointer. */
+    for (p = replay ? lowest_sp & ~3u : k->sp - 0x4000; p < k->sp; p += 4)
         *(u32 *)p = JUNK;
     k->ok = run_compiled(f, c, &k->out);
     for (p = 0; p < RAM_SIZE; p += 4096)
@@ -362,6 +383,10 @@ static int after(Check *k, const Cpu *c)
         report(f, "%s", trouble);
         return 0;
     }
+    if (waited != (k->ok == 2)) {
+        report(f, waited ? "ends, but the original waits here" : "waits, but the original ends");
+        return 0;
+    }
     text[0] = 0;
     textn = 0;
     for (i = journal_n; i-- > k->journal;)
@@ -377,12 +402,12 @@ static int after(Check *k, const Cpu *c)
     for (i = k->journal; i < journal_n; i++) {      /* words that only the interpreter changed */
         u32 a = journal[i].addr, *o = &first[(a & 0x3FFFFF) >> 2];
         if (*o && journal[*o - 1].old != IM(a) && !DEAD(a) && !undefined[(a & 0x3FFFFF) >> 2])
-            if (!return_address(a, IM(a)))
+            if (!return_address(a, IM(a)) && !(on_stack(IM(a)) && on_stack(journal[*o - 1].old)))
                 add(&bad, " [%08X] kept %08X, not %08X", a, journal[*o - 1].old, IM(a));
         *o = 0;
     }
     for (r = 0; r < 64; r++)
-        if (f->out >> r & 1 && !(undefined_regs >> r & 1)) {
+        if (!waited && f->out >> r & 1 && !(undefined_regs >> r & 1)) {
             u64 a = r < 32 ? (u64)k->out.r[r] : k->out.f[r - 32], b = r < 32 ? (u64)c->r[r] : c->f[r - 32];
             if (!(f->wide >> r & 1)) {
                 if (r < 32 && (s64)b != (s32)b)
@@ -393,9 +418,9 @@ static int after(Check *k, const Cpu *c)
             if (a != b && !(on_stack(a) && on_stack(b)) && !(r == 2 && f->weak && ++weak_results))
                 add(&bad, " %c%u %llX not %llX", r < 32 ? 'r' : 'f', r & 31, a, b);
         }
-    if ((u32)k->out.r[29] != k->sp)
+    if (!waited && (u32)k->out.r[29] != k->sp)
         add(&bad, " sp %08X not %08X", (u32)k->out.r[29], k->sp);
-    if ((u32)c->r[29] != k->sp)
+    if (!waited && (u32)c->r[29] != k->sp)
         add(&bad, " (interpreter) sp %08X not %08X", (u32)c->r[29], k->sp);
     for (i = 0; i < k->nlog || i < ncalls[1] - k->calls; i++) {
         const Call *x = &k->log[i], *y = &calls[1][k->calls + i];
@@ -616,8 +641,9 @@ static int run_interp(const TestFn *f, Cpu *first, Cpu *c, u32 base, u32 value)
     set_junk(f, first, value);
     *c = *first;
     trace = verbose > 2;
+    waited = 0;
     if (setjmp(fault_jmp))
-        return 0;
+        return waited = fault_kind == FAULT_WAIT;
     for (i = 0; i < npokes; i++)
         im_write(pokes[i].addr, pokes[i].value, pokes[i].size);
     interp(c, interp_enter(c, f->addr));
@@ -724,7 +750,7 @@ static int test_one(int n, u32 seed, const Cpu *given)
     }
     save_state(&k1, base);
     if (given) {
-        stack_low = lowest_sp;
+        stack_low = lowest_sp - 0x200;          /* anim_make_matrices works below its stack pointer */
         stack_high = (u32)first.r[29];
     }
     nsteps = steps;
@@ -735,6 +761,8 @@ static int test_one(int n, u32 seed, const Cpu *given)
         if (verbose > 1)
             printf("  %u steps, %u with other junk (fault %d at %08X)\n", nsteps, steps, fault_kind, fault_pc);
         uncover(path);
+        if (given && verbose)
+            printf("UNSET %s call %u: the way through the code depends on values that were never set\n", f->name, seed);
         quiet = 1;                  /* the way through the code depends on them: equal only if both see the same junk */
         k2.n = 0;
         undo(base);
@@ -743,7 +771,8 @@ static int test_one(int n, u32 seed, const Cpu *given)
     uncover(path);
     undefined_regs = 0;
     for (i = 0; i < 32; i++)
-        undefined_regs |= (u64)(c.r[i] != c2.r[i]) << i | (u64)(c.f[i] != c2.f[i]) << (32 + i);
+        undefined_regs |= (u64)(c.r[i] != c2.r[i]) << i |     /* a single leaves junk in the upper half of its register */
+                          (u64)(f->wide >> (32 + i) & 1 ? c.f[i] != c2.f[i] : (u32)c.f[i] != (u32)c2.f[i]) << (32 + i);
     memset(undefined_args, 0, k1.ncalls);
     for (i = 0; i < k1.ncalls; i++)
         for (j = 0; j < 8; j++)
@@ -757,6 +786,13 @@ static int test_one(int n, u32 seed, const Cpu *given)
     for (i = 0; i < k2.n; i++) seen2[(k2.log[i].addr & 0x3FFFFF) >> 2] = 1;
     for (i = 0; i < k1.n; i++) { u32 a = (k1.log[i].addr & 0x3FFFFF) >> 2; undefined[a] = !seen2[a] || state1[a] != state2[a]; }
     for (i = 0; i < k2.n; i++) { u32 a = (k2.log[i].addr & 0x3FFFFF) >> 2; undefined[a] = !seen1[a] || state1[a] != state2[a]; }
+    for (i = 0; given && verbose && i < k1.n; i++) {
+        u32 a = k1.log[i].addr & ~3u;
+        if (undefined[(a & 0x3FFFFF) >> 2] && !(a >= stack_low && a < stack_high + 16)) {
+            printf("UNSET %s call %u: [%08X] is written from values that were never set\n", f->name, seed, a);
+            break;
+        }
+    }
 compare:
     /* now the generated code from the same start, then back to the interpreter's end state, and compare */
     if (!setjmp(fault_jmp)) {
@@ -833,11 +869,18 @@ static void replay_file(const char *name, u32 part, u32 parts, char **names, u32
             }
         c.r[29] = (s32)h.sp;
         r = test_one(n, h.call, &c);
-        total[r == 1 ? 0 : r < 0 ? 1 : r == 2 ? 3 : 2]++;
-        fn_passed[n] |= r == 1;
+        if (!r) {
+            stop_wait = 1;
+            r = test_one(n, h.call, &c);
+            stop_wait = 0;
+            if (r == 1 && waited)
+                r = 3;
+        }
+        total[r == 1 || r == 3 ? 0 : r < 0 ? 1 : r == 2 ? 3 : 2]++;
+        fn_passed[n] |= r == 1 || r == 3;
         if (verbose)
             printf("%s call %u: %s, %u steps\n", test_fns[n].name, h.call,
-                r == 1 ? "same" : r == 2 ? "undefined values" : r < 0 ? "DIFFERENT" : "not run to the end", steps);
+                r == 1 ? "same" : r == 3 ? "same until it waits" : r == 2 ? "undefined values" : r < 0 ? "DIFFERENT" : "not run to the end", steps);
     }
     fclose(f);
 }
@@ -857,6 +900,7 @@ int main(int argc, char **argv)
     u32 tests = 4, seed = 1, part = 0, parts = 1, i, k, named = 0, p = 0, q = 0, x = 0, words;
     stack_t ss = { .ss_sp = stack, .ss_size = sizeof stack };
     struct sigaction sa;
+    keep_small = getenv("KEEP_SMALL") != 0;     /* for functions that make floats below the smallest normal one */
     char path[500], **names = calloc(argc, sizeof *names);
     FILE *f;
     if (argc < 3)
