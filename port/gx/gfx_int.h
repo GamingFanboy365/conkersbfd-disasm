@@ -191,6 +191,7 @@ void fb_set_target(u32 w0, u32 addr);
 int  fb_surface(u32 phys, Surface *out);            /* 1 = this N64 address is a picture the chip holds */
 int  fb_copy_rect(int x0, int y0, int x1, int y1, int tile, int s, int t); /* 1 = the rectangle was a copy into memory */
 void fb_drawn_into(void);
+void fb_clear(int x0, int y0, int x1, int y1, int colour);   /* depth, if wanted also colour, of a part of the drawing area */
 void fb_end(void);
 u16  fb_depth16(u32 z24);
 u32  fb_picture(int i);                 /* physical address of the game's frame buffer 0 or 1 */

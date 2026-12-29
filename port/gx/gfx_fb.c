@@ -7,13 +7,14 @@
 #define SMALL_BYTES (SIDE_H * SIDE_H)
 #define RING 8                          /* copies of the small picture (character shadows), used in turn */
 
-static u8 *small_tex, *snap_tex, *read_buf;
+static u8 *small_tex, *snap_tex, *read_buf, *waste;
 static u32 small_addr, small_next;
 static u8 small_new, small_have, main_new, main_any;
 static u32 snap_addr;                   /* N64 address the copy of the picture stands for; 0 = none */
 static u32 ram_copy;                    /* picture already converted to N64 memory in this task */
 
 #define READ_SIZE (64 * 1024)
+#define WASTE_BYTES (320 * 264 / 2)
 #define READS 24
 typedef struct { u32 dst, at, n; u16 x, left, width; u8 line, depth; } Read;
 static Read rd[READS];
@@ -41,13 +42,15 @@ void fb_reset(void)
         small_tex = memalign(32, SMALL_BYTES * RING);
         snap_tex = memalign(32, SNAP_W * SNAP_H * 2);
         read_buf = memalign(32, READ_SIZE);
-        if (!small_tex || !snap_tex || !read_buf) plat_fatal("gfx: no memory for copies");
+        waste = memalign(32, WASTE_BYTES);
+        if (!small_tex || !snap_tex || !read_buf || !waste) plat_fatal("gfx: no memory for copies");
         memset(small_tex, 0, SMALL_BYTES * RING);
         memset(snap_tex, 0, SNAP_W * SNAP_H * 2);
         /* from now on only the chip writes here */
         DCFlushRange(small_tex, SMALL_BYTES * RING);
         DCFlushRange(snap_tex, SNAP_W * SNAP_H * 2);
         DCFlushRange(read_buf, READ_SIZE);
+        DCFlushRange(waste, WASTE_BYTES);
     }
     reads = read_at = 0;
     snap_addr = 0; small_have = 0;
@@ -95,6 +98,28 @@ static void copy_out(void *dst, int x, int y, int w, int h, int dw, int dh, u32 
     GX_CopyTex(dst, GX_FALSE);
     GX_PixModeSync();
     gfx_stats.snaps++;
+}
+
+/* The chip clears what it copies, so a copy in its smallest format is made that nobody looks at. Only depth is cleared when colours
+ * are not to be written. Copies start and end at even pixels. */
+void fb_clear(int x0, int y0, int x1, int y1, int colour)
+{
+    x0 &= ~1; y0 &= ~1; x1 = (x1 + 1) & ~1; y1 = (y1 + 1) & ~1;
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 > EFB_W) x1 = EFB_W;
+    if (y1 > EFB_H + SIDE_H) y1 = EFB_H + SIDE_H;
+    if (x1 <= x0 || y1 <= y0) return;
+    GX_SetCopyClear((GXColor){ 0, 0, 0, 0 }, 0xFFFFFF);
+    GX_SetColorUpdate(colour ? GX_TRUE : GX_FALSE);
+    GX_SetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+    GX_SetCopyFilter(GX_FALSE, 0, GX_FALSE, 0);
+    GX_SetTexCopySrc(x0, y0, x1 - x0, y1 - y0);
+    GX_SetTexCopyDst((x1 - x0) / 2, (y1 - y0) / 2, GX_TF_I4, GX_TRUE);
+    GX_CopyTex(waste, GX_TRUE);
+    GX_PixModeSync();
+    GX_SetColorUpdate(GX_TRUE);
+    g.dirty |= D_MODE;
 }
 
 static void take_picture(u32 stands_for)

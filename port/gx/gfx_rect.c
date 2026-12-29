@@ -23,7 +23,7 @@ void rect_draw(f32 x0, f32 y0, f32 x1, f32 y1, f32 z, u32 rgba, f32 s0, f32 t0, 
 
 static f32 rect_depth(f32 z)                            /* same scale as the triangles, see gfx_state.c */
 {
-    if (z > 1) z = 1;
+    if (z > 0.9999f) z = 0.9999f;                       /* not exactly at the far end, where the chip may drop it */
     return g.no_near ? 0.875f + 0.125f * z : z;
 }
 
@@ -33,20 +33,18 @@ static u32 colour16(u32 v)
     return (r << 3 | r >> 2) << 24 | (gr << 3 | gr >> 2) << 16 | (b << 3 | b >> 2) << 8 | 255;
 }
 
-/* the depth buffer is the target and is filled: clear the chip's depth, colours stay */
+/* The depth buffer is the target and is filled: clear the chip's depth, colours stay. Drawing a rectangle at the far end of the depth
+ * range does this in an emulator. Screenshots from a real console look as if the old depths stayed there, so the chip's own clear is
+ * used: it clears when it copies. */
 static void clear_depth(f32 x0, f32 y0, f32 x1, f32 y1)
 {
-    Target t = g.target;
-    g.target.kind = T_MAIN;
-    g.dirty |= D_VIEW | D_SCISSOR;
-    state_rect(0, 0, 1);
-    GX_SetColorUpdate(GX_FALSE);
-    GX_SetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
-    GX_SetZCompLoc(GX_TRUE);
-    rect_draw(x0, y0, x1, y1, 1, 0, 0, 0, 0, 0, 0);
-    GX_SetColorUpdate(GX_TRUE);
-    g.target = t;
-    g.dirty |= D_MODE | D_VIEW | D_SCISSOR;
+    f32 l = g.sc[0] * 0.25f, t = g.sc[1] * 0.25f, r = g.sc[2] * 0.25f, b = g.sc[3] * 0.25f;
+    if (x0 < l) x0 = l;
+    if (y0 < t) y0 = t;
+    if (x1 > r) x1 = r;
+    if (y1 > b) y1 = b;
+    fb_clear((int)(x0 * SCALE_X + 0.5f), (int)(y0 * SCALE_Y + 0.5f), (int)(x1 * SCALE_X + 0.5f), (int)(y1 * SCALE_Y + 0.5f), 0);
+    g.dirty |= D_MODE;
 }
 
 void rect_fill(u32 w0, u32 w1)

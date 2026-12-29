@@ -9,6 +9,7 @@ int strict_vertices;
 static void *fifo;
 static volatile u8 busy;                /* a draw-done signal is on its way */
 static u32 task_number;
+static u8 cleared;                      /* the chip's picture memory holds noise after power on */
 
 void gfx_log_once(u32 id, const char *fmt, u32 a, u32 b)
 {
@@ -73,6 +74,7 @@ void gfx_setup_chip(void)
 {
     GX_SetDrawDoneCallback(on_drawn);
     setup_state();
+    cleared = 0;
 }
 
 void gfx_init(void)
@@ -148,6 +150,7 @@ void gfx_run_task(const N64Task *task)
     tex_begin();
     tex_changed();
     fb_begin();
+    if (!cleared) { cleared = 1; fb_clear(0, 0, EFB_W, EFB_H + SIDE_H, 1); }
     vtx_reset();
     vtx_set_microcode(task->ucode_data & 0x1FFFFFFF);
     u32 save[4];
