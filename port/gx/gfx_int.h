@@ -161,6 +161,7 @@ void tex_load_block(u32 w0, u32 w1);
 void tex_load_tile(u32 w0, u32 w1);
 void tex_load_palette(u32 w0, u32 w1);
 void tex_bind(int unit, int tile, int levels);
+int tex_lost(int unit);
 void tex_share(u32 least);              /* third texture: how much of the coarse one is seen, by distance */
 void tex_changed(void);                 /* texture memory was written: the chip's texture cache is old */
 void tex_sync(void);

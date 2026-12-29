@@ -34,6 +34,7 @@ static GXTexObj white_obj;
 static u32 bound[2][8];                 /* what is in the chip now */
 static f32 mtx_now[3][4];
 static const void *obj_now[2];
+static u8 lost[2];                      /* the selected texture is no longer in the pool */
 #define SHARE_LEVELS 3
 static u8 share[160] __attribute__((aligned(32)));      /* 8x8, 4x4, 2x2 and 1x1, 8 bits */
 static GXTexObj share_obj;
@@ -54,6 +55,7 @@ void tex_reset(void)
 }
 
 static void make_room(void);
+static u32 frame_bytes;                 /* converted in this frame */
 void tex_begin(void)
 {
     load_next = 0;
@@ -63,6 +65,7 @@ void tex_begin(void)
     memset(mtx_now, 0, sizeof mtx_now);
     obj_now[0] = obj_now[1] = 0; share_now = 0;
     frame++;
+    frame_bytes = 0;
     make_room();
 }
 
@@ -155,13 +158,17 @@ static void drop_oldest(void)
 
 /* The chip may still read textures used in this frame: finish drawing before their memory is used again */
 static int in_use(const Entry *e) { return e->live && e->frame == frame; }
-static void make_free(void)
+static void make_free(u32 bytes)
 {
-    if (in_use(&entry[entry_oldest])) {
-        gfx_log_once(4, "gfx: texture pool too small for one frame", 0, 0);
+    Entry *e = &entry[entry_oldest];
+    if (in_use(e)) {
+        gfx_log_once(4, "gfx: no free texture memory: %u bytes wanted, %u converted in this frame; waited", bytes, frame_bytes);
         gpu_wait();
         frame++;
     }
+    /* a selected texture that goes away must be looked up again */
+    for (int i = 0; i < 2; i++)
+        if (e->live && obj_now[i] == &e->obj) { obj_now[i] = 0; bound[i][0] = 0; lost[i] = 1; }
     drop_oldest();
 }
 
@@ -180,13 +187,14 @@ static void make_room(void)
 static Entry *new_entry(u32 bytes)
 {
     Entry *e;
+    frame_bytes += bytes;
     if (pool_next + bytes > TEX_POOL_SIZE) {
-        while (entry_oldest != entry_next && entry[entry_oldest].offset >= pool_next) make_free();
+        while (entry_oldest != entry_next && entry[entry_oldest].offset >= pool_next) make_free(bytes);
         pool_next = 0;
     }
     /* entries lie in the pool in the order of their age */
-    while (entry_oldest != entry_next && entry[entry_oldest].offset >= pool_next && entry[entry_oldest].offset < pool_next + bytes) make_free();
-    if ((entry_next + 1) % ENTRIES == entry_oldest) make_free();
+    while (entry_oldest != entry_next && entry[entry_oldest].offset >= pool_next && entry[entry_oldest].offset < pool_next + bytes) make_free(bytes);
+    if ((entry_next + 1) % ENTRIES == entry_oldest) make_free(bytes);
     e = &entry[entry_next];
     entry_next = (entry_next + 1) % ENTRIES;
     e->offset = pool_next; e->bytes = bytes;
@@ -220,6 +228,9 @@ static inline f32 shift_scale(u32 s)
     static const f32 t[16] = { 1, 1/2.f, 1/4.f, 1/8.f, 1/16.f, 1/32.f, 1/64.f, 1/128.f, 1/256.f, 1/512.f, 1/1024.f, 32, 16, 8, 4, 2 };
     return t[s & 15];
 }
+
+/* making room for the second texture may have taken the first */
+int tex_lost(int unit) { return lost[unit]; }
 
 void tex_matrix(int unit, f32 ms, f32 os, f32 mt, f32 ot)
 {
@@ -291,6 +302,7 @@ void tex_bind(int unit, int tile, int levels)
     u32 tlut = g.om_h >> 14 & 3;
     int fmt = t->fmt;
     Surface sf;
+    lost[unit] = 0;
     f32 half = linear ? 0.5f : 0, ss = shift_scale(t->shifts), st = shift_scale(t->shiftt);
     if (!addr) { gfx_log_once(5, "gfx: texture %08X was not loaded", t->tmem, 0); draw_nothing(unit); return; }
     if (fb_surface(addr, &sf)) {

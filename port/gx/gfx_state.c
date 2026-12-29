@@ -83,13 +83,18 @@ static void textures(int uses)
         if (uses & USE_DETAIL) {                        /* the first tile is a finer texture for close views */
             tex_bind(0, g.tex_tile, 1);
             tex_bind(1, g.tex_tile + 1, g.tex_level);
+            if (tex_lost(0)) tex_bind(0, g.tex_tile, 1);
             tex_share(g.col.min_level);
             tex_sync();
             return;
         }
         tex_bind(0, g.tex_tile, g.tex_level + 1);
     } else if (uses & USE_T0) tex_bind(0, g.tex_tile, 1);
-    if (uses & USE_T1) tex_bind(1, g.tex_tile + 1, 1);
+    if (uses & USE_T1) {
+        tex_bind(1, g.tex_tile + 1, 1);
+        if (uses & USE_LEVELS && tex_lost(0)) tex_bind(0, g.tex_tile, g.tex_level + 1);
+        else if (uses & USE_T0 && tex_lost(0)) tex_bind(0, g.tex_tile, 1);
+    }
     tex_sync();
 }
 
